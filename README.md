@@ -1,16 +1,16 @@
-# GT7 Race Control Écurie — 0.10.0 Test
+# GT7 Race Control Écurie — 0.11.0 Test
 
 Un mur des stands pour suivre **quatre pilotes GT7** en même temps, chacun avec
 sa PlayStation et son PC Windows : télémétrie en direct, stratégie carburant
-(courses au nombre de tours ou à durée fixe), historique des tours et écarts
-entre les voitures. La même application propose un mode
+(courses au nombre de tours ou à durée fixe), historique des tours, écarts
+entre les voitures et toutes les informations moteur et châssis de GT7. La même application propose un mode
 pilote, un mur des stands et une démonstration clairement identifiée.
 
 ![Aperçu de l'interface avec quatre voitures et un circuit fictifs](docs/images/demo.png)
 
 ## Installer sur Windows
 
-1. Télécharger [l'installateur Windows 0.10.0 Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/download/test-v0.10.0/GT7-Race-Control-Ecurie-Setup-0.10.0-test.exe).
+1. Télécharger [l'installateur Windows 0.11.0 Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/download/test-v0.11.0/GT7-Race-Control-Ecurie-Setup-0.11.0-test.exe).
 2. Le lancer (Windows peut avertir que l'installateur n'est pas signé :
    **Informations complémentaires** puis **Exécuter quand même**).
 3. Ouvrir **GT7 Race Control Écurie (Test)** depuis le menu Démarrer.
@@ -18,11 +18,12 @@ pilote, un mur des stands et une démonstration clairement identifiée.
 Python et les bibliothèques sont inclus : aucune installation séparée n'est
 nécessaire. L'installation se fait dans le profil de l'utilisateur, sans droits
 administrateur. L'archive `Portable` de la
-[publication Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/tag/test-v0.10.0)
+[publication Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/tag/test-v0.11.0)
 permet aussi un lancement sans installation (extraire tout le ZIP).
 
-Depuis 0.8.1 ou 0.9, le bouton **Mises à jour** du logiciel installe 0.10.
-Depuis 0.7 ou 0.8, installer une fois 0.10 manuellement avec le lien ci-dessus.
+Depuis 0.10, la mise à jour est automatique. Depuis 0.8.1 ou 0.9, le bouton
+**Mises à jour** installe la nouvelle version. Depuis 0.7 ou 0.8, l'installer
+une fois manuellement avec le lien ci-dessus.
 
 ## Mises à jour automatiques
 
@@ -40,6 +41,19 @@ L'option peut être désactivée dans l'onglet **Mises à jour**, qui permet
 toujours une recherche manuelle. Les sessions, circuits, invitations et
 réglages sont conservés. Une nouvelle version n'est publiée qu'après les tests
 automatiques, la construction et l'installation vérifiée sur Windows.
+
+## Nouveautés de 0.11
+
+- **Onglet Télémétrie GT7** : toutes les informations envoyées par le jeu pour
+  les quatre voitures, côte à côte (moteur, aides au pilotage, pneus, châssis,
+  course). Les fiches affichent aussi eau, huile, turbo et aides actives.
+- Pour recevoir ces données, les postes pilotes doivent être en 0.11. Un pilote
+  0.11 reste compatible avec un ingénieur 0.10 en connexion directe (données de
+  base seulement) ; avec le relais, tous les postes doivent être en 0.11.
+- **Carte pilote avec numéros de virage** : l'onglet Poste pilote affiche le
+  circuit numéroté, la voiture du pilote et le virage où elle se trouve.
+- **898 repères de virage sur 69 tracés** (contre 162 sur 12) et 114 cartes
+  disponibles hors ligne.
 
 ## Nouveautés de 0.10
 
@@ -172,10 +186,10 @@ clés restent dans le profil local : ne pas les publier dans un ticket GitHub.
   suspend l'apprentissage de consommation. Le statut de connexion reste séparé.
 - Prise en compte des ravitaillements progressifs et horodatage CSV à la réception,
   même lorsque l'écriture disque est retardée.
-- Catalogue embarqué de 122 configurations, dont 32 avec données de bordures
-  téléchargeables ; bouton **Tracés détaillés (32)** pour les installer ensemble.
+- Catalogue embarqué de 132 configurations, dont 90 avec données de bordures
+  téléchargeables ; bouton **Tracés détaillés (90)** pour les installer ensemble.
   Les caches valides sont conservés et chaque échec est signalé séparément.
-- Lignes de piste ordonnées disponibles hors ligne pour 104 configurations.
+- Lignes de piste ordonnées disponibles hors ligne pour 114 configurations.
   Elles permettent d'afficher une carte dès la sélection, sans téléchargement
   des bordures. Le statut de la carte précise le type de géométrie utilisé.
 - Proposition du circuit à partir des coordonnées réelles, parmi les cartes
@@ -185,7 +199,7 @@ clés restent dans le profil local : ne pas les publier dans un ticket GitHub.
   Le miroir est activé par défaut pour corriger le sens du tracé GT7 ; le même
   changement s'applique aux voitures, sans modifier leurs coordonnées réelles.
 - Numéros de virage issus des annotations documentées de la bibliothèque :
-  162 repères sur 12 tracés, notamment 19 à Spa et 11 à Monza. Le bouton
+  898 repères sur 69 tracés, notamment 19 à Spa et 11 à Monza. Le bouton
   **Virages** sur la carte permet de les masquer. Les jeux dont la complétude
   reste à confirmer sont signalés comme partiels. Aucun numéro n'est déduit
   automatiquement et les variantes inversées n'héritent pas des numéros de l'aller.
@@ -265,7 +279,7 @@ dans le packaging, faire valider la branche puis l'intégrer à `main`. La publi
 est réservée aux poussées sur `main` après les contrôles. Une version déjà publiée
 n'est jamais écrasée : son tag et ses fichiers doivent rester identiques.
 
-Les 122 entrées du catalogue ne signifient pas une couverture géométrique ou
+Les 132 entrées du catalogue ne signifient pas une couverture géométrique ou
 une numérotation complète du jeu. Les tracés sans données fiables restent
 indisponibles ; les circuits sans annotations restent sans numéros. Les jeux
 de virages sont associés à une configuration précise et leur provenance est

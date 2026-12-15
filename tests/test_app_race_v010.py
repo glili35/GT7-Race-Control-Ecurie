@@ -144,6 +144,22 @@ class RaceUiTests(unittest.TestCase):
         self.app.toggle_demo()
         self.assertIs(self.app.fleet.race_clock, self.app.race_clock)
 
+    def test_gt7_telemetry_tab_and_engine_line(self):
+        self.app.toggle_demo()
+        self.app.tabs.select(self.app.telemetry_panel)
+        self.app.tick()
+        table = self.app.telemetry_panel.table
+        rows = {table.item(i, "values")[0]: table.item(i, "values") for i in table.get_children()}
+        self.assertIn("°C", rows["Température d'eau"][1])
+        self.assertIn("bar", rows["Turbo"][2])
+        self.assertIn("tr/min", rows["Témoin de passage"][3])
+        self.assertIn("EAU", self.app.cards[1].engine.cget("text"))
+        self.app.toggle_demo()
+        self.app.tick()
+        rows = {table.item(i, "values")[0]: table.item(i, "values") for i in table.get_children()}
+        self.assertEqual(rows["Turbo"][1], "hors ligne")
+        self.assertEqual(self.app.cards[1].engine.cget("text"), "")
+
     def test_export_without_laps_is_refused(self):
         self.app.tick()
         self.assertIsNone(self.app.laps_panel.export_csv())

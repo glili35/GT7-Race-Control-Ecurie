@@ -53,6 +53,26 @@ _FIELDS = {
     'position_z': (-10_000_000, 10_000_000, False),
     'flags': (0, 65_535, True), 'car_id': (0, 0xFFFFFFFF, True),
 }
+# Champs transmis jusqu'en 0.10 : un poste ingénieur 0.10 refuse tout autre champ.
+LEGACY_FIELDS = frozenset(_FIELDS) | {'tyre_temperatures'}
+# Informations GT7 complémentaires, transmises depuis 0.11.
+_FIELDS.update({
+    'boost': (-10, 10, False), 'oil_pressure': (-100, 1_000, False),
+    'water_temperature': (-100, 400, False), 'oil_temperature': (-100, 400, False),
+    'suggested_gear': (0, 15, True), 'rpm_alert_min': (-32_768, 32_767, True),
+    'rpm_alert_max': (-32_768, 32_767, True), 'calculated_max_speed': (-32_768, 32_767, True),
+    'time_of_day_ms': (-2**31, 2**31 - 1, True), 'body_height': (-100, 100, False),
+    'clutch_pedal': (-10, 10, False), 'clutch_engagement': (-10, 10, False),
+    'gearbox_rpm': (-100_000, 100_000, False), 'transmission_top_speed': (-1_000, 1_000, False),
+})
+# Tableaux : nombre de valeurs et bornes ; une valeur inconnue est transmise à null.
+_ARRAYS = {
+    'tyre_temperatures': (4, -100, 300), 'suspension_heights': (4, -100, 100),
+    'wheel_angular_speeds': (4, -10_000, 10_000), 'tyre_radii': (4, 0, 10),
+    'gear_ratios': (8, -1_000, 1_000),
+}
+TELEMETRY_NAMES = (*_FIELDS, *_ARRAYS)
+MAX_TELEMETRY_KEYS = 64
 
 
 def _object(pairs):
@@ -139,18 +159,26 @@ class ConnectionCheck:
 
 
 def _validate_telemetry(data):
-    if not isinstance(data, dict) or not data or len(data) > len(_FIELDS) + 1:
+    """Valide les champs connus ; les champs inconnus (version future) sont ignorés."""
+    if not isinstance(data, dict) or not data or len(data) > MAX_TELEMETRY_KEYS:
         raise ValueError('Télémétrie invalide')
-    if 'speed_kmh' not in data or set(data) - (set(_FIELDS) | {'tyre_temperatures'}):
+    if 'speed_kmh' not in data or any(type(name) is not str or len(name) > 40 for name in data):
         raise ValueError('Champs de télémétrie invalides')
     result = {}
     for name, value in data.items():
-        if name == 'tyre_temperatures':
-            if not isinstance(value, (list, tuple)) or len(value) != 4:
-                raise ValueError('Quatre températures de pneus attendues')
-            if any(type(v) not in (int, float) or not -100 <= v <= 300 or not math.isfinite(v) for v in value):
-                raise ValueError('Température de pneu invalide')
+        if name in _ARRAYS:
+            count, lower, upper = _ARRAYS[name]
+            if not isinstance(value, (list, tuple)) or len(value) != count:
+                raise ValueError('Tableau de mesures invalide')
+            if name == 'tyre_temperatures':
+                if any(type(v) not in (int, float) or not lower <= v <= upper or not math.isfinite(v) for v in value):
+                    raise ValueError('Température de pneu invalide')
+            elif any(v is not None and (type(v) not in (int, float) or not math.isfinite(v)
+                                        or not lower <= v <= upper) for v in value):
+                raise ValueError('Mesure hors limites')
             result[name] = tuple(value)
+            continue
+        if name not in _FIELDS:
             continue
         lower, upper, integer = _FIELDS[name]
         if type(value) not in (int, float) or (integer and type(value) is not int):
@@ -159,6 +187,21 @@ def _validate_telemetry(data):
             raise ValueError('Mesure hors limites')
         result[name] = value
     return result
+
+
+def telemetry_payload(telemetry, *, legacy=False):
+    """Mesures transmises à l'ingénieur, validées ; ``legacy`` pour un poste 0.10."""
+    names = LEGACY_FIELDS if legacy else TELEMETRY_NAMES
+    payload = {}
+    for name in names:
+        value = getattr(telemetry, name, None)
+        if value is None:
+            continue
+        if name in _ARRAYS and name != 'tyre_temperatures':
+            if all(v is None for v in value):
+                continue
+        payload[name] = value
+    return _validate_telemetry(payload)
 
 
 def _private_write(path: Path, content: bytes):
@@ -569,6 +612,7 @@ class PilotLink:
         self._wake = threading.Event()
         self._thread = None
         self._connection = None
+        self._legacy = False  # Passe à True face à un poste ingénieur 0.10.
 
     def _notify(self, text):
         if text != self._status:
@@ -593,9 +637,7 @@ class PilotLink:
         if self._stop.is_set():
             return
         try:
-            payload = {name: value for name in (*_FIELDS, 'tyre_temperatures')
-                       if (value := getattr(telemetry, name, None)) is not None}
-            payload = _validate_telemetry(payload)
+            payload = telemetry_payload(telemetry, legacy=self._legacy)
         except (TypeError, ValueError, AttributeError):
             self._notify('Mesure PS5 invalide : non transmise')
             return
@@ -631,6 +673,11 @@ class PilotLink:
                 return True
             if status == 401:
                 raise PermissionError('Invitation refusée')
+            if status == 400 and not self._legacy and set(telemetry) - LEGACY_FIELDS:
+                # Poste ingénieur 0.10 ou antérieur : seulement les données de base.
+                self._legacy = True
+                self._notify('Ingénieur en version antérieure : données de base transmises')
+                return False
             raise OSError('Mesure refusée par le poste ingénieur')
         finally:
             connection.close()

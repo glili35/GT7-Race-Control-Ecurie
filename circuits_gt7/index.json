@@ -3,10 +3,10 @@
  "version": 1,
  "bundle_format_version": 5,
  "counts": {
-  "configurations": 122,
-  "surveyed": 32,
-  "points": 149016,
-  "corners_labelled": 162,
+  "configurations": 132,
+  "surveyed": 90,
+  "points": 509488,
+  "corners_labelled": 898,
   "corrected": 9
  },
  "unmatched_bundles": [],
@@ -23,7 +23,21 @@
    "type": "real",
    "reverse": false,
    "slug": "24-heures-du-mans-racing-circuit",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/24-heures-du-mans-racing-circuit.json",
+    "track": "24 Heures du Mans Race Circuit",
+    "points": 26489,
+    "manual_points": 25288,
+    "elevation_pct": 100.0,
+    "runs": 7,
+    "sources": 1,
+    "finish_crossings": 4,
+    "corners": 0,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-22T20:37:02.267873+00:00",
+    "bytes": 4065556
+   }
   },
   {
    "official_id": "fbd5bc",
@@ -37,7 +51,21 @@
    "type": "real",
    "reverse": false,
    "slug": "24-heures-du-mans-racing-circuit-no-chicane",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/24-heures-du-mans-racing-circuit-no-chicane.json",
+    "track": "24 Heures du Mans Racing Circuit No Chicane",
+    "points": 14514,
+    "manual_points": 14426,
+    "elevation_pct": 100.0,
+    "runs": 6,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 0,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-12-12T11:09:33.915024+00:00",
+    "bytes": 2215227
+   }
   },
   {
    "official_id": "81f860",
@@ -51,7 +79,21 @@
    "type": "original",
    "reverse": false,
    "slug": "alsace-village",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/alsace-village.json",
+    "track": "Alsace - Village",
+    "points": 5369,
+    "manual_points": 5230,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 17,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-30T15:46:43.899548+00:00",
+    "bytes": 815978
+   }
   },
   {
    "official_id": "ef9ee9",
@@ -65,7 +107,21 @@
    "type": "original",
    "reverse": true,
    "slug": "alsace-village-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/alsace-village-reverse.json",
+    "track": "Alsace - Village (Reverse)",
+    "points": 5346,
+    "manual_points": 5241,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 17,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-12-01T11:28:48.479475+00:00",
+    "bytes": 811499
+   }
   },
   {
    "official_id": "42ea84",
@@ -82,17 +138,17 @@
    "bundle": {
     "file": "tracks/alsace-test-course.json",
     "track": "Alsace - Test Course",
-    "points": 2355,
-    "manual_points": 512,
+    "points": 2570,
+    "manual_points": 736,
     "elevation_pct": 100.0,
-    "runs": 1,
-    "sources": 1,
+    "runs": 12,
+    "sources": 2,
     "finish_crossings": 6,
-    "corners": 0,
+    "corners": 7,
     "sections": 0,
-    "sectors": 0,
-    "updated_at": "2026-09-15T22:21:59.299336+00:00",
-    "bytes": 369869
+    "sectors": 2,
+    "updated_at": "2026-12-09T15:07:32.961535+00:00",
+    "bytes": 402891
    }
   },
   {
@@ -107,7 +163,21 @@
    "type": "original",
    "reverse": true,
    "slug": "alsace-test-course-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/alsace-test-course-reverse.json",
+    "track": "Alsace - Test Course (Reverse)",
+    "points": 2077,
+    "manual_points": 2038,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 7,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-29T22:44:21.486924+00:00",
+    "bytes": 313968
+   }
   },
   {
    "official_id": "5ba087",
@@ -251,17 +321,17 @@
     "file": "tracks/autodrome-lago-maggiore-east-end.json",
     "corrections": "corrections/autodrome-lago-maggiore-east-end.json",
     "track": "Autodrome Lago Maggiore - East End",
-    "points": 3144,
+    "points": 3294,
     "manual_points": 340,
-    "elevation_pct": 0.0,
-    "runs": 4,
-    "sources": 2,
-    "finish_crossings": 6,
-    "corners": 0,
+    "elevation_pct": 8.4,
+    "runs": 6,
+    "sources": 3,
+    "finish_crossings": 9,
+    "corners": 9,
     "sections": 0,
-    "sectors": 0,
-    "updated_at": "2026-09-15T22:21:59.792435+00:00",
-    "bytes": 545428
+    "sectors": 2,
+    "updated_at": "2026-11-11T12:55:05.844094+00:00",
+    "bytes": 573461
    }
   },
   {
@@ -276,7 +346,21 @@
    "type": "original",
    "reverse": true,
    "slug": "autodrome-lago-maggiore-east-end-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/autodrome-lago-maggiore-east-end-reverse.json",
+    "track": "Autodrome Lago Maggiore - East End (Reverse)",
+    "points": 2353,
+    "manual_points": 1766,
+    "elevation_pct": 100.0,
+    "runs": 4,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 8,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-12-01T13:24:55.748169+00:00",
+    "bytes": 372821
+   }
   },
   {
    "official_id": "46b3d9",
@@ -293,17 +377,17 @@
    "bundle": {
     "file": "tracks/autodrome-lago-maggiore-centre.json",
     "track": "Autodrome Lago Maggiore - Centre",
-    "points": 4651,
+    "points": 4679,
     "manual_points": 1791,
-    "elevation_pct": 3.8,
-    "runs": 9,
-    "sources": 2,
-    "finish_crossings": 12,
+    "elevation_pct": 6.0,
+    "runs": 10,
+    "sources": 3,
+    "finish_crossings": 13,
     "corners": 7,
     "sections": 0,
-    "sectors": 0,
-    "updated_at": "2026-09-15T22:21:59.530301+00:00",
-    "bytes": 857961
+    "sectors": 3,
+    "updated_at": "2026-11-11T11:24:26.412383+00:00",
+    "bytes": 865163
    }
   },
   {
@@ -318,7 +402,21 @@
    "type": "original",
    "reverse": true,
    "slug": "autodrome-lago-maggiore-centre-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/autodrome-lago-maggiore-centre-reverse.json",
+    "track": "Autodrome Lago Maggiore - Centre (Reverse)",
+    "points": 2311,
+    "manual_points": 1958,
+    "elevation_pct": 100.0,
+    "runs": 3,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 8,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-12-01T12:28:53.656571+00:00",
+    "bytes": 358892
+   }
   },
   {
    "official_id": "e6817f",
@@ -403,6 +501,160 @@
    "type": "real",
    "reverse": false,
    "slug": "autopolis-international-racing-course-short-course",
+   "bundle": {
+    "file": "tracks/autopolis-international-racing-course-short-course.json",
+    "track": "Autopolis International Racing Course - Short Course",
+    "points": 2973,
+    "manual_points": 2910,
+    "elevation_pct": 100.0,
+    "runs": 4,
+    "sources": 1,
+    "finish_crossings": 3,
+    "corners": 11,
+    "sections": 0,
+    "sectors": 0,
+    "updated_at": "2026-11-21T00:35:16.084108+00:00",
+    "bytes": 454170
+   }
+  },
+  {
+   "official_id": "6778d7",
+   "track": "Autumn Ring",
+   "layout": "Grand Prix",
+   "official_name": "Autumn Ring - GP",
+   "country": "Japan",
+   "turns": 42,
+   "length_m": 8723,
+   "elevation_m": 66,
+   "type": "original",
+   "reverse": false,
+   "slug": "autumn-ring-gp",
+   "bundle": null
+  },
+  {
+   "official_id": "3923cd",
+   "track": "Autumn Ring",
+   "layout": "Grand Prix",
+   "official_name": "Autumn Ring - GP (Reverse)",
+   "country": "Japan",
+   "turns": 42,
+   "length_m": 8723,
+   "elevation_m": 66,
+   "type": "original",
+   "reverse": true,
+   "slug": "autumn-ring-gp-reverse",
+   "bundle": null
+  },
+  {
+   "official_id": "a0b68f",
+   "track": "Autumn Ring",
+   "layout": "West",
+   "official_name": "Autumn Ring - West",
+   "country": "Japan",
+   "turns": 32,
+   "length_m": 6350,
+   "elevation_m": 66,
+   "type": "original",
+   "reverse": false,
+   "slug": "autumn-ring-west",
+   "bundle": null
+  },
+  {
+   "official_id": "e6b22a",
+   "track": "Autumn Ring",
+   "layout": "West",
+   "official_name": "Autumn Ring - West (Reverse)",
+   "country": "Japan",
+   "turns": 32,
+   "length_m": 6350,
+   "elevation_m": 66,
+   "type": "original",
+   "reverse": true,
+   "slug": "autumn-ring-west-reverse",
+   "bundle": null
+  },
+  {
+   "official_id": "2dc78a",
+   "track": "Autumn Ring",
+   "layout": "East",
+   "official_name": "Autumn Ring - East",
+   "country": "Japan",
+   "turns": 27,
+   "length_m": 5323,
+   "elevation_m": 53,
+   "type": "original",
+   "reverse": false,
+   "slug": "autumn-ring-east",
+   "bundle": null
+  },
+  {
+   "official_id": "d3d9aa",
+   "track": "Autumn Ring",
+   "layout": "East",
+   "official_name": "Autumn Ring - East (Reverse)",
+   "country": "Japan",
+   "turns": 27,
+   "length_m": 5323,
+   "elevation_m": 53,
+   "type": "original",
+   "reverse": true,
+   "slug": "autumn-ring-east-reverse",
+   "bundle": null
+  },
+  {
+   "official_id": "6f7618",
+   "track": "Autumn Ring",
+   "layout": "Autumn Ring",
+   "official_name": "Autumn Ring",
+   "country": "Japan",
+   "turns": 17,
+   "length_m": 2950,
+   "elevation_m": 25,
+   "type": "original",
+   "reverse": false,
+   "slug": "autumn-ring",
+   "bundle": null
+  },
+  {
+   "official_id": "9702ab",
+   "track": "Autumn Ring",
+   "layout": "Autumn Ring",
+   "official_name": "Autumn Ring (Reverse)",
+   "country": "Japan",
+   "turns": 17,
+   "length_m": 2950,
+   "elevation_m": 25,
+   "type": "original",
+   "reverse": true,
+   "slug": "autumn-ring-reverse",
+   "bundle": null
+  },
+  {
+   "official_id": "89d3ed",
+   "track": "Autumn Ring",
+   "layout": "Mini",
+   "official_name": "Autumn Ring - Mini",
+   "country": "Japan",
+   "turns": 11,
+   "length_m": 1285,
+   "elevation_m": 16,
+   "type": "original",
+   "reverse": false,
+   "slug": "autumn-ring-mini",
+   "bundle": null
+  },
+  {
+   "official_id": "d6558e",
+   "track": "Autumn Ring",
+   "layout": "Mini",
+   "official_name": "Autumn Ring - Mini (Reverse)",
+   "country": "Japan",
+   "turns": 11,
+   "length_m": 1285,
+   "elevation_m": 16,
+   "type": "original",
+   "reverse": true,
+   "slug": "autumn-ring-mini-reverse",
    "bundle": null
   },
   {
@@ -417,7 +669,21 @@
    "type": "real",
    "reverse": false,
    "slug": "aut-dromo-de-interlagos",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/aut-dromo-de-interlagos.json",
+    "track": "Autódromo de Interlagos",
+    "points": 4608,
+    "manual_points": 4505,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 1,
+    "corners": 15,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-26T15:52:11.643337+00:00",
+    "bytes": 700862
+   }
   },
   {
    "official_id": "890aef",
@@ -431,7 +697,21 @@
    "type": "original",
    "reverse": false,
    "slug": "blue-moon-bay-speedway-infield-a",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/blue-moon-bay-speedway-infield-a.json",
+    "track": "Blue Moon Bay Speedway - Infield A",
+    "points": 3330,
+    "manual_points": 3253,
+    "elevation_pct": 100.0,
+    "runs": 4,
+    "sources": 1,
+    "finish_crossings": 3,
+    "corners": 10,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-12T11:06:45.616429+00:00",
+    "bytes": 499342
+   }
   },
   {
    "official_id": "940193",
@@ -445,7 +725,21 @@
    "type": "original",
    "reverse": true,
    "slug": "blue-moon-bay-speedway-infield-a-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/blue-moon-bay-speedway-infield-a-reverse.json",
+    "track": "Blue Moon Bay Speedway - Infield A (Reverse)",
+    "points": 3290,
+    "manual_points": 3232,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 1,
+    "corners": 10,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-13T12:57:43.170307+00:00",
+    "bytes": 490652
+   }
   },
   {
    "official_id": "6bf104",
@@ -459,7 +753,21 @@
    "type": "original",
    "reverse": false,
    "slug": "blue-moon-bay-speedway",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/blue-moon-bay-speedway.json",
+    "track": "Blue Moon Bay Speedway",
+    "points": 6352,
+    "manual_points": 6087,
+    "elevation_pct": 100.0,
+    "runs": 7,
+    "sources": 1,
+    "finish_crossings": 5,
+    "corners": 3,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-28T22:28:23.932234+00:00",
+    "bytes": 945328
+   }
   },
   {
    "official_id": "edfde6",
@@ -473,7 +781,21 @@
    "type": "original",
    "reverse": true,
    "slug": "blue-moon-bay-speedway-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/blue-moon-bay-speedway-reverse.json",
+    "track": "Blue Moon Bay Speedway (Reverse)",
+    "points": 3274,
+    "manual_points": 3273,
+    "elevation_pct": 100.0,
+    "runs": 3,
+    "sources": 1,
+    "finish_crossings": 3,
+    "corners": 3,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-13T12:04:01.380929+00:00",
+    "bytes": 488405
+   }
   },
   {
    "official_id": "02e205",
@@ -487,7 +809,21 @@
    "type": "original",
    "reverse": false,
    "slug": "blue-moon-bay-speedway-infield-b",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/blue-moon-bay-speedway-infield-b.json",
+    "track": "Blue Moon Bay Speedway - Infield B",
+    "points": 2777,
+    "manual_points": 2759,
+    "elevation_pct": 100.0,
+    "runs": 3,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 5,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-13T12:28:23.201966+00:00",
+    "bytes": 415033
+   }
   },
   {
    "official_id": "c42430",
@@ -501,7 +837,21 @@
    "type": "original",
    "reverse": true,
    "slug": "blue-moon-bay-speedway-infield-b-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/blue-moon-bay-speedway-infield-b-reverse.json",
+    "track": "Blue Moon Bay Speedway - Infield B (Reverse)",
+    "points": 3859,
+    "manual_points": 3840,
+    "elevation_pct": 100.0,
+    "runs": 5,
+    "sources": 1,
+    "finish_crossings": 4,
+    "corners": 5,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-16T14:08:06.923305+00:00",
+    "bytes": 572471
+   }
   },
   {
    "official_id": "3f4c16",
@@ -515,7 +865,21 @@
    "type": "real",
    "reverse": false,
    "slug": "brands-hatch-grand-prix-circuit",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/brands-hatch-grand-prix-circuit.json",
+    "track": "Brands Hatch Grand Prix Circuit",
+    "points": 3992,
+    "manual_points": 3730,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 13,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-30T14:29:06.338078+00:00",
+    "bytes": 609467
+   }
   },
   {
    "official_id": "4ff578",
@@ -561,17 +925,17 @@
     "file": "tracks/bb-raceway.json",
     "corrections": "corrections/bb-raceway.json",
     "track": "BB Raceway",
-    "points": 3517,
+    "points": 3988,
     "manual_points": 3479,
     "elevation_pct": 100.0,
-    "runs": 2,
-    "sources": 1,
-    "finish_crossings": 6,
-    "corners": 0,
+    "runs": 6,
+    "sources": 2,
+    "finish_crossings": 13,
+    "corners": 4,
     "sections": 0,
-    "sectors": 0,
-    "updated_at": "2026-09-16T17:11:19.181100+00:00",
-    "bytes": 525796
+    "sectors": 2,
+    "updated_at": "2026-11-24T07:39:05.050822+00:00",
+    "bytes": 610011
    }
   },
   {
@@ -614,7 +978,21 @@
    "type": "real",
    "reverse": false,
    "slug": "circuit-gilles-villeneuve",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/circuit-gilles-villeneuve.json",
+    "track": "Circuit Gilles-Villeneuve",
+    "points": 4304,
+    "manual_points": 4203,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 1,
+    "corners": 16,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-28T23:01:36.568393+00:00",
+    "bytes": 652335
+   }
   },
   {
    "official_id": "a5d0f0",
@@ -713,7 +1091,21 @@
    "type": "original",
    "reverse": false,
    "slug": "circuit-de-sainte-croix-c",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/circuit-de-sainte-croix-c.json",
+    "track": "Circuit de Sainte-Croix - C",
+    "points": 10658,
+    "manual_points": 10392,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 24,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-12-03T01:04:09.669960+00:00",
+    "bytes": 1628189
+   }
   },
   {
    "official_id": "5c21c8",
@@ -727,7 +1119,21 @@
    "type": "original",
    "reverse": true,
    "slug": "circuit-de-sainte-croix-c-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/circuit-de-sainte-croix-c-reverse.json",
+    "track": "Circuit de Sainte-Croix - C (Reverse)",
+    "points": 10675,
+    "manual_points": 10401,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 27,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-12-03T01:12:15.693283+00:00",
+    "bytes": 1630177
+   }
   },
   {
    "official_id": "954433",
@@ -741,7 +1147,21 @@
    "type": "original",
    "reverse": false,
    "slug": "circuit-de-sainte-croix-a",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/circuit-de-sainte-croix-a.json",
+    "track": "Circuit de Sainte-Croix - A",
+    "points": 9297,
+    "manual_points": 9167,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 0,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-12-05T22:50:18.282412+00:00",
+    "bytes": 1412484
+   }
   },
   {
    "official_id": "9f7218",
@@ -755,7 +1175,21 @@
    "type": "original",
    "reverse": true,
    "slug": "circuit-de-sainte-croix-a-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/circuit-de-sainte-croix-a-reverse.json",
+    "track": "Circuit de Sainte-Croix - A (Reverse)",
+    "points": 10423,
+    "manual_points": 7546,
+    "elevation_pct": 100.0,
+    "runs": 20,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 0,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-12-07T22:52:57.748649+00:00",
+    "bytes": 1631386
+   }
   },
   {
    "official_id": "c81c02",
@@ -769,7 +1203,21 @@
    "type": "original",
    "reverse": false,
    "slug": "circuit-de-sainte-croix-b",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/circuit-de-sainte-croix-b.json",
+    "track": "Circuit de Sainte-Croix - B",
+    "points": 6892,
+    "manual_points": 6775,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 14,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-12-03T21:23:11.355150+00:00",
+    "bytes": 1048947
+   }
   },
   {
    "official_id": "893d93",
@@ -783,7 +1231,21 @@
    "type": "original",
    "reverse": true,
    "slug": "circuit-de-sainte-croix-b-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/circuit-de-sainte-croix-b-reverse.json",
+    "track": "Circuit de Sainte-Croix - B (Reverse)",
+    "points": 6930,
+    "manual_points": 6782,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 14,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-12-03T17:38:33.284716+00:00",
+    "bytes": 1055208
+   }
   },
   {
    "official_id": "3c4be1",
@@ -800,17 +1262,17 @@
    "bundle": {
     "file": "tracks/circuit-de-spa-francorchamps.json",
     "track": "Circuit de Spa-Francorchamps",
-    "points": 7326,
-    "manual_points": 6684,
+    "points": 13768,
+    "manual_points": 12273,
     "elevation_pct": 100.0,
-    "runs": 1,
-    "sources": 1,
-    "finish_crossings": 3,
+    "runs": 4,
+    "sources": 3,
+    "finish_crossings": 4,
     "corners": 19,
     "sections": 1,
-    "sectors": 0,
-    "updated_at": "2026-09-15T22:22:00.984402+00:00",
-    "bytes": 1136277
+    "sectors": 2,
+    "updated_at": "2026-12-14T11:16:37.704978+00:00",
+    "bytes": 2183826
    }
   },
   {
@@ -839,7 +1301,21 @@
    "type": "original",
    "reverse": false,
    "slug": "colorado-springs-lake",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/colorado-springs-lake.json",
+    "track": "Colorado Springs - Lake",
+    "points": 2850,
+    "manual_points": 2850,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 17,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-30T14:03:59.455229+00:00",
+    "bytes": 432904
+   }
   },
   {
    "official_id": "46d3f1",
@@ -853,7 +1329,21 @@
    "type": "original",
    "reverse": true,
    "slug": "colorado-springs-lake-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/colorado-springs-lake-reverse.json",
+    "track": "Colorado Springs - Lake (Reverse)",
+    "points": 2860,
+    "manual_points": 2860,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 17,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-30T14:07:56.722340+00:00",
+    "bytes": 434733
+   }
   },
   {
    "official_id": "c58e28",
@@ -928,17 +1418,17 @@
     "file": "tracks/deep-forest-raceway.json",
     "corrections": "corrections/deep-forest-raceway.json",
     "track": "Deep Forest Raceway",
-    "points": 4414,
-    "manual_points": 1513,
-    "elevation_pct": 0.0,
-    "runs": 5,
-    "sources": 2,
-    "finish_crossings": 5,
-    "corners": 0,
+    "points": 9059,
+    "manual_points": 7318,
+    "elevation_pct": 78.2,
+    "runs": 12,
+    "sources": 5,
+    "finish_crossings": 9,
+    "corners": 18,
     "sections": 0,
-    "sectors": 0,
-    "updated_at": "2026-09-15T22:22:01.809395+00:00",
-    "bytes": 681302
+    "sectors": 2,
+    "updated_at": "2026-12-06T23:14:33.162813+00:00",
+    "bytes": 1493567
    }
   },
   {
@@ -953,7 +1443,21 @@
    "type": "original",
    "reverse": true,
    "slug": "deep-forest-raceway-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/deep-forest-raceway-reverse.json",
+    "track": "Deep Forest Raceway (Reverse)",
+    "points": 4166,
+    "manual_points": 4119,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 1,
+    "corners": 18,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-12-06T22:23:09.173676+00:00",
+    "bytes": 628503
+   }
   },
   {
    "official_id": "36a3db",
@@ -998,17 +1502,17 @@
    "bundle": {
     "file": "tracks/dragon-trail-gardens.json",
     "track": "Dragon Trail - Gardens",
-    "points": 4905,
-    "manual_points": 1257,
+    "points": 7851,
+    "manual_points": 4973,
     "elevation_pct": 100.0,
-    "runs": 2,
-    "sources": 1,
+    "runs": 5,
+    "sources": 2,
     "finish_crossings": 12,
-    "corners": 0,
+    "corners": 17,
     "sections": 0,
-    "sectors": 0,
-    "updated_at": "2026-09-15T22:22:02.030318+00:00",
-    "bytes": 779333
+    "sectors": 2,
+    "updated_at": "2026-11-11T17:05:42.094980+00:00",
+    "bytes": 1264881
    }
   },
   {
@@ -1051,7 +1555,21 @@
    "type": "original",
    "reverse": false,
    "slug": "eiger-nordwand",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/eiger-nordwand.json",
+    "track": "Eiger Nordwand",
+    "points": 3982,
+    "manual_points": 3844,
+    "elevation_pct": 100.0,
+    "runs": 8,
+    "sources": 2,
+    "finish_crossings": 2,
+    "corners": 15,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-12-08T22:13:54.974318+00:00",
+    "bytes": 628369
+   }
   },
   {
    "official_id": "24f937",
@@ -1065,7 +1583,21 @@
    "type": "original",
    "reverse": true,
    "slug": "eiger-nordwand-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/eiger-nordwand-reverse.json",
+    "track": "Eiger Nordwand (Reverse)",
+    "points": 2416,
+    "manual_points": 2326,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 1,
+    "corners": 15,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-29T22:25:21.515039+00:00",
+    "bytes": 368609
+   }
   },
   {
    "official_id": "795ed4",
@@ -1079,7 +1611,21 @@
    "type": "original",
    "reverse": false,
    "slug": "fishermans-ranch",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/fishermans-ranch.json",
+    "track": "Fishermans Ranch",
+    "points": 6605,
+    "manual_points": 6605,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 40,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-30T14:44:40.572295+00:00",
+    "bytes": 1005212
+   }
   },
   {
    "official_id": "45e222",
@@ -1093,7 +1639,21 @@
    "type": "original",
    "reverse": true,
    "slug": "fishermans-ranch-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/fishermans-ranch-reverse.json",
+    "track": "Fishermans Ranch (Reverse)",
+    "points": 6654,
+    "manual_points": 6654,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 40,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-30T15:03:05.545346+00:00",
+    "bytes": 1013858
+   }
   },
   {
    "official_id": "d066e4",
@@ -1149,7 +1709,21 @@
    "type": "real",
    "reverse": false,
    "slug": "goodwood-motor-circuit",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/goodwood-motor-circuit.json",
+    "track": "Goodwood Motor Circuit",
+    "points": 3703,
+    "manual_points": 3626,
+    "elevation_pct": 100.0,
+    "runs": 3,
+    "sources": 1,
+    "finish_crossings": 3,
+    "corners": 9,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-29T21:55:04.696747+00:00",
+    "bytes": 561021
+   }
   },
   {
    "official_id": "c2fd94",
@@ -1163,7 +1737,21 @@
    "type": "original",
    "reverse": false,
    "slug": "grand-valley-highway-1",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/grand-valley-highway-1.json",
+    "track": "Grand Valley - Highway 1",
+    "points": 5629,
+    "manual_points": 4895,
+    "elevation_pct": 100.0,
+    "runs": 3,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 18,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-13T11:08:50.224051+00:00",
+    "bytes": 875696
+   }
   },
   {
    "official_id": "19fb71",
@@ -1177,7 +1765,21 @@
    "type": "original",
    "reverse": true,
    "slug": "grand-valley-highway-1-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/grand-valley-highway-1-reverse.json",
+    "track": "Grand Valley - Highway 1 (Reverse)",
+    "points": 5009,
+    "manual_points": 4858,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 18,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-16T15:55:52.770509+00:00",
+    "bytes": 764266
+   }
   },
   {
    "official_id": "a8725d",
@@ -1191,7 +1793,21 @@
    "type": "original",
    "reverse": false,
    "slug": "grand-valley-south",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/grand-valley-south.json",
+    "track": "Grand Valley - South",
+    "points": 3033,
+    "manual_points": 2936,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 10,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-21T22:17:21.034393+00:00",
+    "bytes": 463106
+   }
   },
   {
    "official_id": "b34920",
@@ -1205,7 +1821,21 @@
    "type": "original",
    "reverse": true,
    "slug": "grand-valley-south-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/grand-valley-south-reverse.json",
+    "track": "Grand Valley - South (Reverse)",
+    "points": 3102,
+    "manual_points": 2949,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 10,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-24T14:31:01.117309+00:00",
+    "bytes": 473384
+   }
   },
   {
    "official_id": "65e108",
@@ -1247,7 +1877,21 @@
    "type": "original",
    "reverse": true,
    "slug": "high-speed-ring-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/high-speed-ring-reverse.json",
+    "track": "High Speed Ring (Reverse)",
+    "points": 4247,
+    "manual_points": 4174,
+    "elevation_pct": 100.0,
+    "runs": 3,
+    "sources": 1,
+    "finish_crossings": 3,
+    "corners": 6,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-12T11:38:02.971788+00:00",
+    "bytes": 641053
+   }
   },
   {
    "official_id": "6d5688",
@@ -1345,7 +1989,21 @@
    "type": "original",
    "reverse": false,
    "slug": "lake-louise-long-track",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/lake-louise-long-track.json",
+    "track": "Lake Louise Long Track",
+    "points": 3554,
+    "manual_points": 3554,
+    "elevation_pct": 100.0,
+    "runs": 4,
+    "sources": 1,
+    "finish_crossings": 3,
+    "corners": 11,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-12-01T11:21:21.016984+00:00",
+    "bytes": 539371
+   }
   },
   {
    "official_id": "154e68",
@@ -1373,7 +2031,21 @@
    "type": "original",
    "reverse": false,
    "slug": "lake-louise-tri-oval",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/lake-louise-tri-oval.json",
+    "track": "Lake Louise Tri-Oval",
+    "points": 2933,
+    "manual_points": 2933,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 3,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-20T22:43:34.604919+00:00",
+    "bytes": 438609
+   }
   },
   {
    "official_id": "44b0a2",
@@ -1387,7 +2059,21 @@
    "type": "original",
    "reverse": true,
    "slug": "lake-louise-tri-oval-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/lake-louise-tri-oval-reverse.json",
+    "track": "Lake Louise Tri-Oval Reverse",
+    "points": 2868,
+    "manual_points": 2868,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 1,
+    "corners": 3,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-22T21:41:00.952139+00:00",
+    "bytes": 434237
+   }
   },
   {
    "official_id": "26e1df",
@@ -1401,7 +2087,21 @@
    "type": "original",
    "reverse": false,
    "slug": "lake-louise-short-track",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/lake-louise-short-track.json",
+    "track": "Lake Louise Short Track",
+    "points": 2583,
+    "manual_points": 2583,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 7,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-21T00:40:39.847453+00:00",
+    "bytes": 390243
+   }
   },
   {
    "official_id": "96dc0c",
@@ -1415,7 +2115,21 @@
    "type": "original",
    "reverse": true,
    "slug": "lake-louise-short-track-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/lake-louise-short-track-reverse.json",
+    "track": "Lake Louise Short Track (Reverse)",
+    "points": 2477,
+    "manual_points": 2477,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 7,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-26T14:20:36.710692+00:00",
+    "bytes": 375424
+   }
   },
   {
    "official_id": "da093f",
@@ -1429,7 +2143,21 @@
    "type": "real",
    "reverse": false,
    "slug": "michelin-raceway-road-atlanta",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/michelin-raceway-road-atlanta.json",
+    "track": "Michelin Raceway Road Atlanta",
+    "points": 7673,
+    "manual_points": 7125,
+    "elevation_pct": 100.0,
+    "runs": 4,
+    "sources": 2,
+    "finish_crossings": 3,
+    "corners": 13,
+    "sections": 1,
+    "sectors": 0,
+    "updated_at": "2026-11-28T00:41:02.845765+00:00",
+    "bytes": 1190768
+   }
   },
   {
    "official_id": "ec1eb6",
@@ -1556,7 +2284,21 @@
    "type": "real",
    "reverse": false,
    "slug": "n-rburgring-nordschleife-tourist",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/n-rburgring-nordschleife-tourist.json",
+    "track": "Nürburgring Nordschleife Tourist",
+    "points": 20634,
+    "manual_points": 20190,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 1,
+    "corners": 0,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-12-10T22:59:42.344956+00:00",
+    "bytes": 3174487
+   }
   },
   {
    "official_id": "2066d9",
@@ -1598,7 +2340,21 @@
    "type": "real",
    "reverse": false,
    "slug": "red-bull-ring",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/red-bull-ring.json",
+    "track": "Red Bull Ring",
+    "points": 4233,
+    "manual_points": 4164,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 0,
+    "sections": 0,
+    "sectors": 0,
+    "updated_at": "2026-12-05T23:51:53.339621+00:00",
+    "bytes": 640778
+   }
   },
   {
    "official_id": "c7e77c",
@@ -1668,7 +2424,21 @@
    "type": "original",
    "reverse": true,
    "slug": "sardegna-road-track-a-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/sardegna-road-track-a-reverse.json",
+    "track": "Sardegna - Road Track - A (Reverse)",
+    "points": 5098,
+    "manual_points": 4982,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 0,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-12-07T22:43:22.283129+00:00",
+    "bytes": 772313
+   }
   },
   {
    "official_id": "394c28",
@@ -1766,7 +2536,21 @@
    "type": "original",
    "reverse": false,
    "slug": "special-stage-route-x",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/special-stage-route-x.json",
+    "track": "Special Stage Route X",
+    "points": 25499,
+    "manual_points": 25499,
+    "elevation_pct": 100.0,
+    "runs": 4,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 2,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-16T07:37:42.018542+00:00",
+    "bytes": 3880284
+   }
   },
   {
    "official_id": "4bf61b",
@@ -1783,17 +2567,17 @@
    "bundle": {
     "file": "tracks/sugo-international-racing-course.json",
     "track": "SUGO International Racing Course",
-    "points": 3946,
+    "points": 5698,
     "manual_points": 3742,
     "elevation_pct": 100.0,
-    "runs": 1,
-    "sources": 1,
-    "finish_crossings": 6,
+    "runs": 43,
+    "sources": 2,
+    "finish_crossings": 18,
     "corners": 14,
     "sections": 1,
     "sectors": 0,
-    "updated_at": "2026-11-05T11:14:50.692418+00:00",
-    "bytes": 605465
+    "updated_at": "2026-11-27T01:37:40.585239+00:00",
+    "bytes": 911515
    }
   },
   {
@@ -1864,7 +2648,21 @@
    "type": "original",
    "reverse": false,
    "slug": "tokyo-expressway-east-clockwise",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/tokyo-expressway-east-clockwise.json",
+    "track": "Tokyo Expressway - East Clockwise",
+    "points": 6895,
+    "manual_points": 6875,
+    "elevation_pct": 100.0,
+    "runs": 4,
+    "sources": 1,
+    "finish_crossings": 4,
+    "corners": 13,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-12T17:19:22.376600+00:00",
+    "bytes": 1041963
+   }
   },
   {
    "official_id": "fd9a21",
@@ -1878,7 +2676,21 @@
    "type": "original",
    "reverse": false,
    "slug": "tokyo-expressway-east-counterclockwise",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/tokyo-expressway-east-counterclockwise.json",
+    "track": "Tokyo Expressway - East Counterclockwise",
+    "points": 6695,
+    "manual_points": 6671,
+    "elevation_pct": 100.0,
+    "runs": 3,
+    "sources": 1,
+    "finish_crossings": 4,
+    "corners": 13,
+    "sections": 0,
+    "sectors": 0,
+    "updated_at": "2026-11-23T08:37:28.667989+00:00",
+    "bytes": 1007771
+   }
   },
   {
    "official_id": "80ef82",
@@ -1906,7 +2718,21 @@
    "type": "original",
    "reverse": false,
    "slug": "tokyo-expressway-south-clockwise",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/tokyo-expressway-south-clockwise.json",
+    "track": "Tokyo Expressway - South Clockwise",
+    "points": 4830,
+    "manual_points": 4805,
+    "elevation_pct": 100.0,
+    "runs": 3,
+    "sources": 1,
+    "finish_crossings": 3,
+    "corners": 17,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-12T15:49:26.061217+00:00",
+    "bytes": 729200
+   }
   },
   {
    "official_id": "5aeb53",
@@ -1948,7 +2774,21 @@
    "type": "original",
    "reverse": false,
    "slug": "tokyo-expressway-central-counterclockwise",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/tokyo-expressway-central-counterclockwise.json",
+    "track": "Tokyo Expressway - Central Counterclockwise",
+    "points": 4081,
+    "manual_points": 4081,
+    "elevation_pct": 100.0,
+    "runs": 3,
+    "sources": 1,
+    "finish_crossings": 3,
+    "corners": 14,
+    "sections": 0,
+    "sectors": 0,
+    "updated_at": "2026-11-20T22:58:14.478041+00:00",
+    "bytes": 616073
+   }
   },
   {
    "official_id": "802508",
@@ -1991,7 +2831,21 @@
    "type": "original",
    "reverse": true,
    "slug": "trial-mountain-circuit-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/trial-mountain-circuit-reverse.json",
+    "track": "Trial Mountain Circuit (Reverse)",
+    "points": 5258,
+    "manual_points": 5181,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 15,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-16T07:53:05.998484+00:00",
+    "bytes": 798205
+   }
   },
   {
    "official_id": "f18da2",
@@ -2034,7 +2888,21 @@
    "type": "real",
    "reverse": false,
    "slug": "watkins-glen-long-course",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/watkins-glen-long-course.json",
+    "track": "Watkins Glen Long Course",
+    "points": 7353,
+    "manual_points": 5312,
+    "elevation_pct": 100.0,
+    "runs": 6,
+    "sources": 2,
+    "finish_crossings": 10,
+    "corners": 15,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-12-08T14:43:29.153136+00:00",
+    "bytes": 1160528
+   }
   },
   {
    "official_id": "59f32b",
@@ -2048,7 +2916,21 @@
    "type": "real",
    "reverse": false,
    "slug": "watkins-glen-short-course",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/watkins-glen-short-course.json",
+    "track": "Watkins Glen Short Course",
+    "points": 8654,
+    "manual_points": 6531,
+    "elevation_pct": 100.0,
+    "runs": 4,
+    "sources": 1,
+    "finish_crossings": 6,
+    "corners": 11,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-21T22:36:35.190878+00:00",
+    "bytes": 1352707
+   }
   },
   {
    "official_id": "6cdd45",
@@ -2090,7 +2972,21 @@
    "type": "real",
    "reverse": false,
    "slug": "willow-springs-international-raceway-big-willow",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/willow-springs-international-raceway-big-willow.json",
+    "track": "Willow Springs International Raceway: Big Willow",
+    "points": 3762,
+    "manual_points": 3752,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 10,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-20T18:34:40.468558+00:00",
+    "bytes": 571619
+   }
   },
   {
    "official_id": "1d6a80",
@@ -2104,7 +3000,21 @@
    "type": "real",
    "reverse": false,
    "slug": "willow-springs-international-raceway-streets-of-willow-springs",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/willow-springs-international-raceway-streets-of-willow-springs.json",
+    "track": "Willow Springs International Raceway: Streets of Willow Springs",
+    "points": 2655,
+    "manual_points": 2609,
+    "elevation_pct": 100.0,
+    "runs": 10,
+    "sources": 1,
+    "finish_crossings": 1,
+    "corners": 14,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-26T11:49:55.915310+00:00",
+    "bytes": 403924
+   }
   },
   {
    "official_id": "9caea1",
@@ -2118,7 +3028,21 @@
    "type": "real",
    "reverse": true,
    "slug": "willow-springs-international-raceway-streets-of-willow-springs-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/willow-springs-international-raceway-streets-of-willow-springs-reverse.json",
+    "track": "Willow Springs International Raceway: Streets of Willow Springs (Reverse)",
+    "points": 2496,
+    "manual_points": 2468,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 14,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-26T11:39:48.979892+00:00",
+    "bytes": 381924
+   }
   },
   {
    "official_id": "38d7ae",
@@ -2135,17 +3059,17 @@
    "bundle": {
     "file": "tracks/willow-springs-international-raceway-horse-thief-mile.json",
     "track": "Willow Springs International Raceway: Horse Thief Mile",
-    "points": 2025,
+    "points": 2036,
     "manual_points": 106,
     "elevation_pct": 100.0,
-    "runs": 1,
-    "sources": 1,
-    "finish_crossings": 2,
-    "corners": 0,
+    "runs": 2,
+    "sources": 2,
+    "finish_crossings": 4,
+    "corners": 11,
     "sections": 0,
-    "sectors": 0,
-    "updated_at": "2026-09-23T09:19:44.248077+00:00",
-    "bytes": 321901
+    "sectors": 2,
+    "updated_at": "2026-12-12T10:23:29.175418+00:00",
+    "bytes": 325055
    }
   },
   {
@@ -2160,7 +3084,21 @@
    "type": "real",
    "reverse": true,
    "slug": "willow-springs-international-raceway-horse-thief-mile-reverse",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/willow-springs-international-raceway-horse-thief-mile-reverse.json",
+    "track": "Willow Springs International Raceway: Horse Thief Mile (Reverse)",
+    "points": 1591,
+    "manual_points": 1585,
+    "elevation_pct": 100.0,
+    "runs": 2,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 11,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-11-26T12:14:38.983195+00:00",
+    "bytes": 242133
+   }
   },
   {
    "official_id": "d3bd76",
@@ -2174,7 +3112,21 @@
    "type": "real",
    "reverse": false,
    "slug": "yas-marina-circuit",
-   "bundle": null
+   "bundle": {
+    "file": "tracks/yas-marina-circuit.json",
+    "track": "Yas Marina Circuit",
+    "points": 5641,
+    "manual_points": 5133,
+    "elevation_pct": 100.0,
+    "runs": 3,
+    "sources": 1,
+    "finish_crossings": 2,
+    "corners": 17,
+    "sections": 0,
+    "sectors": 2,
+    "updated_at": "2026-12-08T13:24:05.950139+00:00",
+    "bytes": 869339
+   }
   }
  ]
 }

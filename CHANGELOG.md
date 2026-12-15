@@ -1,5 +1,29 @@
 # Historique
 
+## 0.11.0 Test
+
+- **Toutes les informations de Gran Turismo 7 au mur des stands** : nouvel
+  onglet **Télémétrie GT7** avec, pour chaque voiture, régime et témoin de
+  passage de rapport, rapport conseillé, turbo, pression et température
+  d'huile, température d'eau, embrayage, TCS et ASM actifs, rupteur, frein à
+  main, phares, vitesse max calculée, hauteur des suspensions et de caisse,
+  glissement des roues, heure dans la course, rapports de boîte.
+- Chaque fiche affiche une ligne moteur : eau, huile, turbo et aides actives.
+- Le décodeur lit les champs du paquet GT7 qui étaient ignorés. Une valeur
+  invalide dans ces nouveaux champs n'entraîne jamais le rejet du paquet.
+- Compatibilité : face à un poste ingénieur 0.10 en connexion directe, le
+  pilote 0.11 transmet automatiquement les données de base. Avec le relais,
+  pilotes et ingénieur doivent être en 0.11. Les versions suivantes ignorent
+  les champs qu'elles ne connaissent pas, pour rester compatibles.
+- **Carte avec numéros de virage dans l'onglet pilote** : le pilote voit le
+  circuit, les numéros de virage, sa voiture mise en avant et le virage où il
+  se trouve (« VIRAGE 5 · Les Combes »). Le choix du circuit est partagé avec
+  le poste ingénieur.
+- **Beaucoup plus de circuits numérotés** : 898 repères de virage sur 69 tracés
+  (contre 162 sur 12), 90 relevés de bordures téléchargeables (contre 32) et
+  114 cartes disponibles hors ligne (contre 104), sur un catalogue de 132
+  configurations. Données mises à jour depuis la bibliothèque communautaire.
+
 ## 0.10.0 Test
 
 - Corrige la fiche pilote dont la dernière ligne (statut de stratégie) était

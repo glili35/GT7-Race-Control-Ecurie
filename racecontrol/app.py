@@ -18,6 +18,7 @@ from racecontrol.circuits import CircuitLibrary
 from racecontrol.fleet import FleetMonitor
 from racecontrol.race_plan import RaceClock
 from racecontrol.laps_view import LapsPanel, lap_text as short_lap
+from racecontrol.telemetry_view import TelemetryPanel, engine_line
 from racecontrol.runtime import PilotSession
 from racecontrol.transport import EngineerHub, check_invitation
 from racecontrol.local_trial import LocalTrial
@@ -119,7 +120,7 @@ def local_address():
 
 class CarCard(tk.Frame):
     def __init__(self, parent, car):
-        super().__init__(parent, bg=PANEL, padx=13, pady=7,
+        super().__init__(parent, bg=PANEL, padx=13, pady=5,
                          highlightthickness=1, highlightbackground="#25394e")
         self.car = car
         self.values = {}
@@ -142,6 +143,8 @@ class CarCard(tk.Frame):
         self.times = tk.Label(self, text="DERNIER —  ·  MEILLEUR —", bg=PANEL, fg=MUTED,
                               anchor="w", font=(FONT, 9))
         self.times.pack(side="bottom", fill="x", pady=(3, 0))
+        self.engine = tk.Label(self, text="", bg=PANEL, fg="#a5b4c8", anchor="w", font=(FONT, 9))
+        self.engine.pack(side="bottom", fill="x", pady=(2, 0))
         line = tk.Frame(self, bg=PANEL)
         line.pack(fill="x", pady=(2, 0))
         self.speed = tk.Label(line, text="—", bg=PANEL, fg=FG,
@@ -156,17 +159,17 @@ class CarCard(tk.Frame):
         self.race = tk.Label(race_info, text="TOUR —  ·  P—", bg=PANEL, fg=MUTED,
                              anchor="e", font=(FONT, 9))
         self.race.pack(fill="x")
-        self.pedals = tk.Canvas(self, bg=PANEL, height=27, highlightthickness=0)
+        self.pedals = tk.Canvas(self, bg=PANEL, height=25, highlightthickness=0)
         self.pedals.pack(fill="x")
         details = tk.Frame(self, bg=PANEL)
         details.pack(fill="x")
-        self.tyres = tk.Canvas(details, bg=PANEL, width=110, height=66, highlightthickness=0)
+        self.tyres = tk.Canvas(details, bg=PANEL, width=110, height=52, highlightthickness=0)
         self.tyres.pack(side="right")
         metrics = tk.Frame(details, bg=PANEL)
         metrics.pack(side="left", fill="both", expand=True)
         for key, title in (("fuel", "Carburant"), ("consumption", "Conso / tour"), ("range", "Autonomie")):
             row = tk.Frame(metrics, bg=PANEL)
-            row.pack(fill="x", pady=1)
+            row.pack(fill="x", pady=0)
             tk.Label(row, text=title, bg=PANEL, fg=MUTED,
                      font=(FONT, 9)).pack(side="left")
             value = tk.Label(row, text="—", bg=PANEL, fg=FG, font=(FONT, 10, "bold"))
@@ -201,29 +204,32 @@ class CarCard(tk.Frame):
             times += f"  ·  MOY {short_lap(s.average_lap_ms)}"
         self.times.config(text=times)
         alert = strategy_line(s)
+        self.engine.config(text=engine_line(s) if s.connected else "")
         if s.connected and activity in ("loading", "inactive"):
             alert = "Chargement en cours" if activity == "loading" else "En attente du retour sur la piste"
         self.alert.config(text=alert, fg="#fbbf24" if s.alerts else MUTED)
         self.pedals.delete("all")
         width = max(80, self.pedals.winfo_width() - 44)
-        for y, label, value, color in ((3, "ACC", s.throttle_percent, "#34d399"),
-                                       (16, "FRE", s.brake_percent, "#fb7185")):
+        for y, label, value, color in ((2, "ACC", s.throttle_percent, "#34d399"),
+                                       (14, "FRE", s.brake_percent, "#fb7185")):
             self.pedals.create_text(0, y + 5, anchor="w", text=label, fill=MUTED, font=(FONT, 8))
             self.pedals.create_rectangle(33, y, 33 + width, y + 8, fill="#23364b", outline="")
             if value is not None:
                 self.pedals.create_rectangle(33, y, 33 + width * max(0, min(100, value)) / 100,
                                              y + 8, fill=color, outline="")
         self.tyres.delete("all")
-        self.tyres.create_rectangle(43, 12, 68, 54, outline="#52687d", width=2)
+        self.tyres.create_rectangle(43, 8, 68, 44, outline="#52687d", width=2)
         tyres = s.tyre_temperatures or (None,) * 4
-        for i, (x, y) in enumerate(((22, 13), (88, 13), (22, 53), (88, 53))):
-            self.tyres.create_rectangle(x - 14, y - 9, x + 14, y + 9,
+        for i, (x, y) in enumerate(((22, 9), (88, 9), (22, 43), (88, 43))):
+            self.tyres.create_rectangle(x - 14, y - 8, x + 14, y + 8,
                                         fill=tyre_color(tyres[i]), outline="")
             self.tyres.create_text(x, y, text=number(tyres[i]), fill=BG,
                                    font=(FONT, 8, "bold"))
 
 
 UPDATE_COUNTDOWN_S = 20
+# Distance maximale entre une voiture et un repère pour l'associer à ce virage.
+CORNER_RADIUS_M = 90.0
 RACE_FORMATS = ("Au nombre de tours", "Durée fixe")
 
 
@@ -383,8 +389,11 @@ class RaceControlApp:
         self.tabs = ttk.Notebook(self.root)
         self.tabs.pack(fill="both", expand=True, padx=16)
         engineer, pilot, settings, journal = (ttk.Frame(self.tabs, padding=12) for _ in range(4))
+        self.pilot_tab = pilot
         self.laps_panel = LapsPanel(self.tabs, sessions_dir=self.data_dir / "sessions", log=self.log)
+        self.telemetry_panel = TelemetryPanel(self.tabs)
         for frame, title in ((engineer, "Poste ingénieur"), (self.laps_panel, "Tours et écarts"),
+                              (self.telemetry_panel, "Télémétrie GT7"),
                               (pilot, "Poste pilote"), (settings, "Équipe et affichage"),
                               (journal, "Diagnostic")):
             self.tabs.add(frame, text=title)
@@ -518,7 +527,27 @@ class RaceControlApp:
                  bg="#101d2b", fg=MUTED, font=(FONT, 9), wraplength=370,
                  pady=10).pack(fill="x")
 
-    def _pilot_controls(self, parent):
+    def _pilot_controls(self, outer):
+        self.pilot_map_info = tk.StringVar(value=self.corner_info)
+        self.pilot_corner = tk.StringVar(value="")
+        map_frame = tk.Frame(outer, bg="#101d2b", highlightthickness=1, highlightbackground="#25394e")
+        map_frame.pack(side="right", fill="both", expand=True, padx=(16, 0))
+        header = tk.Frame(map_frame, bg="#101d2b", padx=12, pady=8)
+        header.pack(fill="x")
+        tk.Label(header, text="CIRCUIT", bg="#101d2b", fg=MUTED, font=(FONT, 11, "bold")).pack(side="left")
+        self.pilot_circuit_combo = ttk.Combobox(header, textvariable=self.circuit, values=self.library.noms,
+                                                width=34, state="readonly")
+        self.pilot_circuit_combo.pack(side="left", padx=8)
+        self.pilot_circuit_combo.bind("<<ComboboxSelected>>", lambda _: self.select_circuit())
+        tk.Label(map_frame, textvariable=self.pilot_corner, bg="#101d2b", fg="#fbbf24",
+                 font=(FONT, 16, "bold"), anchor="w", padx=12).pack(fill="x")
+        self.pilot_canvas = tk.Canvas(map_frame, bg="#101d2b", highlightthickness=0, width=420)
+        self.pilot_canvas.pack(fill="both", expand=True)
+        self.pilot_canvas.bind("<Configure>", lambda _: self.draw_track(self.pilot_canvas))
+        tk.Label(map_frame, textvariable=self.pilot_map_info, bg="#101d2b", fg=MUTED,
+                 font=(FONT, 9), wraplength=420, pady=6).pack(fill="x")
+        parent = ttk.Frame(outer)
+        parent.pack(side="left", fill="y")
         ttk.Label(parent, text="TA PS5 → TON PC → LE POSTE INGÉNIEUR", font=(FONT, 18, "bold")).pack(anchor="w", pady=(8, 20))
         ttk.Label(parent, text="Connecte ce PC au même réseau que ta console et lance GT7 sur la piste.").pack(anchor="w", pady=5)
         grid = ttk.Frame(parent)
@@ -526,10 +555,10 @@ class RaceControlApp:
         for row, (label, var) in enumerate((("Adresse IPv4 de la PS5", self.ps5_ip),
                                             ("Invitation reçue de l'ingénieur", self.invitation))):
             ttk.Label(grid, text=label).grid(row=row, column=0, sticky="w", pady=10)
-            ttk.Entry(grid, textvariable=var, width=78, show="" if row == 0 else "•").grid(row=row, column=1, sticky="ew", padx=20)
+            ttk.Entry(grid, textvariable=var, width=46, show="" if row == 0 else "•").grid(row=row, column=1, sticky="ew", padx=20)
         grid.columnconfigure(1, weight=1)
         ttk.Label(parent, text="Adresse PS5 vide : recherche sur le réseau local. Invitation vide : essai local sans transmission.",
-                  foreground=MUTED).pack(anchor="w")
+                  foreground=MUTED, wraplength=620).pack(anchor="w")
         row = ttk.Frame(parent)
         row.pack(fill="x", pady=18)
         ttk.Label(row, text="Voiture dans l'aperçu local").pack(side="left")
@@ -550,7 +579,7 @@ class RaceControlApp:
         ttk.Separator(parent).pack(fill="x", pady=12)
         ttk.Label(parent, text="ESSAI COMPLET SUR UN SEUL PC", font=(FONT, 13, "bold")).pack(anchor="w", pady=6)
         ttk.Label(parent, text="Ta PS5 fournit les données. Elles traversent la liaison chiffrée avant d'arriver au mur des stands.",
-                  foreground=MUTED, wraplength=950).pack(anchor="w", pady=5)
+                  foreground=MUTED, wraplength=620).pack(anchor="w", pady=5)
         trial_options = ttk.Frame(parent)
         trial_options.pack(fill="x", pady=5)
         ttk.Label(trial_options, text="Chemin à vérifier").pack(side="left")
@@ -560,7 +589,7 @@ class RaceControlApp:
         self.trial_button.pack(anchor="w", pady=7)
         ttk.Label(parent, textvariable=self.trial_status, foreground=COLORS[0]).pack(anchor="w", pady=5)
         ttk.Label(parent, text="Les invitations sont propres à chaque voiture. Le numéro reçu par l'ingénieur est fixé par son invitation.",
-                  foreground=MUTED, wraplength=950).pack(anchor="w", pady=12)
+                  foreground=MUTED, wraplength=620).pack(anchor="w", pady=12)
 
     def _settings_controls(self, parent):
         ttk.Label(parent, text="TON ÉQUIPE", font=(FONT, 18, "bold")).pack(anchor="w", pady=(10, 20))
@@ -988,6 +1017,7 @@ class RaceControlApp:
             self.corners = ()
             self.corner_info = "Démonstration · aucune numérotation de circuit réel."
             self.map_info.set(self.corner_info)
+            self.pilot_map_info.set(self.corner_info)
             self.circuit_status.set("Circuit fictif de démonstration")
         else:
             self.banner.pack_forget()
@@ -1033,6 +1063,7 @@ class RaceControlApp:
         detailed = name in self.library.entrees and self.library.est_disponible(name)
         self.download_circuit_button.config(state="normal" if detailed else "disabled")
         self.map_info.set(self.corner_info)
+        self.pilot_map_info.set(self.corner_info)
         self.draw_track()
 
     def download_circuit(self):
@@ -1141,17 +1172,23 @@ class RaceControlApp:
         self.draw_track()
         self.save_settings(quiet=True)
 
-    def draw_track(self):
+    def draw_track(self, canvas=None):
+        """Dessine le circuit sur la carte ingénieur, et sur la carte pilote."""
         if self.closed:
             return
-        self.canvas.delete("track")
-        self.canvas.delete("corners")
-        self.canvas.delete("cars")
-        self.transform = None
-        w, h = self.canvas.winfo_width(), self.canvas.winfo_height()
+        if canvas is None:
+            self.draw_track(self.canvas)
+            if getattr(self, "pilot_canvas", None) is not None:
+                self.draw_track(self.pilot_canvas)
+            return
+        canvas.delete("track")
+        canvas.delete("corners")
+        canvas.delete("cars")
+        self._set_transform(canvas, None)
+        w, h = canvas.winfo_width(), canvas.winfo_height()
         coordinates = ([(x, z) for x, z, _ in self.points] if self.points else self.centerline)
         if not coordinates or w < 20 or h < 20:
-            self.canvas.create_text(max(140, w / 2), max(80, h / 2),
+            canvas.create_text(max(140, w / 2), max(80, h / 2),
                                      text="Sélectionne le circuit de la séance.\nLes tracés détaillés se téléchargent si disponibles.",
                                      fill=MUTED, justify="center", font=(FONT, 11), tags="track")
             return
@@ -1160,27 +1197,44 @@ class RaceControlApp:
         xmin, xmax, zmin, zmax = min(xs), max(xs), min(zs), max(zs)
         scale = min((w - 54) / max(1, xmax - xmin), (h - 54) / max(1, zmax - zmin))
         cx, cz = (xmin + xmax) / 2, (zmin + zmax) / 2
-        self.transform = lambda x, z: (w / 2 + (x - cx) * scale, h / 2 - (z - cz) * scale)
+        transform = lambda x, z: (w / 2 + (x - cx) * scale, h / 2 - (z - cz) * scale)
+        self._set_transform(canvas, transform)
         if self.points:
             stride = max(1, len(rotated) // 6000)
             for i in range(0, len(rotated), stride):
-                px, pz = self.transform(*rotated[i])
-                self.canvas.create_oval(px - 1, pz - 1, px + 1, pz + 1,
-                                        fill="#66869d", outline="", tags="track")
+                px, pz = transform(*rotated[i])
+                canvas.create_oval(px - 1, pz - 1, px + 1, pz + 1,
+                                   fill="#66869d", outline="", tags="track")
         elif len(rotated) > 1:
-            pixels = [value for point in rotated for value in self.transform(*point)]
+            pixels = [value for point in rotated for value in transform(*point)]
             # Les lignes embarquées sont ordonnées ; leurs extrémités ne sont
             # pas reliées si la source ne fournit pas un tour fermé.
-            self.canvas.create_line(*pixels, fill="#66869d", width=3, tags="track")
-        self.draw_corners(w, h)
+            canvas.create_line(*pixels, fill="#66869d", width=3, tags="track")
+        self.draw_corners(w, h, canvas)
+        # Un redimensionnement ne doit pas effacer les voitures jusqu'au tick suivant.
+        last = getattr(self, "_drawn_cars", {}).get(str(canvas))
+        if last is not None:
+            self.draw_cars(last[0], canvas, highlight=last[1])
 
-    def draw_corners(self, width, height):
-        if not self.show_corners.get() or self.transform is None:
+    def _set_transform(self, canvas, transform):
+        if canvas is self.canvas:
+            self.transform = transform
+        else:
+            self.pilot_transform = transform
+
+    def _transform_for(self, canvas):
+        return self.transform if canvas is self.canvas else getattr(self, "pilot_transform", None)
+
+    def draw_corners(self, width, height, canvas=None):
+        canvas = self.canvas if canvas is None else canvas
+        transform = self._transform_for(canvas)
+        info = self.map_info if canvas is self.canvas else self.pilot_map_info
+        if not self.show_corners.get() or transform is None:
             return
         placed = []
         radius = 10
         for corner in self.corners:
-            x, y = self.transform(*self._rotate(corner.x, corner.z))
+            x, y = transform(*self._rotate(corner.x, corner.z))
             if not (0 <= x <= width and 0 <= y <= height):
                 continue
             choices = []
@@ -1195,33 +1249,62 @@ class RaceControlApp:
                 continue
             _, lx, ly = min(choices)
             placed.append((lx, ly))
-            self.canvas.create_line(x, y, lx, ly, fill="#9aaebe", width=1,
-                                    tags=("corners", f"turn-anchor-{corner.n}"))
-            self.canvas.create_oval(lx - radius, ly - radius, lx + radius, ly + radius,
-                                    fill="#e5edf4", outline="#152233", width=1,
-                                    tags=("corners", f"turn-{corner.n}"))
-            self.canvas.create_text(lx, ly, text=str(corner.n), fill="#152233",
-                                    font=(FONT, 9, "bold"),
-                                    tags=("corners", f"turn-label-{corner.n}"))
+            canvas.create_line(x, y, lx, ly, fill="#9aaebe", width=1,
+                               tags=("corners", f"turn-anchor-{corner.n}"))
+            canvas.create_oval(lx - radius, ly - radius, lx + radius, ly + radius,
+                               fill="#e5edf4", outline="#152233", width=1,
+                               tags=("corners", f"turn-{corner.n}"))
+            canvas.create_text(lx, ly, text=str(corner.n), fill="#152233",
+                               font=(FONT, 9, "bold"),
+                               tags=("corners", f"turn-label-{corner.n}"))
             description = f"Virage {corner.n}" + (f" · {corner.name}" if corner.name else "")
             for tag in (f"turn-{corner.n}", f"turn-label-{corner.n}"):
-                self.canvas.tag_bind(tag, "<Enter>", lambda _, text=description: self.map_info.set(text))
-                self.canvas.tag_bind(tag, "<Leave>", lambda _: self.map_info.set(self.corner_info))
+                canvas.tag_bind(tag, "<Enter>", lambda _, text=description, v=info: v.set(text))
+                canvas.tag_bind(tag, "<Leave>", lambda _, v=info: v.set(self.corner_info))
 
-    def draw_cars(self, cars):
-        self.canvas.delete("cars")
-        if self.transform is None:
+    def update_pilot_map(self, cars):
+        local = int(self.local_car.get())
+        if self.pilot and self.pilot.running:
+            local = self.pilot.car_number
+            cars = getattr(self.pilot, "fleet", self.fleet).snapshots()
+        if self.tabs.select() == str(self.pilot_tab):
+            self.draw_cars(cars, self.pilot_canvas, highlight=local)
+        car = cars[local - 1]
+        corner = self.nearest_corner(car.position_x, car.position_z) if car.connected else None
+        if corner is None:
+            self.pilot_corner.set("")
+        else:
+            self.pilot_corner.set(f"VIRAGE {corner.n}" + (f" · {corner.name}" if corner.name and
+                                                           corner.name != f"Turn {corner.n}" else ""))
+
+    def nearest_corner(self, x, z, limit_m=CORNER_RADIUS_M):
+        """Repère de virage documenté le plus proche d'une position, s'il est assez près."""
+        if x is None or z is None or not self.corners:
+            return None
+        corner = min(self.corners, key=lambda c: (c.x - x) ** 2 + (c.z - z) ** 2)
+        return corner if math.hypot(corner.x - x, corner.z - z) <= limit_m else None
+
+    def draw_cars(self, cars, canvas=None, highlight=None):
+        canvas = self.canvas if canvas is None else canvas
+        canvas.delete("cars")
+        if not hasattr(self, "_drawn_cars"):
+            self._drawn_cars = {}
+        self._drawn_cars[str(canvas)] = (cars, highlight)
+        transform = self._transform_for(canvas)
+        if transform is None:
             return
         for s in cars:
             if not s.connected or s.position_x is None or s.position_z is None:
                 continue
-            x, y = self.transform(*self._rotate(s.position_x, s.position_z))
-            if not (0 <= x <= self.canvas.winfo_width() and 0 <= y <= self.canvas.winfo_height()):
+            x, y = transform(*self._rotate(s.position_x, s.position_z))
+            if not (0 <= x <= canvas.winfo_width() and 0 <= y <= canvas.winfo_height()):
                 continue
-            self.canvas.create_oval(x - 13, y - 13, x + 13, y + 13,
-                                    fill=COLORS[s.number - 1], outline=BG, width=2, tags="cars")
-            self.canvas.create_text(x, y, text=str(s.number), fill=BG,
-                                    font=(FONT, 10, "bold"), tags="cars")
+            size = 16 if s.number == highlight else 13
+            canvas.create_oval(x - size, y - size, x + size, y + size,
+                               fill=COLORS[s.number - 1], outline=FG if s.number == highlight else BG,
+                               width=3 if s.number == highlight else 2, tags="cars")
+            canvas.create_text(x, y, text=str(s.number), fill=BG,
+                               font=(FONT, 10, "bold"), tags="cars")
 
     def update_layout(self, cars):
         shown = [s.number for s in cars if s.connected or s.has_data]
@@ -1280,7 +1363,8 @@ class RaceControlApp:
                                      "Certificat ingénieur", "Transmission arrêtée", "En attente des données",
                                      "En attente de données", "Mesure PS5 invalide", "Relais", "Transmission via relais",
                                      "Télémétrie chiffrée transmise", "Invitation relais refusée",
-                                     "Emplacement relais indisponible", "Transmission relais arrêtée")):
+                                     "Emplacement relais indisponible", "Transmission relais arrêtée",
+                                     "Ingénieur en version antérieure")):
                     self.link_status.set(value)
             elif kind == "relay_message":
                 self.hub_status.set(value)
@@ -1304,8 +1388,11 @@ class RaceControlApp:
         self.update_layout(cars)
         names = [n.get() for n in self.names]
         self.laps_panel.update_data(cars, names)
+        if self.tabs.select() == str(self.telemetry_panel):
+            self.telemetry_panel.update_data(cars, names)
         self.refresh_race_clock()
         self.draw_cars(cars)
+        self.update_pilot_map(cars)
         self.update_recognition(cars)
         connected = sum(s.connected for s in cars)
         self.summary.set(f"{connected} / 4 voitures {'simulées' if self.demo else 'connectées'}")
