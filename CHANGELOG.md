@@ -1,6 +1,6 @@
 # Historique
 
-## Prochaine version (en cours)
+## 0.10.0 Test
 
 - Corrige la fiche pilote dont la dernière ligne (statut de stratégie) était
   coupée à la taille de fenêtre par défaut ; la fiche est plus compacte et la
