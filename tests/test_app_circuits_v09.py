@@ -21,7 +21,8 @@ from unittest.mock import patch
 SPA = "Circuit de Spa-Francorchamps"
 SUGO = "SUGO International Racing Course"
 SARDEGNA = "Sardegna - Road Track - A"
-AUTOPOLIS_SHORT = "Autopolis International Racing Course - Short Course"
+NO_DATA = "Fuji International Speedway (Short)"
+LAGO_FULL = "Autodrome Lago Maggiore - Full Course"
 
 
 class AppCircuitsV09Tests(unittest.TestCase):
@@ -199,7 +200,7 @@ class AppCircuitsV09Tests(unittest.TestCase):
     def test_configuration_without_a_map_or_annotations_does_not_reuse_spa_numbers(self):
         self.select(SPA)
         self.assertTrue(self.labels())
-        self.select(AUTOPOLIS_SHORT)
+        self.select(NO_DATA)
         self.assertFalse(self.app.points)
         self.assertFalse(self.app.centerline)
         self.assertFalse(self.app.corners)
@@ -212,9 +213,9 @@ class AppCircuitsV09Tests(unittest.TestCase):
         self.download.assert_not_called()
 
     def test_reverse_configuration_keeps_its_line_without_inheriting_forward_numbers(self):
-        self.select(SARDEGNA)
-        self.assertEqual(self.labels(), list(range(1, 16)))
-        self.select(SARDEGNA + " (Reverse)")
+        self.select(LAGO_FULL)
+        self.assertEqual(self.labels(), list(range(1, 18)))
+        self.select(LAGO_FULL + " (Reverse)")
         self.assertTrue(self.app.centerline)
         self.assertTrue(self.track_lines())
         self.assertFalse(self.app.corners)
@@ -269,6 +270,45 @@ class AppCircuitsV09Tests(unittest.TestCase):
         self.assertIn("Virage 1", self.app.map_info.get())
         self.app.canvas.event_generate("<Motion>", x=0, y=0)
         self.wait_for(lambda: self.app.map_info.get() == footer)
+
+    def pilot_labels(self):
+        canvas = self.app.pilot_canvas
+        return sorted(int(canvas.itemcget(item, "text")) for item in canvas.find_withtag("corners")
+                      if canvas.type(item) == "text")
+
+    def test_pilot_tab_shows_the_same_turn_numbers_and_the_corner_the_car_is_in(self):
+        self.app.tabs.select(self.app.pilot_tab)
+        self.wait_for(lambda: self.app.pilot_canvas.winfo_width() > 100)
+        self.select(SPA)
+        self.wait_for(lambda: self.pilot_labels() == list(range(1, 20)))
+        self.assertIsNotNone(self.app.pilot_transform)
+        self.assertEqual(self.app.pilot_map_info.get(), self.app.map_info.get())
+        corner = self.app.corners[0]
+        self.app.local_car.set("1")
+        self.app.fleet.ingest(1, SimpleNamespace(
+            position_x=corner.x + 10, position_z=corner.z, speed_kmh=120.,
+            fuel_level=50., fuel_capacity=100., current_lap=2, flags=1,
+        ), now=time.monotonic())
+        self.app.tick()
+        self.root.update()
+        self.assertIn("VIRAGE 1", self.app.pilot_corner.get())
+        self.assertIn("La Source", self.app.pilot_corner.get())
+        self.assertTrue(self.app.pilot_canvas.find_withtag("cars"))
+        # Loin de tout repère documenté : pas d'indication de virage inventée.
+        self.app.fleet.ingest(1, SimpleNamespace(
+            position_x=corner.x + 5000, position_z=corner.z, speed_kmh=120.,
+            fuel_level=50., fuel_capacity=100., current_lap=2, flags=1,
+        ), now=time.monotonic())
+        self.app.tick()
+        self.assertEqual(self.app.pilot_corner.get(), "")
+
+    def test_pilot_circuit_choice_is_shared_with_the_engineer_map(self):
+        self.app.circuit.set(SUGO)
+        self.app.pilot_circuit_combo.event_generate("<<ComboboxSelected>>")
+        self.render()
+        self.assertEqual(len(self.app.corners), 14)
+        self.assertEqual(self.labels(), list(range(1, 15)))
+        self.assertIsNone(self.app.nearest_corner(None, None))
 
 
 if __name__ == "__main__":

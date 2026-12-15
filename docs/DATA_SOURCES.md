@@ -3,80 +3,91 @@
 Les fichiers embarqués proviennent du dépôt communautaire
 [GT7 Datalogger Track Data](https://github.com/jbhoorasingh/gt7-datalogger-track-data),
 au commit immuable
-[`637aaa379e7b225e53034b9864b6f04f8bf2724e`](https://github.com/jbhoorasingh/gt7-datalogger-track-data/tree/637aaa379e7b225e53034b9864b6f04f8bf2724e).
+[`ffbf2410122f6098a283bb7c5f338252bd739dcf`](https://github.com/jbhoorasingh/gt7-datalogger-track-data/tree/ffbf2410122f6098a283bb7c5f338252bd739dcf).
 Ils ne sont pas un plan officiel publié par Polyphony Digital ou par les circuits.
 
 ## Catalogue et annotations
 
-`circuits_gt7/index.json` conserve les 122 configurations du catalogue source,
-dont 32 disposent d'un relevé de bordures téléchargeable. Le fichier n'a pas été
+`circuits_gt7/index.json` conserve les 132 configurations du catalogue source,
+dont 90 disposent d'un relevé de bordures téléchargeable. Le fichier n'a pas été
 réinterprété : son SHA256 est
-`155c5db05a6f2a05bfa598d136e2405ff1556844edbf29d123a832a5aaab3bf0`.
+`1e20af9f5309b80e49752b57f5ee709d65642ee76b275aebdbc6c2f8190d959e`.
 
 `corners.json` associe les annotations à l'identifiant exact de chaque
-configuration. Il contient les 162 ancres réellement publiées pour 12 tracés.
+configuration. Il contient les 898 ancres réellement publiées pour 69 tracés.
 Chaque jeu conserve son URL de bundle à ce commit. Les numéros, noms et
 coordonnées X/Z sont recopiés sans inventer les virages absents. Les
-110 configurations sans annotation sont déclarées `missing`, ce qui empêche
+63 configurations sans annotation sont déclarées `missing`, ce qui empêche
 de reprendre silencieusement une numérotation d'une autre variante ou d'un
-ancien cache. Aucun numéro n'est transféré automatiquement à une variante inverse.
+ancien cache. Aucun numéro n'est transféré automatiquement à une variante inverse :
+une variante inverse n'a des numéros que si la source en publie pour elle.
 
-Sept jeux ont autant d'ancres que le nombre de virages déclaré par le catalogue :
-Lago Maggiore Full Course (17), Monza (11), Daytona Road Course (12), Daytona
-Tri-Oval (4), Mount Panorama (23), Sardegna Road Track A (15) et Suzuka East (9).
-Le statut `documented` signifie que ces repères sont présents dans la source et
-traçables. Il ne certifie pas une numérotation officielle.
+50 jeux ont autant d'ancres que le nombre de virages déclaré par le catalogue
+(par exemple Lago Maggiore Full Course, Monza, Daytona, Mount Panorama,
+Sardegna Road Track A ou Suzuka East). Le statut `documented` signifie que ces
+repères sont présents dans la source et traçables. Il ne certifie pas une
+numérotation officielle.
 
-Les cinq autres jeux portent le statut `partial`, avec une note explicite :
+Les 19 autres jeux portent le statut `partial`, avec une note explicite :
 
-| Configuration | Ancres publiées | Virages du catalogue | Traitement |
-| --- | ---: | ---: | --- |
-| Lago Maggiore Centre | 7 | 8 | Aucun numéro ajouté. |
-| Spa-Francorchamps | 19 | 21 | Les 19 repères correspondent au plan Spa déjà validé dans le projet ; la convention du catalogue diffère. |
-| SUGO | 14 | 13 | Convention communautaire conservée, sans certification officielle. |
-| Suzuka | 19 | 20 | Aucun numéro ajouté. |
-| Tsukuba | 12 | 8 | Convention communautaire conservée, sans certification officielle. |
+| Configuration | Ancres publiées | Virages du catalogue |
+| --- | ---: | ---: |
+| Autodrome Lago Maggiore - East End | 9 | 8 |
+| Autodrome Lago Maggiore - Centre | 7 | 8 |
+| Brands Hatch Grand Prix Circuit | 13 | 9 |
+| BB Raceway | 4 | 5 |
+| Circuit Gilles-Villeneuve | 16 | 14 |
+| Circuit de Sainte-Croix - C (Reverse) | 27 | 24 |
+| Circuit de Spa-Francorchamps | 19 | 21 |
+| Colorado Springs - Lake | 17 | 15 |
+| Colorado Springs - Lake (Reverse) | 17 | 15 |
+| Eiger Nordwand | 15 | 11 |
+| Eiger Nordwand (Reverse) | 15 | 11 |
+| Goodwood Motor Circuit | 9 | 7 |
+| Michelin Raceway Road Atlanta | 13 | 12 |
+| SUGO International Racing Course | 14 | 13 |
+| Suzuka Circuit | 19 | 20 |
+| Tsukuba Circuit | 12 | 8 |
+| Watkins Glen Long Course | 15 | 11 |
+| Watkins Glen Short Course | 11 | 7 |
+| Yas Marina Circuit | 17 | 16 |
 
 Le nombre du catalogue ne permet pas à lui seul de compléter, supprimer ou
-renuméroter les annotations. Tous les points restent ceux de la source ; la
-rotation et le miroir appliqués à l'affichage ne modifient pas ces coordonnées.
+renuméroter les annotations : la numérotation de la source est conservée. Tous
+les points restent ceux de la source ; la rotation et le miroir appliqués à
+l'affichage ne modifient pas ces coordonnées.
 
-Les 162 ancres du relevé épinglé ont aussi été comparées aux points de bordure
-de leur propre configuration : la distance maximale observée est de 11,5 m
-(Spa). Le générateur refuse toute ancre située à plus de 50 m de ses propres
-bordures. Ce contrôle détecte notamment une erreur de coordonnées ; il ne
-certifie ni le numéro officiel ni l'exhaustivité des virages.
+Le générateur refuse toute ancre située à plus de 50 m des bordures de sa
+propre configuration. Ce contrôle détecte notamment une erreur de coordonnées ;
+il ne certifie ni le numéro officiel ni l'exhaustivité des virages.
+
+Dans le logiciel, l'onglet pilote indique le virage dont la voiture locale est
+la plus proche, uniquement à moins de 90 m d'un repère documenté.
 
 ## Lignes de référence
 
 `track_paths.json` fournit des lignes ordonnées en coordonnées GT7, issues de
-[`signatures.json`](https://github.com/jbhoorasingh/gt7-datalogger-track-data/blob/637aaa379e7b225e53034b9864b6f04f8bf2724e/signatures.json).
+[`signatures.json`](https://github.com/jbhoorasingh/gt7-datalogger-track-data/blob/ffbf2410122f6098a283bb7c5f338252bd739dcf/signatures.json).
 Les relevés `edges` étant non ordonnés, ils ne servent pas à reconstruire ces
 polylignes. Une ligne de référence n'indique ni la largeur de la piste ni ses
 bordures.
 
-La source contient 81 empreintes, dont 78 avec une ligne. Le filtre embarqué
-retient 71 lignes directes et 33 variantes inverses explicitement liées par la
-source, soit **104 configurations**. Une variante inverse reçoit les mêmes
+Le filtre embarqué retient **114 configurations**, dont 38 variantes inverses
+explicitement liées par la source. Une variante inverse reçoit les mêmes
 coordonnées dans l'ordre opposé, avec son identifiant propre et un
 `reverse_of_id` explicite. Ce lien ne donne aucun numéro de virage et ne prouve
 pas à lui seul le sens réellement parcouru par un pilote.
 
-Les neuf empreintes signalées par la source sont exclues du pack de lignes :
-
-- Lago Maggiore Centre et East End : longueur différente du catalogue ; leurs variantes inverses sont également exclues.
-- Barcelona National, Northern Isle, Spa 24h et Willow Streets : longueur différente du catalogue ; la variante inverse de Willow Streets est également exclue.
-- Barcelona Rallycross, Red Bull Ring Short et Suzuka East : longueur provenant du catalogue, sans ligne ordonnée exploitable.
-
-Nürburgring Endurance est aussi exclu : deux points voisins sont séparés de
-246,8 m malgré un espacement annoncé de 20 m. Le générateur refuse tout saut
-adjacent supérieur à 100 m, pour ne pas dessiner un raccord sans relevé.
-Les lignes de Nürburgring 24h et de Yas Marina restent ouvertes : leur dernier
-point n'est pas relié artificiellement au premier (écarts de 256,7 m et 128,4 m).
+Les empreintes signalées par la source (longueur différente du catalogue,
+absence de ligne ordonnée exploitable) sont exclues du pack de lignes, avec leurs
+variantes inverses. Le générateur refuse aussi tout saut adjacent supérieur à
+100 m, pour ne pas dessiner un raccord sans relevé. Une ligne dont les extrémités
+sont éloignées reste ouverte : son dernier point n'est pas relié artificiellement
+au premier.
 Une bordure réellement relevée et installée reste utilisable indépendamment de
 ce filtre des lignes de référence.
 
-Les 104 lignes et les 32 relevés de bordures couvrent ensemble 110
+Les 114 lignes et les 90 relevés de bordures couvrent ensemble 126
 configurations distinctes. Les données ne constituent donc pas une couverture
 intégrale de toutes les cartes ni de tous les virages de GT7.
 
@@ -99,7 +110,7 @@ accès réseau. Le dossier source doit contenir l'index, les signatures, les
 bundles `tracks/`, `LICENSE` et `vendor/gt-telemetry-LICENSE` de ce commit :
 
 ```sh
-python scripts/build_circuit_data.py --source-dir SOURCE_LOCALE --output-dir circuits_gt7 --revision 637aaa379e7b225e53034b9864b6f04f8bf2724e
+python scripts/build_circuit_data.py --source-dir SOURCE_LOCALE --output-dir circuits_gt7 --revision ffbf2410122f6098a283bb7c5f338252bd739dcf
 ```
 
 Le script conserve les identifiants exacts, refuse les coordonnées invalides,

@@ -50,6 +50,10 @@ automatiques, la construction et l'installation vérifiée sur Windows.
 - Pour recevoir ces données, les postes pilotes doivent être en 0.11. Un pilote
   0.11 reste compatible avec un ingénieur 0.10 en connexion directe (données de
   base seulement) ; avec le relais, tous les postes doivent être en 0.11.
+- **Carte pilote avec numéros de virage** : l'onglet Poste pilote affiche le
+  circuit numéroté, la voiture du pilote et le virage où elle se trouve.
+- **898 repères de virage sur 69 tracés** (contre 162 sur 12) et 114 cartes
+  disponibles hors ligne.
 
 ## Nouveautés de 0.10
 
@@ -182,10 +186,10 @@ clés restent dans le profil local : ne pas les publier dans un ticket GitHub.
   suspend l'apprentissage de consommation. Le statut de connexion reste séparé.
 - Prise en compte des ravitaillements progressifs et horodatage CSV à la réception,
   même lorsque l'écriture disque est retardée.
-- Catalogue embarqué de 122 configurations, dont 32 avec données de bordures
-  téléchargeables ; bouton **Tracés détaillés (32)** pour les installer ensemble.
+- Catalogue embarqué de 132 configurations, dont 90 avec données de bordures
+  téléchargeables ; bouton **Tracés détaillés (90)** pour les installer ensemble.
   Les caches valides sont conservés et chaque échec est signalé séparément.
-- Lignes de piste ordonnées disponibles hors ligne pour 104 configurations.
+- Lignes de piste ordonnées disponibles hors ligne pour 114 configurations.
   Elles permettent d'afficher une carte dès la sélection, sans téléchargement
   des bordures. Le statut de la carte précise le type de géométrie utilisé.
 - Proposition du circuit à partir des coordonnées réelles, parmi les cartes
@@ -195,7 +199,7 @@ clés restent dans le profil local : ne pas les publier dans un ticket GitHub.
   Le miroir est activé par défaut pour corriger le sens du tracé GT7 ; le même
   changement s'applique aux voitures, sans modifier leurs coordonnées réelles.
 - Numéros de virage issus des annotations documentées de la bibliothèque :
-  162 repères sur 12 tracés, notamment 19 à Spa et 11 à Monza. Le bouton
+  898 repères sur 69 tracés, notamment 19 à Spa et 11 à Monza. Le bouton
   **Virages** sur la carte permet de les masquer. Les jeux dont la complétude
   reste à confirmer sont signalés comme partiels. Aucun numéro n'est déduit
   automatiquement et les variantes inversées n'héritent pas des numéros de l'aller.
@@ -275,7 +279,7 @@ dans le packaging, faire valider la branche puis l'intégrer à `main`. La publi
 est réservée aux poussées sur `main` après les contrôles. Une version déjà publiée
 n'est jamais écrasée : son tag et ses fichiers doivent rester identiques.
 
-Les 122 entrées du catalogue ne signifient pas une couverture géométrique ou
+Les 132 entrées du catalogue ne signifient pas une couverture géométrique ou
 une numérotation complète du jeu. Les tracés sans données fiables restent
 indisponibles ; les circuits sans annotations restent sans numéros. Les jeux
 de virages sont associés à une configuration précise et leur provenance est

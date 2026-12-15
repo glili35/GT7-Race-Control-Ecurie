@@ -1,46 +1,434 @@
 {
   "schema_version": 1,
-  "revision": "637aaa379e7b225e53034b9864b6f04f8bf2724e",
+  "revision": "ffbf2410122f6098a283bb7c5f338252bd739dcf",
   "configurations": {
     "c272b2": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/24-heures-du-mans-racing-circuit.json",
       "expected_turns": 38,
       "corners": []
     },
     "fbd5bc": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/24-heures-du-mans-racing-circuit-no-chicane.json",
       "expected_turns": 32,
       "corners": []
     },
     "81f860": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/alsace-village.json",
       "expected_turns": 17,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 946.3,
+            "z": -934.8
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 888.8,
+            "z": -268.2
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 1007.2,
+            "z": 12.7
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 689.1,
+            "z": -4.2
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 675.6,
+            "z": 479.7
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 448.8,
+            "z": 489.9
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 218.7,
+            "z": 307.1
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -48.6,
+            "z": 618.5
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -4.6,
+            "z": 388.3
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -55.4,
+            "z": 56.7
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": -109.5,
+            "z": -44.8
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": 113.8,
+            "z": -24.5
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": 255.9,
+            "z": -220.8
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": 475.9,
+            "z": -454.3
+          }
+        },
+        {
+          "n": 15,
+          "name": "Turn 15",
+          "apex": {
+            "x": 530.1,
+            "z": -525.3
+          }
+        },
+        {
+          "n": 16,
+          "name": "Turn 16",
+          "apex": {
+            "x": 645.1,
+            "z": -528.7
+          }
+        },
+        {
+          "n": 17,
+          "name": "Turn 17",
+          "apex": {
+            "x": 682.3,
+            "z": -613.3
+          }
+        }
+      ]
     },
     "ef9ee9": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/alsace-village-reverse.json",
       "expected_turns": 17,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 682.7,
+            "z": -597.3
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 637.6,
+            "z": -534.9
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 538.7,
+            "z": -526.2
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 448.5,
+            "z": -422.1
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 257.6,
+            "z": -220.9
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 111.9,
+            "z": -24.7
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -113.9,
+            "z": -45.5
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -56.6,
+            "z": 46.5
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -11.4,
+            "z": 417.7
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -28.7,
+            "z": 637.2
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": 226.3,
+            "z": 305.6
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": 450.2,
+            "z": 487.9
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": 687.9,
+            "z": 486.2
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": 703.5,
+            "z": -21
+          }
+        },
+        {
+          "n": 15,
+          "name": "Turn 15",
+          "apex": {
+            "x": 1015.1,
+            "z": 19.8
+          }
+        },
+        {
+          "n": 16,
+          "name": "Turn 16",
+          "apex": {
+            "x": 880,
+            "z": -275.9
+          }
+        },
+        {
+          "n": 17,
+          "name": "Turn 17",
+          "apex": {
+            "x": 957.4,
+            "z": -936
+          }
+        }
+      ]
     },
     "42ea84": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/alsace-test-course.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/alsace-test-course.json",
       "expected_turns": 7,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -57.2,
+            "z": 45.9
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -112.3,
+            "z": -50.5
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 371.1,
+            "z": 127
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 264,
+            "z": 189.7
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 173.8,
+            "z": 361
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -34.3,
+            "z": 634.8
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -3.7,
+            "z": 364
+          }
+        }
+      ]
     },
     "131d9e": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/alsace-test-course-reverse.json",
       "expected_turns": 7,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -17.8,
+            "z": 417.8
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -25.6,
+            "z": 638.5
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 174.7,
+            "z": 344.2
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 268.1,
+            "z": 180.2
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 375.1,
+            "z": 122.6
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -113.8,
+            "z": -46.5
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -53.9,
+            "z": 46.6
+          }
+        }
+      ]
     },
     "5ba087": {
       "status": "documented",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/autodrome-lago-maggiore-full-course.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/autodrome-lago-maggiore-full-course.json",
       "expected_turns": 17,
       "corners": [
         {
@@ -183,61 +571,200 @@
     },
     "71b4d8": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 17,
       "corners": []
     },
     "e829d7": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 13,
       "corners": []
     },
     "297b7f": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 13,
       "corners": []
     },
     "7828c0": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 11,
       "corners": []
     },
     "d1f9b5": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 11,
       "corners": []
     },
     "ab5c32": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 10,
       "corners": []
     },
     "5f2207": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 10,
       "corners": []
     },
     "cdd5eb": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/autodrome-lago-maggiore-east-end.json",
+      "status": "partial",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/autodrome-lago-maggiore-east-end.json",
       "expected_turns": 8,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 543.3,
+            "z": -19.3
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 408.7,
+            "z": -15.2
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 331,
+            "z": -38.5
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 273.3,
+            "z": -60.5
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 342,
+            "z": -148.4
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 425.7,
+            "z": -187.5
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 554.9,
+            "z": -287.1
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 826.7,
+            "z": 323.9
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": 695.6,
+            "z": 266.3
+          }
+        }
+      ],
+      "note": "Le nombre de repères diffère du catalogue ; numérotation source conservée."
     },
     "a2910f": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/autodrome-lago-maggiore-east-end-reverse.json",
       "expected_turns": 8,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 692.2,
+            "z": 264.4
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 832.5,
+            "z": 319.2
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 547.9,
+            "z": -284.8
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 425,
+            "z": -188.6
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 275.4,
+            "z": -59
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 334.1,
+            "z": -33.6
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 418.3,
+            "z": -14.9
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 547.9,
+            "z": -16.2
+          }
+        }
+      ]
     },
     "46b3d9": {
       "status": "partial",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/autodrome-lago-maggiore-centre.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/autodrome-lago-maggiore-centre.json",
       "expected_turns": 8,
       "corners": [
         {
@@ -300,14 +827,79 @@
       "note": "7 repères documentés ; le catalogue en déclare 8. Aucun numéro ajouté."
     },
     "bccdd8": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/autodrome-lago-maggiore-centre-reverse.json",
       "expected_turns": 8,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -266.1,
+            "z": 213.1
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -354.3,
+            "z": 334.2
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 82.4,
+            "z": 162.9
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 133.6,
+            "z": 78.9
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 209.6,
+            "z": -4.5
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 308.7,
+            "z": -178.8
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 174.8,
+            "z": -256.1
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 198.7,
+            "z": -166.8
+          }
+        }
+      ]
     },
     "e6817f": {
       "status": "documented",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/autodromo-nazionale-monza.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/autodromo-nazionale-monza.json",
       "expected_turns": 11,
       "corners": [
         {
@@ -402,157 +994,1628 @@
     },
     "f9e0f3": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 9,
       "corners": []
     },
     "1d0c5e": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/autopolis-international-racing-course.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/autopolis-international-racing-course.json",
       "expected_turns": 18,
       "corners": []
     },
     "2c2c67": {
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/autopolis-international-racing-course-short-course.json",
+      "expected_turns": 11,
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 485.1,
+            "z": 388.2
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 362.7,
+            "z": 534.9
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 13,
+            "z": 631.7
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -62.3,
+            "z": 520.9
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -157.5,
+            "z": 510.4
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -253.9,
+            "z": 581.4
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -218.9,
+            "z": 475.8
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -66.5,
+            "z": 331
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -227.3,
+            "z": 172.9
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -342,
+            "z": -189.6
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": -278.2,
+            "z": -149.8
+          }
+        }
+      ]
+    },
+    "6778d7": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
+      "expected_turns": 42,
+      "corners": []
+    },
+    "3923cd": {
+      "status": "missing",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
+      "expected_turns": 42,
+      "corners": []
+    },
+    "a0b68f": {
+      "status": "missing",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
+      "expected_turns": 32,
+      "corners": []
+    },
+    "e6b22a": {
+      "status": "missing",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
+      "expected_turns": 32,
+      "corners": []
+    },
+    "2dc78a": {
+      "status": "missing",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
+      "expected_turns": 27,
+      "corners": []
+    },
+    "d3d9aa": {
+      "status": "missing",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
+      "expected_turns": 27,
+      "corners": []
+    },
+    "6f7618": {
+      "status": "missing",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
+      "expected_turns": 17,
+      "corners": []
+    },
+    "9702ab": {
+      "status": "missing",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
+      "expected_turns": 17,
+      "corners": []
+    },
+    "89d3ed": {
+      "status": "missing",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
+      "expected_turns": 11,
+      "corners": []
+    },
+    "d6558e": {
+      "status": "missing",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 11,
       "corners": []
     },
     "101516": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/aut-dromo-de-interlagos.json",
       "expected_turns": 15,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -260,
+            "z": 519.2
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -179.8,
+            "z": 481.9
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 2.9,
+            "z": 486.1
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 225.7,
+            "z": -222.9
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 57.5,
+            "z": -244
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -284.8,
+            "z": 68.1
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -347.3,
+            "z": -120
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -242.6,
+            "z": -126.5
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -308.4,
+            "z": -259.5
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -313.5,
+            "z": -353.6
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": -138,
+            "z": -264.4
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": 20.6,
+            "z": -459.1
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": -95.5,
+            "z": -509.2
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": -329.7,
+            "z": -419.4
+          }
+        },
+        {
+          "n": 15,
+          "name": "Turn 15",
+          "apex": {
+            "x": -419.7,
+            "z": -54.7
+          }
+        }
+      ]
     },
     "890aef": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/blue-moon-bay-speedway-infield-a.json",
       "expected_turns": 10,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 460.1,
+            "z": 323.2
+          }
+        },
+        {
+          "n": 2,
+          "name": "turn 2",
+          "apex": {
+            "x": 478.7,
+            "z": 181.3
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 204.8,
+            "z": 11.5
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 103.6,
+            "z": 75.4
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 19.6,
+            "z": 187
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -289.6,
+            "z": 179.2
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -508.2,
+            "z": 234.2
+          }
+        },
+        {
+          "n": 8,
+          "name": "turn 8",
+          "apex": {
+            "x": -357.5,
+            "z": 94.3
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -641,
+            "z": 43.1
+          }
+        },
+        {
+          "n": 10,
+          "name": "turn 10",
+          "apex": {
+            "x": -706.9,
+            "z": 225.5
+          }
+        }
+      ]
     },
     "940193": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/blue-moon-bay-speedway-infield-a-reverse.json",
       "expected_turns": 10,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 503.4,
+            "z": 260
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 213.9,
+            "z": 15.3
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 103.1,
+            "z": 74.4
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 14.8,
+            "z": 189.6
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -294.3,
+            "z": 181.5
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -507.6,
+            "z": 236.1
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -359.5,
+            "z": 112.5
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -362.6,
+            "z": 73.1
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -638.1,
+            "z": 41.4
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -696.3,
+            "z": 259.6
+          }
+        }
+      ]
     },
     "6bf104": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/blue-moon-bay-speedway.json",
       "expected_turns": 3,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 604.7,
+            "z": 295.1
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -383,
+            "z": -259.1
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -672.3,
+            "z": 302.5
+          }
+        }
+      ]
     },
     "edfde6": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/blue-moon-bay-speedway-reverse.json",
       "expected_turns": 3,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -690.2,
+            "z": 277.1
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -366.7,
+            "z": -266.4
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 603.2,
+            "z": 295.8
+          }
+        }
+      ]
     },
     "02e205": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/blue-moon-bay-speedway-infield-b.json",
       "expected_turns": 5,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 502.1,
+            "z": 255.7
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 137.5,
+            "z": -22.7
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -316,
+            "z": 10.4
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -596.2,
+            "z": -26.7
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -687.8,
+            "z": 278.2
+          }
+        }
+      ]
     },
     "c42430": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/blue-moon-bay-speedway-infield-b-reverse.json",
       "expected_turns": 5,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -692.5,
+            "z": 268.5
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -593.2,
+            "z": -29.6
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -315.5,
+            "z": 14.6
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 142.7,
+            "z": -18.7
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 499.5,
+            "z": 255.5
+          }
+        }
+      ]
     },
     "3f4c16": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "partial",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/brands-hatch-grand-prix-circuit.json",
       "expected_turns": 9,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 98.1,
+            "z": -441.6
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 115.7,
+            "z": -147.4
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 27.4,
+            "z": -353.3
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -266.8,
+            "z": -182.7
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -47.3,
+            "z": -88.8
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 403.9,
+            "z": 154.4
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 316.7,
+            "z": 441.2
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 202.8,
+            "z": 462.6
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": 64.7,
+            "z": 410.4
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -18.4,
+            "z": 323.3
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": 3,
+            "z": 88.7
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": -406.6,
+            "z": -171.7
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": -341.3,
+            "z": -281
+          }
+        }
+      ],
+      "note": "Le nombre de repères diffère du catalogue ; numérotation source conservée."
     },
     "4ff578": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/brands-hatch-indy-circuit.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/brands-hatch-indy-circuit.json",
       "expected_turns": 5,
       "corners": []
     },
     "1fb373": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/bb-raceway.json",
+      "status": "partial",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/bb-raceway.json",
       "expected_turns": 5,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "",
+          "apex": {
+            "x": 237.9,
+            "z": 169
+          }
+        },
+        {
+          "n": 2,
+          "name": "",
+          "apex": {
+            "x": 189.7,
+            "z": -173.4
+          }
+        },
+        {
+          "n": 3,
+          "name": "",
+          "apex": {
+            "x": -39.6,
+            "z": -128.5
+          }
+        },
+        {
+          "n": 4,
+          "name": "",
+          "apex": {
+            "x": -318.1,
+            "z": 47.5
+          }
+        }
+      ],
+      "note": "Le nombre de repères diffère du catalogue ; numérotation source conservée."
     },
     "092b5e": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/bb-raceway-reverse.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/bb-raceway-reverse.json",
       "expected_turns": 5,
       "corners": []
     },
     "e86599": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "partial",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/circuit-gilles-villeneuve.json",
       "expected_turns": 14,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 188.5,
+            "z": 186.8
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 172.4,
+            "z": 212.3
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 255.7,
+            "z": 706.6
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 261,
+            "z": 875.6
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 303.5,
+            "z": 913.3
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 280.1,
+            "z": 947.3
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -1.8,
+            "z": 778.8
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -4.2,
+            "z": 725.9
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -158.3,
+            "z": 544.5
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -178.8,
+            "z": 329.4
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": -266.6,
+            "z": 302.5
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": -238.6,
+            "z": -327.7
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": -187,
+            "z": -365
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": -119.6,
+            "z": -948.7
+          }
+        },
+        {
+          "n": 15,
+          "name": "Turn 15",
+          "apex": {
+            "x": -92,
+            "z": -846.2
+          }
+        },
+        {
+          "n": 16,
+          "name": "Turn 16",
+          "apex": {
+            "x": 37.6,
+            "z": -498.3
+          }
+        }
+      ],
+      "note": "Le nombre de repères diffère du catalogue ; numérotation source conservée."
     },
     "a5d0f0": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 14,
       "corners": []
     },
     "aa8dc5": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/circuit-de-barcelona-catalunya-gp-layout.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/circuit-de-barcelona-catalunya-gp-layout.json",
       "expected_turns": 16,
       "corners": []
     },
     "d84128": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 11,
       "corners": []
     },
     "3bee8b": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/circuit-de-barcelona-catalunya-rallycross-layout.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/circuit-de-barcelona-catalunya-rallycross-layout.json",
       "expected_turns": 11,
       "corners": []
     },
     "041ba3": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/circuit-de-sainte-croix-c.json",
       "expected_turns": 24,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -403.4,
+            "z": -1035.6
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -352.2,
+            "z": -1324
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 741.6,
+            "z": -1311.5
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 633,
+            "z": -1085.5
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 780.2,
+            "z": -871.7
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 698.4,
+            "z": -705.7
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 185.7,
+            "z": -979.9
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 72.3,
+            "z": -819.3
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": 229.5,
+            "z": -613.2
+          }
+        },
+        {
+          "n": 10,
+          "name": "",
+          "apex": {
+            "x": 526.6,
+            "z": -272.1
+          }
+        },
+        {
+          "n": 11,
+          "name": "",
+          "apex": {
+            "x": 654.2,
+            "z": -52.8
+          }
+        },
+        {
+          "n": 12,
+          "name": "",
+          "apex": {
+            "x": 679.8,
+            "z": 74.7
+          }
+        },
+        {
+          "n": 13,
+          "name": "",
+          "apex": {
+            "x": 146.3,
+            "z": 774.2
+          }
+        },
+        {
+          "n": 14,
+          "name": "",
+          "apex": {
+            "x": 363.1,
+            "z": 1106.1
+          }
+        },
+        {
+          "n": 15,
+          "name": "",
+          "apex": {
+            "x": -1482.3,
+            "z": 1136.7
+          }
+        },
+        {
+          "n": 16,
+          "name": "",
+          "apex": {
+            "x": -1486.5,
+            "z": 1138.9
+          }
+        },
+        {
+          "n": 17,
+          "name": "",
+          "apex": {
+            "x": -1378.9,
+            "z": 982.3
+          }
+        },
+        {
+          "n": 18,
+          "name": "",
+          "apex": {
+            "x": -1322.5,
+            "z": 833.3
+          }
+        },
+        {
+          "n": 19,
+          "name": "",
+          "apex": {
+            "x": -1323.7,
+            "z": 620.8
+          }
+        },
+        {
+          "n": 20,
+          "name": "",
+          "apex": {
+            "x": -1257,
+            "z": 473.9
+          }
+        },
+        {
+          "n": 21,
+          "name": "",
+          "apex": {
+            "x": -1197.7,
+            "z": 216.1
+          }
+        },
+        {
+          "n": 22,
+          "name": "",
+          "apex": {
+            "x": -1319.1,
+            "z": 91.8
+          }
+        },
+        {
+          "n": 23,
+          "name": "",
+          "apex": {
+            "x": -1343.2,
+            "z": -243.1
+          }
+        },
+        {
+          "n": 24,
+          "name": "",
+          "apex": {
+            "x": -1004.5,
+            "z": -213.5
+          }
+        }
+      ]
     },
     "5c21c8": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "partial",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/circuit-de-sainte-croix-c-reverse.json",
       "expected_turns": 24,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "",
+          "apex": {
+            "x": -1013.5,
+            "z": -245.4
+          }
+        },
+        {
+          "n": 2,
+          "name": "",
+          "apex": {
+            "x": -1339.7,
+            "z": -206.7
+          }
+        },
+        {
+          "n": 3,
+          "name": "",
+          "apex": {
+            "x": -1329.7,
+            "z": 81.5
+          }
+        },
+        {
+          "n": 4,
+          "name": "",
+          "apex": {
+            "x": -1207.8,
+            "z": 225.9
+          }
+        },
+        {
+          "n": 5,
+          "name": "",
+          "apex": {
+            "x": -1263.9,
+            "z": 452.2
+          }
+        },
+        {
+          "n": 6,
+          "name": "",
+          "apex": {
+            "x": -1346.9,
+            "z": 623.1
+          }
+        },
+        {
+          "n": 7,
+          "name": "",
+          "apex": {
+            "x": -1358.4,
+            "z": 824.2
+          }
+        },
+        {
+          "n": 8,
+          "name": "",
+          "apex": {
+            "x": -1407.3,
+            "z": 1001.8
+          }
+        },
+        {
+          "n": 9,
+          "name": "",
+          "apex": {
+            "x": -1412,
+            "z": 1007.2
+          }
+        },
+        {
+          "n": 10,
+          "name": "",
+          "apex": {
+            "x": -1478,
+            "z": 1122.5
+          }
+        },
+        {
+          "n": 11,
+          "name": "",
+          "apex": {
+            "x": -1479.7,
+            "z": 1120.1
+          }
+        },
+        {
+          "n": 12,
+          "name": "",
+          "apex": {
+            "x": 364.8,
+            "z": 1112.4
+          }
+        },
+        {
+          "n": 13,
+          "name": "",
+          "apex": {
+            "x": 142.3,
+            "z": 789
+          }
+        },
+        {
+          "n": 14,
+          "name": "",
+          "apex": {
+            "x": 686.5,
+            "z": 83.3
+          }
+        },
+        {
+          "n": 15,
+          "name": "",
+          "apex": {
+            "x": 651.7,
+            "z": -49.9
+          }
+        },
+        {
+          "n": 16,
+          "name": "",
+          "apex": {
+            "x": 615.4,
+            "z": -147.8
+          }
+        },
+        {
+          "n": 17,
+          "name": "",
+          "apex": {
+            "x": 431.6,
+            "z": -330.8
+          }
+        },
+        {
+          "n": 18,
+          "name": "",
+          "apex": {
+            "x": 297.9,
+            "z": -392.2
+          }
+        },
+        {
+          "n": 19,
+          "name": "",
+          "apex": {
+            "x": 248.2,
+            "z": -615.3
+          }
+        },
+        {
+          "n": 20,
+          "name": "",
+          "apex": {
+            "x": 59.9,
+            "z": -836.4
+          }
+        },
+        {
+          "n": 21,
+          "name": "",
+          "apex": {
+            "x": 207.5,
+            "z": -997.4
+          }
+        },
+        {
+          "n": 22,
+          "name": "",
+          "apex": {
+            "x": 700.4,
+            "z": -699.1
+          }
+        },
+        {
+          "n": 23,
+          "name": "",
+          "apex": {
+            "x": 784.9,
+            "z": -845.4
+          }
+        },
+        {
+          "n": 24,
+          "name": "",
+          "apex": {
+            "x": 631.8,
+            "z": -1083.1
+          }
+        },
+        {
+          "n": 25,
+          "name": "",
+          "apex": {
+            "x": 748.5,
+            "z": -1314.8
+          }
+        },
+        {
+          "n": 26,
+          "name": "",
+          "apex": {
+            "x": -339.4,
+            "z": -1338.2
+          }
+        },
+        {
+          "n": 27,
+          "name": "",
+          "apex": {
+            "x": -388.7,
+            "z": -1019.9
+          }
+        }
+      ],
+      "note": "Le nombre de repères diffère du catalogue ; numérotation source conservée."
     },
     "954433": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/circuit-de-sainte-croix-a.json",
       "expected_turns": 19,
       "corners": []
     },
     "9f7218": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/circuit-de-sainte-croix-a-reverse.json",
       "expected_turns": 19,
       "corners": []
     },
     "c81c02": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/circuit-de-sainte-croix-b.json",
       "expected_turns": 14,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -362.4,
+            "z": -948.9
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -30.6,
+            "z": -608
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 31.3,
+            "z": -394.7
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 514.9,
+            "z": -251.8
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 656.8,
+            "z": -57.9
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 675.5,
+            "z": 76.7
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 152.9,
+            "z": 792.6
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 369.9,
+            "z": 1117.6
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -485.5,
+            "z": 1147.8
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -896.3,
+            "z": 825.7
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": -654,
+            "z": 600.2
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": -587.4,
+            "z": 400.9
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": -577.9,
+            "z": 202.7
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": -913.6,
+            "z": -224.7
+          }
+        }
+      ]
     },
     "893d93": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/circuit-de-sainte-croix-b-reverse.json",
       "expected_turns": 14,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -922.2,
+            "z": -228
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -585,
+            "z": 212.7
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -606.3,
+            "z": 401
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -659.7,
+            "z": 606.1
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -906.6,
+            "z": 817.9
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -485.8,
+            "z": 1163.3
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 366.9,
+            "z": 1090.2
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 156.7,
+            "z": 775.8
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": 679.1,
+            "z": 97
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": 649.1,
+            "z": -44.2
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": 542.6,
+            "z": -254.6
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": 23.6,
+            "z": -378.8
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": -15.2,
+            "z": -623.4
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": -369.3,
+            "z": -957.4
+          }
+        }
+      ]
     },
     "3c4be1": {
       "status": "partial",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/circuit-de-spa-francorchamps.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/circuit-de-spa-francorchamps.json",
       "expected_turns": 21,
       "corners": [
         {
@@ -712,25 +2775,301 @@
     },
     "d60ebc": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 21,
       "corners": []
     },
     "14872f": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "partial",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/colorado-springs-lake.json",
       "expected_turns": 15,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -193.3,
+            "z": -458.8
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -118.5,
+            "z": -260.7
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 103.8,
+            "z": -262.7
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 253.4,
+            "z": -177.8
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 346.4,
+            "z": -92.9
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 247.3,
+            "z": 78.9
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 166.5,
+            "z": 190.1
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 39.1,
+            "z": 68.8
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -47.8,
+            "z": 76.9
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -197.3,
+            "z": 30.4
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": -302.5,
+            "z": 87
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": -595.5,
+            "z": -86.9
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": -574.8,
+            "z": -158
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": -519.5,
+            "z": -306.2
+          }
+        },
+        {
+          "n": 15,
+          "name": "Turn 15",
+          "apex": {
+            "x": -427.9,
+            "z": -406.6
+          }
+        },
+        {
+          "n": 16,
+          "name": "Turn 16",
+          "apex": {
+            "x": -446.8,
+            "z": -535.6
+          }
+        },
+        {
+          "n": 17,
+          "name": "Turn 17",
+          "apex": {
+            "x": -345.1,
+            "z": -579.5
+          }
+        }
+      ],
+      "note": "Le nombre de repères diffère du catalogue ; numérotation source conservée."
     },
     "46d3f1": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "partial",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/colorado-springs-lake-reverse.json",
       "expected_turns": 15,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -344.4,
+            "z": -571.8
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -449.5,
+            "z": -531.4
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -429.3,
+            "z": -406.2
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -516.1,
+            "z": -313.3
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -572.7,
+            "z": -165.8
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -596.9,
+            "z": -87.1
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -308.1,
+            "z": 86.6
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -192.9,
+            "z": 30.1
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -57.6,
+            "z": 68.5
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": 47.4,
+            "z": 76.5
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": 158.5,
+            "z": 185.6
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": 243.4,
+            "z": 88.7
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": 346.4,
+            "z": -95.1
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": 243.4,
+            "z": -186
+          }
+        },
+        {
+          "n": 15,
+          "name": "Turn 15",
+          "apex": {
+            "x": 102,
+            "z": -262.8
+          }
+        },
+        {
+          "n": 16,
+          "name": "Turn 16",
+          "apex": {
+            "x": -118.2,
+            "z": -262.8
+          }
+        },
+        {
+          "n": 17,
+          "name": "Turn 17",
+          "apex": {
+            "x": -192.9,
+            "z": -462.8
+          }
+        }
+      ],
+      "note": "Le nombre de repères diffère du catalogue ; numérotation source conservée."
     },
     "c58e28": {
       "status": "documented",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/daytona-road-course.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/daytona-road-course.json",
       "expected_turns": 12,
       "corners": [
         {
@@ -833,7 +3172,7 @@
     },
     "d93f3a": {
       "status": "documented",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/daytona-tri-oval.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/daytona-tri-oval.json",
       "expected_turns": 4,
       "corners": [
         {
@@ -871,194 +3210,2441 @@
       ]
     },
     "0457d4": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/deep-forest-raceway.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/deep-forest-raceway.json",
       "expected_turns": 18,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -473.5,
+            "z": -209
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -234.5,
+            "z": -137.5
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -120.8,
+            "z": -154.9
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 3.2,
+            "z": -101
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 92.1,
+            "z": -92.3
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 86.3,
+            "z": 76.7
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -43.5,
+            "z": 15.5
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -167.4,
+            "z": -10.7
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -262.2,
+            "z": -10.7
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -343.8,
+            "z": 162.6
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": -168.8,
+            "z": 190.5
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": 10.7,
+            "z": 211.4
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": 227.1,
+            "z": 194.2
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": 864.1,
+            "z": 184.6
+          }
+        },
+        {
+          "n": 15,
+          "name": "Turn 15",
+          "apex": {
+            "x": 692.3,
+            "z": 81.4
+          }
+        },
+        {
+          "n": 16,
+          "name": "Turn 16",
+          "apex": {
+            "x": 626.5,
+            "z": -11.4
+          }
+        },
+        {
+          "n": 17,
+          "name": "Turn 17",
+          "apex": {
+            "x": 484.1,
+            "z": -193.8
+          }
+        },
+        {
+          "n": 18,
+          "name": "Turn 18",
+          "apex": {
+            "x": 365.4,
+            "z": -247.3
+          }
+        }
+      ]
     },
     "f3e708": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/deep-forest-raceway-reverse.json",
       "expected_turns": 18,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 375.8,
+            "z": -237
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 481.6,
+            "z": -178.5
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 612,
+            "z": -22.1
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 708.5,
+            "z": 83.5
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 845.7,
+            "z": 176.1
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 230,
+            "z": 205.7
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 6.4,
+            "z": 206.4
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -168.3,
+            "z": 205.7
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -340.4,
+            "z": 160.9
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -247.2,
+            "z": -13.9
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": -157.1,
+            "z": -15.1
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": -43.2,
+            "z": 15.6
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": 74.5,
+            "z": 71.4
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": 86.5,
+            "z": -93
+          }
+        },
+        {
+          "n": 15,
+          "name": "Turn 15",
+          "apex": {
+            "x": 5.3,
+            "z": -116.6
+          }
+        },
+        {
+          "n": 16,
+          "name": "Turn 16",
+          "apex": {
+            "x": -125.6,
+            "z": -143.6
+          }
+        },
+        {
+          "n": 17,
+          "name": "Turn 17",
+          "apex": {
+            "x": -257.6,
+            "z": -147.4
+          }
+        },
+        {
+          "n": 18,
+          "name": "Turn 18",
+          "apex": {
+            "x": -469.9,
+            "z": -208
+          }
+        }
+      ]
     },
     "36a3db": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 18,
       "corners": []
     },
     "1095b7": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 18,
       "corners": []
     },
     "1a1157": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/dragon-trail-gardens.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/dragon-trail-gardens.json",
       "expected_turns": 17,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -384.5,
+            "z": -381
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -491.6,
+            "z": -468.5
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -771.3,
+            "z": -344.8
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -777.6,
+            "z": -257.4
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -844.5,
+            "z": -214.8
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -888.7,
+            "z": 74.7
+          }
+        },
+        {
+          "n": 7,
+          "name": "Tunr 7",
+          "apex": {
+            "x": -787.4,
+            "z": 584
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -707.6,
+            "z": 400.9
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -682.1,
+            "z": 309.4
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -716.1,
+            "z": 135
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": -618.4,
+            "z": 8.9
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": -693,
+            "z": -294.3
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": -642.1,
+            "z": -350.5
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": -559.6,
+            "z": -344.4
+          }
+        },
+        {
+          "n": 15,
+          "name": "Turn 15",
+          "apex": {
+            "x": -496.5,
+            "z": -244.2
+          }
+        },
+        {
+          "n": 16,
+          "name": "Turn 16",
+          "apex": {
+            "x": -621.2,
+            "z": 396.6
+          }
+        },
+        {
+          "n": 17,
+          "name": "Turn 17",
+          "apex": {
+            "x": -541.1,
+            "z": 413.7
+          }
+        }
+      ]
     },
     "a93c4d": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/dragon-trail-gardens-reverse.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/dragon-trail-gardens-reverse.json",
       "expected_turns": 17,
       "corners": []
     },
     "8d429d": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "partial",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/eiger-nordwand.json",
       "expected_turns": 11,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 64.9,
+            "z": -239.6
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -29.2,
+            "z": 54.3
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -69.4,
+            "z": 13.2
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -68.5,
+            "z": 170
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -113.5,
+            "z": 120
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -151.7,
+            "z": 129.8
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -326.1,
+            "z": 201.3
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -526.9,
+            "z": 315
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -347.6,
+            "z": 101.4
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -267.7,
+            "z": -100.5
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": -130.5,
+            "z": -173.9
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": -39.4,
+            "z": -309.1
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": -3.2,
+            "z": -359.1
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": 69.3,
+            "z": -404.2
+          }
+        },
+        {
+          "n": 15,
+          "name": "Turn 15",
+          "apex": {
+            "x": 87.9,
+            "z": -321.9
+          }
+        }
+      ],
+      "note": "Le nombre de repères diffère du catalogue ; numérotation source conservée."
     },
     "24f937": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "partial",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/eiger-nordwand-reverse.json",
       "expected_turns": 11,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 85.9,
+            "z": -326.9
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 59.7,
+            "z": -406.6
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -1.8,
+            "z": -363
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -41,
+            "z": -306.6
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -137.5,
+            "z": -167.9
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -268.2,
+            "z": -102.2
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -345.6,
+            "z": 100.9
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -528.8,
+            "z": 309.1
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -316.1,
+            "z": 197.1
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -152.2,
+            "z": 130.3
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": -111.5,
+            "z": 118.1
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": -65.2,
+            "z": 166.5
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": -61.2,
+            "z": 7.4
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn14",
+          "apex": {
+            "x": -30.9,
+            "z": 55.1
+          }
+        },
+        {
+          "n": 15,
+          "name": "Turn 15",
+          "apex": {
+            "x": 63.6,
+            "z": -234.5
+          }
+        }
+      ],
+      "note": "Le nombre de repères diffère du catalogue ; numérotation source conservée."
     },
     "795ed4": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/fishermans-ranch.json",
       "expected_turns": 40,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -245.2,
+            "z": 631
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -165.6,
+            "z": 573.3
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -53.1,
+            "z": 645.1
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 95.4,
+            "z": 651.3
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 406,
+            "z": 592.3
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 562.3,
+            "z": 468.9
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 560.8,
+            "z": 275.2
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 557.6,
+            "z": 204.9
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": 482.6,
+            "z": 142.4
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": 406,
+            "z": 97.1
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": 241.4,
+            "z": -112.2
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": 380.4,
+            "z": -226.2
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": 446.1,
+            "z": -388.5
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": 584.2,
+            "z": -446.6
+          }
+        },
+        {
+          "n": 15,
+          "name": "Turn 15",
+          "apex": {
+            "x": 654.6,
+            "z": -540.4
+          }
+        },
+        {
+          "n": 16,
+          "name": "Turn 16",
+          "apex": {
+            "x": 612.3,
+            "z": -577.9
+          }
+        },
+        {
+          "n": 17,
+          "name": "Turn 17",
+          "apex": {
+            "x": 548.2,
+            "z": -554.4
+          }
+        },
+        {
+          "n": 18,
+          "name": "Turn 18",
+          "apex": {
+            "x": 571.7,
+            "z": -632.6
+          }
+        },
+        {
+          "n": 19,
+          "name": "Turn 19",
+          "apex": {
+            "x": 493.5,
+            "z": -631
+          }
+        },
+        {
+          "n": 20,
+          "name": "Turn 20",
+          "apex": {
+            "x": 429.4,
+            "z": -682.6
+          }
+        },
+        {
+          "n": 21,
+          "name": "Turn 21",
+          "apex": {
+            "x": 368.5,
+            "z": -734.1
+          }
+        },
+        {
+          "n": 22,
+          "name": "Turn 22",
+          "apex": {
+            "x": 240.3,
+            "z": -849.8
+          }
+        },
+        {
+          "n": 23,
+          "name": "Turn 23",
+          "apex": {
+            "x": 123,
+            "z": -823.2
+          }
+        },
+        {
+          "n": 24,
+          "name": "Turn 24",
+          "apex": {
+            "x": 27.9,
+            "z": -787.1
+          }
+        },
+        {
+          "n": 25,
+          "name": "Turn 25",
+          "apex": {
+            "x": -174.6,
+            "z": -734.7
+          }
+        },
+        {
+          "n": 26,
+          "name": "Turn 26",
+          "apex": {
+            "x": -279.7,
+            "z": -708.4
+          }
+        },
+        {
+          "n": 27,
+          "name": "Turn 27",
+          "apex": {
+            "x": -360.1,
+            "z": -691.8
+          }
+        },
+        {
+          "n": 28,
+          "name": "Turn 28",
+          "apex": {
+            "x": -475.9,
+            "z": -655.6
+          }
+        },
+        {
+          "n": 29,
+          "name": "Turn 29",
+          "apex": {
+            "x": -603.4,
+            "z": -572.9
+          }
+        },
+        {
+          "n": 30,
+          "name": "Turn 30",
+          "apex": {
+            "x": -760.5,
+            "z": -380.2
+          }
+        },
+        {
+          "n": 31,
+          "name": "Turn 31",
+          "apex": {
+            "x": -556.3,
+            "z": -392.7
+          }
+        },
+        {
+          "n": 32,
+          "name": "Turn 32",
+          "apex": {
+            "x": -603.4,
+            "z": -234.2
+          }
+        },
+        {
+          "n": 33,
+          "name": "Turn 33",
+          "apex": {
+            "x": -254.1,
+            "z": -31.4
+          }
+        },
+        {
+          "n": 34,
+          "name": "Turn 34",
+          "apex": {
+            "x": -258,
+            "z": 19.3
+          }
+        },
+        {
+          "n": 35,
+          "name": "Turn 35",
+          "apex": {
+            "x": -471,
+            "z": 81.3
+          }
+        },
+        {
+          "n": 36,
+          "name": "Turn 36",
+          "apex": {
+            "x": -412.1,
+            "z": 142.3
+          }
+        },
+        {
+          "n": 37,
+          "name": "Turn 37",
+          "apex": {
+            "x": -516.1,
+            "z": 176.7
+          }
+        },
+        {
+          "n": 38,
+          "name": "Turn 38",
+          "apex": {
+            "x": -755.6,
+            "z": 634
+          }
+        },
+        {
+          "n": 39,
+          "name": "Turn 39",
+          "apex": {
+            "x": -609.3,
+            "z": 585.3
+          }
+        },
+        {
+          "n": 40,
+          "name": "Turn 40",
+          "apex": {
+            "x": -488.7,
+            "z": 621.6
+          }
+        }
+      ]
     },
     "45e222": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/fishermans-ranch-reverse.json",
       "expected_turns": 40,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -492.7,
+            "z": 621.5
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -619,
+            "z": 585.3
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -754.5,
+            "z": 635.9
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -517.9,
+            "z": 177
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -415,
+            "z": 140.9
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -471,
+            "z": 75.8
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -261.5,
+            "z": 19.8
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -256.1,
+            "z": -30.8
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -610,
+            "z": -252.4
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -555.8,
+            "z": -398.8
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": -763.5,
+            "z": -387.8
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": -586.5,
+            "z": -582.9
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": -492.7,
+            "z": -653.4
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": -375.3,
+            "z": -685.9
+          }
+        },
+        {
+          "n": 15,
+          "name": "Turn 15",
+          "apex": {
+            "x": -290.4,
+            "z": -705.7
+          }
+        },
+        {
+          "n": 16,
+          "name": "Turn 16",
+          "apex": {
+            "x": -167.7,
+            "z": -732.8
+          }
+        },
+        {
+          "n": 17,
+          "name": "Turn 17",
+          "apex": {
+            "x": 33.1,
+            "z": -790.7
+          }
+        },
+        {
+          "n": 18,
+          "name": "Turn 18",
+          "apex": {
+            "x": 118,
+            "z": -816
+          }
+        },
+        {
+          "n": 19,
+          "name": "Turn 19",
+          "apex": {
+            "x": 179.5,
+            "z": -846.7
+          }
+        },
+        {
+          "n": 20,
+          "name": "Turn 20",
+          "apex": {
+            "x": 275.2,
+            "z": -837.6
+          }
+        },
+        {
+          "n": 21,
+          "name": "Turn 21",
+          "apex": {
+            "x": 380,
+            "z": -720.2
+          }
+        },
+        {
+          "n": 22,
+          "name": "Turn 22",
+          "apex": {
+            "x": 427.8,
+            "z": -683.9
+          }
+        },
+        {
+          "n": 23,
+          "name": "Turn 23",
+          "apex": {
+            "x": 496.4,
+            "z": -627.9
+          }
+        },
+        {
+          "n": 24,
+          "name": "Turn 24",
+          "apex": {
+            "x": 577.6,
+            "z": -631.5
+          }
+        },
+        {
+          "n": 25,
+          "name": "Turn 25",
+          "apex": {
+            "x": 548.7,
+            "z": -555.6
+          }
+        },
+        {
+          "n": 26,
+          "name": "Turn 26",
+          "apex": {
+            "x": 611.9,
+            "z": -573.7
+          }
+        },
+        {
+          "n": 27,
+          "name": "Turn 27",
+          "apex": {
+            "x": 651.6,
+            "z": -539.5
+          }
+        },
+        {
+          "n": 28,
+          "name": "Turn 28",
+          "apex": {
+            "x": 581.2,
+            "z": -445.6
+          }
+        },
+        {
+          "n": 29,
+          "name": "Turn 29",
+          "apex": {
+            "x": 440.4,
+            "z": -386
+          }
+        },
+        {
+          "n": 30,
+          "name": "Turn 30",
+          "apex": {
+            "x": 386.2,
+            "z": -238
+          }
+        },
+        {
+          "n": 31,
+          "name": "Turn 31",
+          "apex": {
+            "x": 236.4,
+            "z": -102.7
+          }
+        },
+        {
+          "n": 32,
+          "name": "Turn 32",
+          "apex": {
+            "x": 400.6,
+            "z": 90.5
+          }
+        },
+        {
+          "n": 33,
+          "name": "Turn 33",
+          "apex": {
+            "x": 489.2,
+            "z": 150.1
+          }
+        },
+        {
+          "n": 34,
+          "name": "Turn 34",
+          "apex": {
+            "x": 556,
+            "z": 206.1
+          }
+        },
+        {
+          "n": 35,
+          "name": "Turn 35",
+          "apex": {
+            "x": 563.3,
+            "z": 287.4
+          }
+        },
+        {
+          "n": 36,
+          "name": "Turn 36",
+          "apex": {
+            "x": 554.2,
+            "z": 491.6
+          }
+        },
+        {
+          "n": 37,
+          "name": "Turn 37",
+          "apex": {
+            "x": 306.7,
+            "z": 630.7
+          }
+        },
+        {
+          "n": 38,
+          "name": "Turn 38",
+          "apex": {
+            "x": -58,
+            "z": 650.7
+          }
+        },
+        {
+          "n": 39,
+          "name": "Turn 39",
+          "apex": {
+            "x": -161,
+            "z": 569.4
+          }
+        },
+        {
+          "n": 40,
+          "name": "Turn 40",
+          "apex": {
+            "x": -249.5,
+            "z": 634.4
+          }
+        }
+      ]
     },
     "d066e4": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/fuji-international-speedway.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/fuji-international-speedway.json",
       "expected_turns": 16,
       "corners": []
     },
     "b1c9f8": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 14,
       "corners": []
     },
     "b72701": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "partial",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/goodwood-motor-circuit.json",
       "expected_turns": 7,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 328.8,
+            "z": 489.1
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -218.7,
+            "z": 392
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -496.5,
+            "z": -0.4
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -475.5,
+            "z": -202.2
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -676.6,
+            "z": -481.3
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -570.7,
+            "z": -570.8
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -226.9,
+            "z": -470.9
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 398.3,
+            "z": -405.2
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": 363.6,
+            "z": -169
+          }
+        }
+      ],
+      "note": "Le nombre de repères diffère du catalogue ; numérotation source conservée."
     },
     "c2fd94": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/grand-valley-highway-1.json",
       "expected_turns": 18,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 114.1,
+            "z": 1386.9
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -132.3,
+            "z": 1139
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -344.2,
+            "z": 1043.4
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -436.9,
+            "z": 910.6
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -613.3,
+            "z": 724.7
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -389.7,
+            "z": 869.6
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -284.5,
+            "z": 832.3
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -279.6,
+            "z": 765.9
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -201.9,
+            "z": 686.6
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -114.4,
+            "z": 685
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": -180.8,
+            "z": 328.6
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": -330.6,
+            "z": 390.6
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": -429.4,
+            "z": -248.9
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": -330.9,
+            "z": -185.7
+          }
+        },
+        {
+          "n": 15,
+          "name": "Turn 15",
+          "apex": {
+            "x": -275,
+            "z": -195.4
+          }
+        },
+        {
+          "n": 16,
+          "name": "Turn 16 ",
+          "apex": {
+            "x": -67.1,
+            "z": -89.6
+          }
+        },
+        {
+          "n": 17,
+          "name": "Turn 17",
+          "apex": {
+            "x": 26.9,
+            "z": 90.8
+          }
+        },
+        {
+          "n": 18,
+          "name": "Turn 18",
+          "apex": {
+            "x": 156.6,
+            "z": 235
+          }
+        }
+      ]
     },
     "19fb71": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/grand-valley-highway-1-reverse.json",
       "expected_turns": 18,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 169.6,
+            "z": 274.6
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 25.1,
+            "z": 87
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -66,
+            "z": -93.2
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -277,
+            "z": -194.2
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -326,
+            "z": -181.7
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -433,
+            "z": -245.3
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -318.5,
+            "z": 392.5
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -187.8,
+            "z": 327.2
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -114.9,
+            "z": 684.8
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -200.6,
+            "z": 682.4
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": -278.7,
+            "z": 761.2
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": -322.2,
+            "z": 860.6
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": -619.5,
+            "z": 727.6
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": -433,
+            "z": 913.2
+          }
+        },
+        {
+          "n": 15,
+          "name": "Turn 15",
+          "apex": {
+            "x": -348.3,
+            "z": 1045.5
+          }
+        },
+        {
+          "n": 16,
+          "name": "Turn 16",
+          "apex": {
+            "x": -126.9,
+            "z": 1142.4
+          }
+        },
+        {
+          "n": 17,
+          "name": "Turn 17",
+          "apex": {
+            "x": 112.9,
+            "z": 1385.9
+          }
+        },
+        {
+          "n": 18,
+          "name": "Turn 18",
+          "apex": {
+            "x": 90.5,
+            "z": 1189.5
+          }
+        }
+      ]
     },
     "a8725d": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/grand-valley-south.json",
       "expected_turns": 10,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 106.3,
+            "z": 1375.6
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -142,
+            "z": 1064.8
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -280.6,
+            "z": 935.3
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -276.4,
+            "z": 751.6
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -194.1,
+            "z": 675.8
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -125.8,
+            "z": 680.6
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -113.9,
+            "z": 314.3
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -30.8,
+            "z": 260.9
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": 52.8,
+            "z": 138.5
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": 162.5,
+            "z": 267.8
+          }
+        }
+      ]
     },
     "b34920": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/grand-valley-south-reverse.json",
       "expected_turns": 10,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 174,
+            "z": 276.3
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 26.7,
+            "z": 152.8
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -20.5,
+            "z": 265.4
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -122.4,
+            "z": 321.7
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -115.1,
+            "z": 683.1
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -198.7,
+            "z": 686.8
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -278.7,
+            "z": 763.1
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -275.1,
+            "z": 955.8
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -127.8,
+            "z": 1075.8
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": 112.2,
+            "z": 1384.7
+          }
+        }
+      ]
     },
     "65e108": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/high-speed-ring.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/high-speed-ring.json",
       "expected_turns": 6,
       "corners": []
     },
     "ede05f": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/high-speed-ring-reverse.json",
       "expected_turns": 6,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 726.9,
+            "z": -255
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 405.6,
+            "z": -67.7
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 70.9,
+            "z": 302.4
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -51.7,
+            "z": 117.2
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -531.7,
+            "z": 527.2
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -711,
+            "z": -287.3
+          }
+        }
+      ]
     },
     "6d5688": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 19,
       "corners": []
     },
     "341218": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 19,
       "corners": []
     },
     "6dfca5": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 15,
       "corners": []
     },
     "d83aeb": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 15,
       "corners": []
     },
     "53f1ef": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/kyoto-driving-park-miyabi.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/kyoto-driving-park-miyabi.json",
       "expected_turns": 7,
       "corners": []
     },
     "40e254": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/lake-louise-long-track.json",
       "expected_turns": 11,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -115.5,
+            "z": 588.5
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -159.1,
+            "z": 266.3
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -80.7,
+            "z": 147.2
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -168.2,
+            "z": -73.4
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -154,
+            "z": -327.9
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 4.2,
+            "z": -418.3
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 23.6,
+            "z": -310.1
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 432.3,
+            "z": -611.5
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": 249,
+            "z": -425.1
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": 143.5,
+            "z": -219
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": 282.8,
+            "z": -183.9
+          }
+        }
+      ]
     },
     "154e68": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 11,
       "corners": []
     },
     "97aa3b": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/lake-louise-tri-oval.json",
       "expected_turns": 3,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -134.2,
+            "z": 583.8
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -137.5,
+            "z": -353.1
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 422.5,
+            "z": -620.7
+          }
+        }
+      ]
     },
     "44b0a2": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/lake-louise-tri-oval-reverse.json",
       "expected_turns": 3,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 412.6,
+            "z": -625
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -139,
+            "z": -323.9
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -121,
+            "z": 583.6
+          }
+        }
+      ]
     },
     "26e1df": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/lake-louise-short-track.json",
       "expected_turns": 7,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -111.4,
+            "z": 586.6
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -154.2,
+            "z": 252.4
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -84.7,
+            "z": 160.3
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -34.5,
+            "z": -82.4
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 58.1,
+            "z": -175
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 273.7,
+            "z": -442.3
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 382.1,
+            "z": -415.9
+          }
+        }
+      ]
     },
     "96dc0c": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/lake-louise-short-track-reverse.json",
       "expected_turns": 7,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 386.4,
+            "z": -414.8
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 286.8,
+            "z": -442.4
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 57.1,
+            "z": -168.1
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -44,
+            "z": -53.2
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -83.8,
+            "z": 164
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -165.2,
+            "z": 282
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -120.8,
+            "z": 582.3
+          }
+        }
+      ]
     },
     "da093f": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "partial",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/michelin-raceway-road-atlanta.json",
       "expected_turns": 12,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "",
+          "apex": {
+            "x": 389.1,
+            "z": -479.5
+          }
+        },
+        {
+          "n": 2,
+          "name": "",
+          "apex": {
+            "x": 260,
+            "z": -262.8
+          }
+        },
+        {
+          "n": 3,
+          "name": "",
+          "apex": {
+            "x": 214.3,
+            "z": -173.3
+          }
+        },
+        {
+          "n": 4,
+          "name": "",
+          "apex": {
+            "x": 130.9,
+            "z": -119.4
+          }
+        },
+        {
+          "n": 5,
+          "name": "",
+          "apex": {
+            "x": -167.3,
+            "z": 229.8
+          }
+        },
+        {
+          "n": 6,
+          "name": "",
+          "apex": {
+            "x": -192.6,
+            "z": 777.6
+          }
+        },
+        {
+          "n": 7,
+          "name": "",
+          "apex": {
+            "x": -347.6,
+            "z": 798
+          }
+        },
+        {
+          "n": 8,
+          "name": "",
+          "apex": {
+            "x": -329.5,
+            "z": 538.2
+          }
+        },
+        {
+          "n": 9,
+          "name": "",
+          "apex": {
+            "x": -387.2,
+            "z": -147.2
+          }
+        },
+        {
+          "n": 10,
+          "name": "10A",
+          "apex": {
+            "x": -305.3,
+            "z": -536.9
+          }
+        },
+        {
+          "n": 11,
+          "name": "10B",
+          "apex": {
+            "x": -340,
+            "z": -592.2
+          }
+        },
+        {
+          "n": 12,
+          "name": "11",
+          "apex": {
+            "x": -270.4,
+            "z": -721
+          }
+        },
+        {
+          "n": 13,
+          "name": "12",
+          "apex": {
+            "x": -67.7,
+            "z": -805.3
+          }
+        }
+      ],
+      "note": "Le nombre de repères diffère du catalogue ; numérotation source conservée."
     },
     "ec1eb6": {
       "status": "documented",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/mount-panorama-motor-racing-circuit.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/mount-panorama-motor-racing-circuit.json",
       "expected_turns": 23,
       "corners": [
         {
@@ -1249,67 +5835,67 @@
     },
     "6e659a": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/northern-isle-speedway.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/northern-isle-speedway.json",
       "expected_turns": 4,
       "corners": []
     },
     "fd4818": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 89,
       "corners": []
     },
     "31acde": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 85,
       "corners": []
     },
     "592211": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 85,
       "corners": []
     },
     "12ceac": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 73,
       "corners": []
     },
     "8dd16b": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/n-rburgring-nordschleife-tourist.json",
       "expected_turns": 73,
       "corners": []
     },
     "2066d9": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 17,
       "corners": []
     },
     "9ec2c6": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 12,
       "corners": []
     },
     "f3f7f9": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/red-bull-ring.json",
       "expected_turns": 10,
       "corners": []
     },
     "c7e77c": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/red-bull-ring-short-track.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/red-bull-ring-short-track.json",
       "expected_turns": 6,
       "corners": []
     },
     "e9eec1": {
       "status": "documented",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/sardegna-road-track-a.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/sardegna-road-track-a.json",
       "expected_turns": 15,
       "corners": [
         {
@@ -1436,55 +6022,72 @@
     },
     "630793": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/sardegna-road-track-a-reverse.json",
       "expected_turns": 15,
       "corners": []
     },
     "394c28": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 13,
       "corners": []
     },
     "62b62e": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 13,
       "corners": []
     },
     "3a0fe1": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 10,
       "corners": []
     },
     "c4a6df": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 10,
       "corners": []
     },
     "89bb71": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 14,
       "corners": []
     },
     "98a1b3": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 14,
       "corners": []
     },
     "ef3232": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/special-stage-route-x.json",
       "expected_turns": 2,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Highspeed Turn 1",
+          "apex": {
+            "x": 5031.2,
+            "z": 4895.1
+          }
+        },
+        {
+          "n": 2,
+          "name": "Highspeed Turn 2",
+          "apex": {
+            "x": -4973,
+            "z": -4932.2
+          }
+        }
+      ]
     },
     "4bf61b": {
       "status": "partial",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/sugo-international-racing-course.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/sugo-international-racing-course.json",
       "expected_turns": 13,
       "corners": [
         {
@@ -1604,7 +6207,7 @@
     },
     "6e378b": {
       "status": "partial",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/suzuka-circuit.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/suzuka-circuit.json",
       "expected_turns": 20,
       "corners": [
         {
@@ -1764,7 +6367,7 @@
     },
     "4414cb": {
       "status": "documented",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/suzuka-circuit-east-course.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/suzuka-circuit-east-course.json",
       "expected_turns": 9,
       "corners": [
         {
@@ -1842,56 +6445,637 @@
       ]
     },
     "779efe": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/tokyo-expressway-east-clockwise.json",
       "expected_turns": 13,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 1782.7,
+            "z": -340.2
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 1762.8,
+            "z": -143
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 1134,
+            "z": -26.2
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 946.6,
+            "z": 232.3
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 690.9,
+            "z": 352.7
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 630.7,
+            "z": 418.1
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 255.6,
+            "z": 493
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -69.9,
+            "z": 208.9
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -495.8,
+            "z": 105.8
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -612.6,
+            "z": -68
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": -1099.8,
+            "z": -88.8
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": -1475.2,
+            "z": -62.6
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": -1355.5,
+            "z": -73.1
+          }
+        }
+      ]
     },
     "fd9a21": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/tokyo-expressway-east-counterclockwise.json",
       "expected_turns": 13,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -1464.3,
+            "z": -39.9
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -1477.5,
+            "z": -84.8
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -594.5,
+            "z": -87.4
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -487.8,
+            "z": 84.5
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -43.6,
+            "z": 209.7
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 144.9,
+            "z": 446.3
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 342.5,
+            "z": 493.2
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 626.8,
+            "z": 411.4
+          }
+        },
+        {
+          "n": 9,
+          "name": "turn 9",
+          "apex": {
+            "x": 687.8,
+            "z": 337.1
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": 955.8,
+            "z": 203.1
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": 1165.7,
+            "z": -64.9
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": 1750.9,
+            "z": -175.4
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": 1755,
+            "z": -306.3
+          }
+        }
+      ]
     },
     "80ef82": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/index.json",
       "expected_turns": 16,
       "corners": []
     },
     "afcb24": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/tokyo-expressway-south-clockwise.json",
       "expected_turns": 17,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -160,
+            "z": -229.6
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 37.3,
+            "z": -416
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 262.8,
+            "z": -343.6
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 363.2,
+            "z": -378.7
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 529,
+            "z": -377.4
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 700.9,
+            "z": -613.1
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 999.4,
+            "z": -971.1
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 880,
+            "z": -788.1
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": 778.4,
+            "z": -669.1
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": 636.4,
+            "z": -402.8
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": 617.9,
+            "z": -339.4
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": 555.4,
+            "z": -110.1
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": 435.7,
+            "z": 113
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": 121.6,
+            "z": 859
+          }
+        },
+        {
+          "n": 15,
+          "name": "Turn 15",
+          "apex": {
+            "x": -232.5,
+            "z": 680.8
+          }
+        },
+        {
+          "n": 16,
+          "name": "Turn 16",
+          "apex": {
+            "x": -244.5,
+            "z": 658.9
+          }
+        },
+        {
+          "n": 17,
+          "name": "Turn 17",
+          "apex": {
+            "x": -455.9,
+            "z": 491.1
+          }
+        }
+      ]
     },
     "5aeb53": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/tokyo-expressway-central-clockwise.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/tokyo-expressway-central-clockwise.json",
       "expected_turns": 13,
       "corners": []
     },
     "dcdc93": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/tokyo-expressway-central-counterclockwise.json",
       "expected_turns": 14,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 187.1,
+            "z": 786
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 217.5,
+            "z": 629.8
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 180.5,
+            "z": 500.1
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 371.7,
+            "z": 172.6
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 593.8,
+            "z": -2.7
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 644.6,
+            "z": -97.9
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 703.7,
+            "z": -249.4
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 606.7,
+            "z": -422.1
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -140.2,
+            "z": -442.9
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -450.6,
+            "z": 147.5
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": -624.4,
+            "z": 403.2
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": -507.8,
+            "z": 727.6
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": -312.9,
+            "z": 772.2
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": -148.5,
+            "z": 790.3
+          }
+        }
+      ]
     },
     "802508": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/trial-mountain-circuit.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/trial-mountain-circuit.json",
       "expected_turns": 15,
       "corners": []
     },
     "26514b": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/trial-mountain-circuit-reverse.json",
       "expected_turns": 15,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -365.8,
+            "z": 285.4
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -402,
+            "z": 363.1
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -829.3,
+            "z": 120.1
+          }
+        },
+        {
+          "n": 4,
+          "name": "turn 4",
+          "apex": {
+            "x": -612.8,
+            "z": -55.5
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -684.9,
+            "z": -145.2
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -740.7,
+            "z": -204.5
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -958.2,
+            "z": -354.6
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 477.3,
+            "z": -251.3
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": 475,
+            "z": -21.9
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": 567,
+            "z": 17.7
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": 715.9,
+            "z": 82.8
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": 898.4,
+            "z": -117.2
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13 ",
+          "apex": {
+            "x": 904.2,
+            "z": 177.4
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": 747.1,
+            "z": 268.3
+          }
+        },
+        {
+          "n": 15,
+          "name": "Turn 15",
+          "apex": {
+            "x": 649.3,
+            "z": 334.7
+          }
+        }
+      ]
     },
     "f18da2": {
       "status": "partial",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/tsukuba-circuit.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/tsukuba-circuit.json",
       "expected_turns": 8,
       "corners": [
         {
@@ -1994,58 +7178,893 @@
       "note": "12 repères documentés ; le catalogue emploie 8. Convention communautaire conservée, sans certification officielle."
     },
     "60d74b": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "partial",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/watkins-glen-long-course.json",
       "expected_turns": 11,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -293.8,
+            "z": -863.3
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 59.3,
+            "z": -759
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 139,
+            "z": -545.1
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 285.1,
+            "z": -357.7
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 339.6,
+            "z": 308.7
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 327.9,
+            "z": 356.5
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 331.5,
+            "z": 436
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 350,
+            "z": 480.5
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": 268.2,
+            "z": 668.5
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -85.9,
+            "z": 436.2
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": -185,
+            "z": 868.1
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": -272.1,
+            "z": 236.1
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": 24.5,
+            "z": 296.5
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": -39.2,
+            "z": -59.1
+          }
+        },
+        {
+          "n": 15,
+          "name": "Turn 15",
+          "apex": {
+            "x": -341.8,
+            "z": -143.7
+          }
+        }
+      ],
+      "note": "Le nombre de repères diffère du catalogue ; numérotation source conservée."
     },
     "59f32b": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "partial",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/watkins-glen-short-course.json",
       "expected_turns": 7,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -303.8,
+            "z": -861.1
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 38.8,
+            "z": -776
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 121.7,
+            "z": -556.5
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 294.1,
+            "z": -334.4
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 332.9,
+            "z": 303.2
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 330.1,
+            "z": 355.4
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 330.5,
+            "z": 424.2
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 349.1,
+            "z": 488
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": 265.9,
+            "z": 675.8
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -51.3,
+            "z": -63.9
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": -346.4,
+            "z": -143.4
+          }
+        }
+      ],
+      "note": "Le nombre de repères diffère du catalogue ; numérotation source conservée."
     },
     "6cdd45": {
       "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/weathertech-raceway-laguna-seca.json",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/weathertech-raceway-laguna-seca.json",
       "expected_turns": 11,
       "corners": []
     },
     "381321": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/willow-springs-international-raceway-big-willow.json",
       "expected_turns": 10,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": -214.2,
+            "z": 226.2
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -627.2,
+            "z": 400
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -341.6,
+            "z": 56.8
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -386.9,
+            "z": -120.8
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -210.6,
+            "z": -39.2
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -153.7,
+            "z": 18.4
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 27.7,
+            "z": -11.2
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 372.6,
+            "z": 102.2
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": 690.4,
+            "z": 272
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": 635.1,
+            "z": 615.3
+          }
+        }
+      ]
     },
     "1d6a80": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/willow-springs-international-raceway-streets-of-willow-springs.json",
       "expected_turns": 14,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 272.1,
+            "z": -80.1
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 224.8,
+            "z": -227.4
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 406.1,
+            "z": -138.4
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 377.7,
+            "z": -290.5
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 434.4,
+            "z": -355.9
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 432.9,
+            "z": -442.5
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 498.2,
+            "z": -581.3
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 477,
+            "z": -725.5
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": 515.6,
+            "z": -296.9
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": 491.2,
+            "z": -222
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": 504.6,
+            "z": -109.3
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": 595.2,
+            "z": -78.6
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": 674.7,
+            "z": -4.5
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": 675.3,
+            "z": 47.6
+          }
+        }
+      ]
     },
     "9caea1": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/willow-springs-international-raceway-streets-of-willow-springs-reverse.json",
       "expected_turns": 14,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 674.4,
+            "z": 49.5
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 676.5,
+            "z": -3.4
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 597.2,
+            "z": -76.9
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 505.7,
+            "z": -108.1
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 490.9,
+            "z": -217.6
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": 514.7,
+            "z": -297
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 472.6,
+            "z": -724.9
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 496,
+            "z": -573.3
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": 431.4,
+            "z": -428.5
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": 433.7,
+            "z": -351.2
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": 374.5,
+            "z": -289.6
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": 401.8,
+            "z": -133.4
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": 224.2,
+            "z": -224.4
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": 276.3,
+            "z": -76.2
+          }
+        }
+      ]
     },
     "38d7ae": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/tracks/willow-springs-international-raceway-horse-thief-mile.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/willow-springs-international-raceway-horse-thief-mile.json",
       "expected_turns": 11,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 84.9,
+            "z": -255.3
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": -72.8,
+            "z": -244
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": -174.7,
+            "z": -480.5
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": -91.3,
+            "z": -388.5
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 61,
+            "z": -355.4
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -42.7,
+            "z": -464.8
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 85.9,
+            "z": -440.8
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": 58.6,
+            "z": -525.3
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": 107.7,
+            "z": -513.2
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": 158.4,
+            "z": -455
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": 148.3,
+            "z": -383
+          }
+        }
+      ]
     },
     "bcfdfc": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "documented",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/willow-springs-international-raceway-horse-thief-mile-reverse.json",
       "expected_turns": 11,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 147.3,
+            "z": -384.6
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 163,
+            "z": -447.5
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 100.1,
+            "z": -514.1
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 53.7,
+            "z": -522.3
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": 88.9,
+            "z": -437.8
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -45.8,
+            "z": -461
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": 62.7,
+            "z": -350.2
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -87,
+            "z": -385.4
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": -171.5,
+            "z": -484.2
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": -69,
+            "z": -243.9
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": 74.7,
+            "z": -240.2
+          }
+        }
+      ]
     },
     "d3bd76": {
-      "status": "missing",
-      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/637aaa379e7b225e53034b9864b6f04f8bf2724e/index.json",
+      "status": "partial",
+      "source": "https://raw.githubusercontent.com/jbhoorasingh/gt7-datalogger-track-data/ffbf2410122f6098a283bb7c5f338252bd739dcf/tracks/yas-marina-circuit.json",
       "expected_turns": 16,
-      "corners": []
+      "corners": [
+        {
+          "n": 1,
+          "name": "Turn 1",
+          "apex": {
+            "x": 253.4,
+            "z": 42.1
+          }
+        },
+        {
+          "n": 2,
+          "name": "Turn 2",
+          "apex": {
+            "x": 204.1,
+            "z": -179.7
+          }
+        },
+        {
+          "n": 3,
+          "name": "Turn 3",
+          "apex": {
+            "x": 51.3,
+            "z": -305.4
+          }
+        },
+        {
+          "n": 4,
+          "name": "Turn 4",
+          "apex": {
+            "x": 44.4,
+            "z": -472
+          }
+        },
+        {
+          "n": 5,
+          "name": "Turn 5",
+          "apex": {
+            "x": -10.9,
+            "z": -841.3
+          }
+        },
+        {
+          "n": 6,
+          "name": "Turn 6",
+          "apex": {
+            "x": -380.5,
+            "z": 251
+          }
+        },
+        {
+          "n": 7,
+          "name": "Turn 7",
+          "apex": {
+            "x": -338.8,
+            "z": 278.8
+          }
+        },
+        {
+          "n": 8,
+          "name": "Turn 8",
+          "apex": {
+            "x": -258.8,
+            "z": 429.4
+          }
+        },
+        {
+          "n": 9,
+          "name": "Turn 9",
+          "apex": {
+            "x": 403.4,
+            "z": 779
+          }
+        },
+        {
+          "n": 10,
+          "name": "Turn 10",
+          "apex": {
+            "x": 129.2,
+            "z": 667.7
+          }
+        },
+        {
+          "n": 11,
+          "name": "Turn 11",
+          "apex": {
+            "x": 21.9,
+            "z": 594.3
+          }
+        },
+        {
+          "n": 12,
+          "name": "Turn 12",
+          "apex": {
+            "x": 0.4,
+            "z": 484.2
+          }
+        },
+        {
+          "n": 13,
+          "name": "Turn 13",
+          "apex": {
+            "x": 86.3,
+            "z": 437.4
+          }
+        },
+        {
+          "n": 14,
+          "name": "Turn 14",
+          "apex": {
+            "x": 81.2,
+            "z": 345.1
+          }
+        },
+        {
+          "n": 15,
+          "name": "Turn 15",
+          "apex": {
+            "x": -192,
+            "z": 330.5
+          }
+        },
+        {
+          "n": 16,
+          "name": "Turn 16",
+          "apex": {
+            "x": -270.3,
+            "z": 193.9
+          }
+        },
+        {
+          "n": 17,
+          "name": "Turn 17",
+          "apex": {
+            "x": -274.1,
+            "z": 152.1
+          }
+        }
+      ],
+      "note": "Le nombre de repères diffère du catalogue ; numérotation source conservée."
     }
   }
 }

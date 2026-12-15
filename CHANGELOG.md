@@ -15,6 +15,14 @@
   pilote 0.11 transmet automatiquement les données de base. Avec le relais,
   pilotes et ingénieur doivent être en 0.11. Les versions suivantes ignorent
   les champs qu'elles ne connaissent pas, pour rester compatibles.
+- **Carte avec numéros de virage dans l'onglet pilote** : le pilote voit le
+  circuit, les numéros de virage, sa voiture mise en avant et le virage où il
+  se trouve (« VIRAGE 5 · Les Combes »). Le choix du circuit est partagé avec
+  le poste ingénieur.
+- **Beaucoup plus de circuits numérotés** : 898 repères de virage sur 69 tracés
+  (contre 162 sur 12), 90 relevés de bordures téléchargeables (contre 32) et
+  114 cartes disponibles hors ligne (contre 104), sur un catalogue de 132
+  configurations. Données mises à jour depuis la bibliothèque communautaire.
 
 ## 0.10.0 Test
 
