@@ -1056,6 +1056,10 @@ class RaceControlApp:
         if self.demo or not identifier:
             raise ValueError("Sélectionne d'abord le circuit de la séance (hors démonstration).")
         times = sector_data.parse_times(text)
+        expected = sector_data.expected_count(identifier, self.sector_library)
+        if expected and len(times) != expected:
+            raise ValueError(f"GT7 affiche {expected} temps de secteur sur ce circuit : "
+                             f"{len(times)} saisis. Saisis-les tous, dans l'ordre.")
         trace, lap, lap_ms = self.fleet.last_lap_trace(car)
         boundaries = sector_data.calibrate(trace, times, None if lap_ms is None else lap_ms / 1000)
         calibrations = self.sector_calibrations()
@@ -1114,6 +1118,10 @@ class RaceControlApp:
         entry.pack(side="left")
         ttk.Label(frame, text="Exemple : 29.540 25.036   ou   0'31.204 ; 0'42.118 ; 0'28.930",
                   foreground=MUTED).pack(anchor="w")
+        expected = sector_data.expected_count(self.circuit_identifier(), self.sector_library)
+        if expected:
+            ttk.Label(frame, text=f"Sur ce circuit, GT7 affiche {expected} temps de secteur.",
+                      font=(FONT, 10, "bold")).pack(anchor="w", pady=(4, 0))
         status = tk.StringVar(value=self.sector_info.get())
         ttk.Label(frame, textvariable=status, wraplength=560).pack(anchor="w", pady=(10, 6))
 

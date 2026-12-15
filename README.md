@@ -44,10 +44,11 @@ automatiques, la construction et l'installation vérifiée sur Windows.
 
 ## Nouveautés de 0.13
 
-- **Secteurs identiques au jeu sur 27 circuits** (relevés à partir des temps de
-  secteur affichés par GT7), avec le vrai nombre de secteurs de chaque tracé.
-  Pour les autres, le bouton **Caler sur les secteurs GT7…** reprend le
-  découpage exact du jeu en une saisie.
+- **Secteurs identiques au jeu sur 56 circuits**, avec le vrai nombre de
+  secteurs de chaque tracé (relevés à partir des temps de secteur de GT7).
+- **Bon nombre de secteurs sur 30 autres**, dont Le Mans (7) et la Nordschleife
+  (12), avec des limites approchées : le bouton **Caler sur les secteurs GT7…**
+  les rend exactes en une saisie.
 
 ## Nouveautés de 0.12
 

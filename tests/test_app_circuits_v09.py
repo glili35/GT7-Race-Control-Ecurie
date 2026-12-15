@@ -153,6 +153,12 @@ class AppCircuitsV09Tests(unittest.TestCase):
         self.assertNotIn(identifier, self.app.settings["sector_calibrations"])
         self.assertNotEqual(getattr(self.app.sector_layout, "source", None), sectors.SOURCE_CALIBRATED)
 
+    def test_calibration_requires_the_number_of_splits_gt7_shows(self):
+        self.select("24 Heures du Mans Racing Circuit")
+        with self.assertRaisesRegex(ValueError, "GT7 affiche 7 temps"):
+            self.app.calibrate_sectors(1, "60.0 70.0 80.0")
+        self.assertEqual(self.app.sector_layout.count, 7)
+
     def test_spa_uses_new_numbers_on_an_old_valid_cornerless_cache_without_rewriting_it(self):
         anchors = self.app.library.annotations_virages(SPA).points
         cached = self.app.library.chemin(SPA)

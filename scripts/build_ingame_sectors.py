@@ -1,23 +1,40 @@
-"""Limites de secteur relevées dans GT7, à partir d'un clone local de la source.
+"""Secteurs relevés dans GT7, à partir de clones locaux de deux sources.
 
-Source : dépôt eincode/gt7-telemetry-server au commit indiqué. Pour chaque
-tracé, son auteur a roulé un tour en notant les temps de secteur affichés par
-GT7 ; les limites sont placées à l'endroit où la voiture se trouvait à ces
-temps-là. Seuls des faits mesurés sont repris : le nombre de secteurs, la
-position de chaque limite et le départ du tour (coordonnées GT7 X/Z).
+* eincode/gt7-telemetry-server et Nikhil-1421/gt7-endurance-dashboard : pour
+  chaque tracé, un tour roulé en notant les temps de secteur affichés par GT7 ;
+  les limites sont placées là où se trouvait la voiture à ces temps-là.
+* Nikhil-1421/gt7-endurance-dashboard : tableau du nombre de secteurs affichés
+  par GT7 pour chaque tracé qui n'en a pas trois.
 
-    python3 -I scripts/build_ingame_sectors.py --source-dir <clone> \
-        --revision <sha> --output circuits_gt7/sectors_ingame.json
+Seuls des faits mesurés sont repris : nombre de secteurs, position de chaque
+limite et départ du tour (coordonnées GT7 X/Z). Aucun code des sources n'est
+exécuté ; le tableau est lu comme un littéral Python.
+
+    python3 -I scripts/build_ingame_sectors.py \
+        --source-dir <clone eincode> --revision <sha> \
+        --nikhil-dir <clone Nikhil-1421> --nikhil-revision <sha>
 """
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import math
 from pathlib import Path
 import re
 
 REPOSITORY = "https://github.com/eincode/gt7-telemetry-server"
+NIKHIL = "https://github.com/Nikhil-1421/gt7-endurance-dashboard"
+# Noms du tableau de Nikhil-1421 qui diffèrent du catalogue embarqué.
+NIKHIL_NAMES = {
+    "Circuit de Barcelona-Catalunya National": "d84128",
+    "Circuit de Barcelona-Catalunya Rallycross": "3bee8b",
+    "Broad Bean Raceway": "1fb373",
+    "Broad Bean Raceway Reverse": "092b5e",
+    "Nurburgring Nordschleife Tourist Layout": "8dd16b",
+}
+# Écart maximal toléré entre deux relevés d'un même tracé.
+AGREEMENT_M = 15.0
 # Tracé de la source -> identifiant GT7 du catalogue embarqué. Chaque
 # correspondance a été vérifiée : nom, longueur et limites sur la ligne GT7.
 LAYOUTS = {
@@ -82,27 +99,97 @@ def convert(track: dict) -> dict:
     }
 
 
-def build(source: Path, revision: str) -> dict:
-    if re.fullmatch(r"[0-9a-f]{40}", revision) is None:
-        raise ValueError("Un commit source SHA-1 complet est obligatoire")
+def slug(name: str) -> str:
+    name = name.lower().replace("\u00fc", "u").replace("\u00f3", "o").replace("+", " ")
+    name = name.replace("(reverse)", "reverse")
+    return "_".join(re.sub(r"[^a-z0-9]+", " ", name).split())
+
+
+def nikhil_tracks(source: Path, revision: str, catalog: dict[str, str]) -> dict:
+    data = json.loads((source / "src/gt7endurance/sectors/sector_map.json").read_text(encoding="utf-8"))
+    result = {}
+    for key, track in sorted(data["tracks"].items()):
+        identifier = catalog.get(slug(track["name"]))
+        if identifier is None:
+            raise ValueError(f"Tracé inconnu du catalogue : {track['name']}")
+        count, bounds, line = track["sectors"], track["boundaries"], track["line"]
+        if type(count) is not int or not 2 <= count <= 9 or len(bounds) != count - 1:
+            raise ValueError(f"Nombre de secteurs incohérent : {key}")
+        start, after = _xz(line[0]), _xz(line[1])
+        hx, hz = after[0] - start[0], after[1] - start[1]
+        norm = math.hypot(hx, hz)
+        result[identifier] = {
+            "count": count,
+            "finish": [start[0], start[1], round(hx / norm, 4), round(hz / norm, 4)],
+            "boundaries": [_xz(b["xyz"]) for b in bounds],
+            "fractions": [round(b["at_frac"], 4) for b in bounds],
+            "source": f"{NIKHIL}/blob/{revision}/src/gt7endurance/sectors/sector_map.json",
+        }
+    return result
+
+
+def nikhil_counts(source: Path, catalog: dict[str, str]) -> dict[str, int]:
+    text = (source / "src/gt7endurance/tools/sector_capture.py").read_text(encoding="utf-8")
+    start = text.index("SECTORS = {") + len("SECTORS = ")
+    table = ast.literal_eval(text[start:text.index("\n}\n", start) + 2])
+    counts = {}
+    for count, names in table.items():
+        for name in names:
+            identifier = NIKHIL_NAMES.get(name) or catalog.get(slug(name))
+            if identifier is None or type(count) is not int or not 2 <= count <= 30:
+                raise ValueError(f"Entrée du tableau incorrecte : {name}")
+            counts[identifier] = count
+    return counts
+
+
+def build(source: Path, revision: str, nikhil: Path | None = None, nikhil_revision: str = "",
+          catalog_path: Path = Path("circuits_gt7/index.json")) -> dict:
+    for value in (revision, nikhil_revision) if nikhil else (revision,):
+        if re.fullmatch(r"[0-9a-f]{40}", value) is None:
+            raise ValueError("Un commit source SHA-1 complet est obligatoire")
     result = {}
     for layout, identifier in sorted(LAYOUTS.items()):
         track = json.loads((source / "tracks" / layout / "track.json").read_text(encoding="utf-8"))
         item = convert(track)
         item["source"] = f"{REPOSITORY}/blob/{revision}/tracks/{layout}/track.json"
         result[identifier] = item
-    return {"schema_version": 1, "revision": revision, "repository": REPOSITORY, "configurations": result}
+    counts = {}
+    sources = [REPOSITORY]
+    if nikhil is not None:
+        sources.append(NIKHIL)
+        catalog = {slug(e["official_name"]): e["official_id"]
+                   for e in json.loads(catalog_path.read_text(encoding="utf-8"))["configurations"]}
+        for identifier, item in nikhil_tracks(nikhil, nikhil_revision, catalog).items():
+            other = result.get(identifier)
+            if other is None:
+                result[identifier] = item
+                continue
+            # Deux relevés indépendants du même tracé doivent concorder.
+            if other["count"] != item["count"] or any(
+                    math.dist(a, b) > AGREEMENT_M for a, b in zip(other["boundaries"], item["boundaries"])):
+                raise ValueError(f"Relevés en désaccord pour {identifier}")
+            other["confirmed_by"] = item["source"]
+        counts = nikhil_counts(nikhil, catalog)
+    for identifier, item in result.items():
+        counts[identifier] = item["count"]  # Un relevé en jeu prime sur le tableau.
+    return {"schema_version": 1, "revisions": {REPOSITORY: revision, **({NIKHIL: nikhil_revision} if nikhil else {})},
+            "sources": sources, "counts": dict(sorted(counts.items())), "configurations": result}
 
 
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--source-dir", required=True)
     parser.add_argument("--revision", required=True)
+    parser.add_argument("--nikhil-dir")
+    parser.add_argument("--nikhil-revision", default="")
+    parser.add_argument("--catalog", default="circuits_gt7/index.json")
     parser.add_argument("--output", default="circuits_gt7/sectors_ingame.json")
     args = parser.parse_args(argv)
-    data = build(Path(args.source_dir), args.revision)
+    data = build(Path(args.source_dir), args.revision, Path(args.nikhil_dir) if args.nikhil_dir else None,
+                 args.nikhil_revision, Path(args.catalog))
     Path(args.output).write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(len(data["configurations"]), "configurations avec secteurs relevés en jeu")
+    print(len(data["configurations"]), "configurations avec secteurs relevés en jeu,",
+          len(data["counts"]), "avec le nombre de secteurs GT7")
 
 
 if __name__ == "__main__":

@@ -227,7 +227,23 @@ class InGameSectorTests(unittest.TestCase):
         override = {"boundaries": [[0.0, 0.0], [10.0, 10.0]]}
         self.assertEqual(sectors.layout_for(identifier, self.library, (), override).source,
                          sectors.SOURCE_CALIBRATED)
-        self.assertEqual(self.layout("24 Heures du Mans Racing Circuit").source, sectors.SOURCE_LIBRARY)
+        # Le Mans : la bibliothèque donne 3 secteurs, GT7 en affiche 7.
+        le_mans = self.layout("24 Heures du Mans Racing Circuit")
+        self.assertEqual((le_mans.count, le_mans.source), (7, sectors.SOURCE_COUNT))
+        self.assertEqual(self.layout("Nürburgring Nordschleife").count, 12)
+        self.assertEqual(self.layout("Nürburgring 24h").count, 16)
+        self.assertEqual(self.layout("Alsace - Village").source, sectors.SOURCE_LIBRARY)
+        self.assertEqual(sectors.expected_count(self.catalog["24 Heures du Mans Racing Circuit"], self.library), 7)
+        self.assertIsNone(sectors.expected_count(self.catalog["Alsace - Village"], self.library))
+
+    def test_two_independent_in_game_surveys_agree(self):
+        import json
+        root = Path(__file__).resolve().parents[1] / "circuits_gt7"
+        data = json.loads((root / "sectors_ingame.json").read_text(encoding="utf-8"))
+        confirmed = [v for v in data["configurations"].values() if "confirmed_by" in v]
+        self.assertGreaterEqual(len(confirmed), 5)
+        self.assertGreaterEqual(len(data["configurations"]), 56)
+        self.assertGreaterEqual(len(data["counts"]), 96)
 
 
 class PacketClockTransportTests(unittest.TestCase):
