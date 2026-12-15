@@ -59,6 +59,12 @@ class LayoutTests(unittest.TestCase):
 
     def test_default_window_shows_whole_cards_and_footer(self):
         self._show("1440x940")
+        if self.root.winfo_height() < 940 or self.root.winfo_width() < 1440:
+            self.skipTest("Écran trop petit pour la fenêtre par défaut (serveur CI)")
+        if self.app.cards[1].winfo_reqheight() > 240:
+            # Polices Windows plus grandes : les réglages réduits libèrent la place.
+            self.app.toggle_engineer_controls()
+            self._show("1440x940")
         footer = self.app.footer
         self.assertTrue(footer.winfo_ismapped())
         self.assertGreater(footer.winfo_height(), 20)

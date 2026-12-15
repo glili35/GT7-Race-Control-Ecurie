@@ -30,6 +30,13 @@ def main(argv=None):
         from racecontrol.app import RaceControlApp
         root = tk.Tk()
         app = RaceControlApp(root, demo=args.demo or args.smoke_test)
+        if os.name == "nt" and not args.smoke_test:
+            # Le mur des stands profite de tout l'écran ; l'utilisateur peut
+            # toujours restaurer la fenêtre à sa taille par défaut.
+            try:
+                root.state("zoomed")
+            except tk.TclError:
+                pass
         callback_errors = []
 
         def callback_error(exc_type, exc, tb):
