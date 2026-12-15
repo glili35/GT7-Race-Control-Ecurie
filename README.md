@@ -2,8 +2,8 @@
 
 Un mur des stands pour suivre **quatre pilotes GT7** en même temps, chacun avec
 sa PlayStation et son PC Windows : télémétrie en direct, stratégie carburant
-(courses au nombre de tours ou à durée fixe), historique des tours, écarts
-entre les voitures et ingénieur vocal. La même application propose un mode
+(courses au nombre de tours ou à durée fixe), historique des tours et écarts
+entre les voitures. La même application propose un mode
 pilote, un mur des stands et une démonstration clairement identifiée.
 
 ![Aperçu de l'interface avec quatre voitures et un circuit fictifs](docs/images/demo.png)
@@ -50,9 +50,6 @@ automatiques, la construction et l'installation vérifiée sur Windows.
   ou dernier tour avant l'arrêt, carburant à ajouter et nombre d'arrêts.
 - **Onglet Tours et écarts** : temps de chaque tour, meilleur tour, moyenne et
   régularité, écart entre les voitures de l'équipe, export CSV.
-- **Ingénieur vocal** (Équipe et affichage) : en mode Pilote, temps de chaque
-  tour, meilleur tour, carburant et appel au stand ; en mode Ingénieur, les
-  évènements importants des quatre voitures et le temps restant.
 - Fiches plus lisibles et bouton **Réduire les réglages** pour donner tout
   l'écran au mur des stands pendant la course.
 

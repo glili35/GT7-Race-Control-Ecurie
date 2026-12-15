@@ -144,22 +144,6 @@ class RaceUiTests(unittest.TestCase):
         self.app.toggle_demo()
         self.assertIs(self.app.fleet.race_clock, self.app.race_clock)
 
-    def test_voice_mode_saved_and_used_in_tick(self):
-        from racecontrol.voice import MODES
-        self.app.voice_mode.set(MODES[2])
-        self.app.voice.set_mode(MODES[2])
-        said = []
-        self.app.voice.say = said.append
-        self.app.toggle_demo()
-        for _ in range(3):
-            self.app.tick()
-        self.app.save_settings(quiet=True)
-        saved = json.loads(self.app.config_file.read_text(encoding="utf-8"))
-        self.assertEqual(saved["voice_mode"], MODES[2])
-        self.assertEqual(len(self.app.voice_cars(self.app.fleet.snapshots())), 4)
-        self.app.voice.set_mode(MODES[1])
-        self.assertEqual(len(self.app.voice_cars(self.app.fleet.snapshots())), 1)
-
     def test_export_without_laps_is_refused(self):
         self.app.tick()
         self.assertIsNone(self.app.laps_panel.export_csv())

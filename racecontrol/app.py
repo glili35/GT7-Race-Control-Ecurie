@@ -18,7 +18,6 @@ from racecontrol.circuits import CircuitLibrary
 from racecontrol.fleet import FleetMonitor
 from racecontrol.race_plan import RaceClock
 from racecontrol.laps_view import LapsPanel, lap_text as short_lap
-from racecontrol.voice import MODES as VOICE_MODES, RaceEngineerVoice, SpeechOutput
 from racecontrol.runtime import PilotSession
 from racecontrol.transport import EngineerHub, check_invitation
 from racecontrol.local_trial import LocalTrial
@@ -310,10 +309,6 @@ class RaceControlApp:
         self.race_resync = tk.StringVar(value="")
         self.race_status = tk.StringVar(value="Courses au nombre de tours : le total vient de GT7.")
         self.race_clock_text = tk.StringVar(value="")
-        voice_mode = self.settings.get("voice_mode", VOICE_MODES[0])
-        self.voice_mode = tk.StringVar(value=voice_mode if voice_mode in VOICE_MODES else VOICE_MODES[0])
-        self.speech = SpeechOutput(log=self.log)
-        self.voice = RaceEngineerVoice(say=self.speech.say, mode=self.voice_mode.get())
         auto_updates_setting = self.settings.get("auto_updates", True)
         self.auto_updates = tk.BooleanVar(value=auto_updates_setting if type(auto_updates_setting) is bool else True)
         self.hub_status = tk.StringVar(value="Réception fermée")
@@ -585,36 +580,8 @@ class RaceControlApp:
                         command=self.map_orientation_changed).pack(side="left", padx=15)
         ttk.Label(parent, text="L'affichage s'adapte aux voitures connectées : une de chaque côté à deux, deux de chaque côté à quatre.",
                   foreground=MUTED).pack(anchor="w", pady=8)
-        ttk.Label(parent, text="INGÉNIEUR VOCAL", font=(FONT, 14, "bold")).pack(anchor="w", pady=(18, 8))
-        row = ttk.Frame(parent)
-        row.pack(fill="x", pady=4)
-        ttk.Label(row, text="Annonces").pack(side="left")
-        voice = ttk.Combobox(row, textvariable=self.voice_mode, values=VOICE_MODES, width=32, state="readonly")
-        voice.pack(side="left", padx=15)
-        voice.bind("<<ComboboxSelected>>", lambda _: self.voice.set_mode(self.voice_mode.get()))
-        ttk.Button(row, text="Tester la voix", command=self.test_voice).pack(side="left")
-        ttk.Label(parent, text="Pilote : temps de chaque tour, meilleur tour, carburant et appel au stand pour "
-                               "ta voiture. Ingénieur : seulement les évènements importants des quatre "
-                               "voitures (carburant, arrêt, meilleur tour, signal perdu) et le temps restant. "
-                               "Utilise la synthèse vocale de Windows.",
-                  foreground=MUTED, wraplength=1000).pack(anchor="w", pady=6)
         ttk.Button(parent, text="Enregistrer mes préférences", command=self.save_settings).pack(anchor="w", pady=12)
         ttk.Button(parent, text="Ouvrir l'interface historique V4", command=self.open_legacy).pack(anchor="w", pady=(35, 5))
-
-    def test_voice(self):
-        self.voice.set_mode(self.voice_mode.get())
-        if not self.speech.say("Radio vérifiée. Ici ton ingénieur, je te reçois cinq sur cinq."):
-            messagebox.showinfo("Ingénieur vocal", "La synthèse vocale est disponible dans le logiciel Windows. "
-                                "La phrase a été écrite dans Diagnostic.", parent=self.root)
-
-    def voice_cars(self, cars):
-        """Voitures suivies par l'ingénieur vocal selon le mode choisi."""
-        if self.voice.mode == VOICE_MODES[1]:
-            if self.pilot and self.pilot.running:
-                local = getattr(self.pilot, "fleet", self.fleet).snapshots()[self.pilot.car_number - 1]
-                return [local]
-            return [cars[int(self.local_car.get()) - 1]]
-        return list(cars)
 
     def post(self, kind, value):
         if self.closed:
@@ -1338,9 +1305,6 @@ class RaceControlApp:
         names = [n.get() for n in self.names]
         self.laps_panel.update_data(cars, names)
         self.refresh_race_clock()
-        if self.voice.enabled:
-            self.voice.observe(self.voice_cars(cars), names,
-                               remaining_s=self.fleet.race_clock.remaining(time.monotonic()))
         self.draw_cars(cars)
         self.update_recognition(cars)
         connected = sum(s.connected for s in cars)
@@ -1382,7 +1346,6 @@ class RaceControlApp:
                   "show_corners": self.show_corners.get(),
                   "auto_updates": self.auto_updates.get(),
                   "race_format": self.race_format.get(),
-                  "voice_mode": self.voice_mode.get(),
                   "race_duration": self.race_duration.get().strip()[:8],
                   "invitation": self.invitation.get().strip()}
         config.update({f"driver_{i}": name.get()[:32] for i, name in enumerate(self.names, 1)})
@@ -1508,7 +1471,6 @@ class RaceControlApp:
             return
         self.save_settings(quiet=True)
         self.closed = True
-        self.speech.close()
         for window, app in self.legacy_windows:
             try:
                 if window.winfo_exists():
