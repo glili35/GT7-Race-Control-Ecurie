@@ -256,6 +256,9 @@ class AppCircuitsV09Tests(unittest.TestCase):
         self.download.assert_not_called()
 
     def test_hover_identifies_spa_turn_one_and_restores_the_coverage_message(self):
+        # L'écran des serveurs Windows du CI est petit : réduire les réglages
+        # laisse à la carte la place d'afficher le repère survolé.
+        self.app.toggle_engineer_controls()
         self.select(SPA)
         footer = self.app.map_info.get()
         x, y = self.app.canvas.coords("turn-label-1")

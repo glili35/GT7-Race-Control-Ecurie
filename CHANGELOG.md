@@ -22,6 +22,11 @@
 - **Onglet Tours et écarts** : historique de chaque pilote, meilleur tour,
   moyenne et régularité sur 5 tours (tours d'arrêt exclus), écart en secondes
   ou en tours entre les voitures de l'équipe, export CSV.
+- **Ingénieur vocal** (Équipe et affichage), inspiré des ingénieurs de course
+  radio : en mode Pilote, temps de chaque tour, meilleur tour, carburant
+  restant et appel au stand ; en mode Ingénieur, évènements importants des
+  quatre voitures et temps restant. Synthèse vocale intégrée à Windows.
+- Le logiciel Windows s'ouvre maximisé.
 - Les fiches affichent l'écart à la voiture de tête et la moyenne au tour.
 - Ajoute **Réduire les réglages** dans le poste ingénieur : une fois la séance
   configurée, le mur des stands récupère toute la hauteur de l'écran.
