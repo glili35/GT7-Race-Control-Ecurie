@@ -16,6 +16,8 @@ from tkinter import messagebox, ttk
 from racecontrol import __version__, demo as demo_data
 from racecontrol.circuits import CircuitLibrary
 from racecontrol.fleet import FleetMonitor
+from racecontrol.race_plan import RaceClock
+from racecontrol.laps_view import LapsPanel, lap_text as short_lap
 from racecontrol.runtime import PilotSession
 from racecontrol.transport import EngineerHub, check_invitation
 from racecontrol.local_trial import LocalTrial
@@ -55,6 +57,46 @@ def lap_time(value):
     return f"{int(value) // 60000}:{(value % 60000) / 1000:06.3f}"
 
 
+def clock_text(seconds):
+    if seconds is None:
+        return "—"
+    seconds = int(max(0, seconds) + .999)
+    hours, rest = divmod(seconds, 3600)
+    return f"{hours}:{rest // 60:02d}:{rest % 60:02d}" if hours else f"{rest // 60}:{rest % 60:02d}"
+
+
+def parse_clock(text):
+    """« 42:13 », « 1:05:00 » ou « 45 » (minutes) → secondes."""
+    parts = text.strip().split(":")
+    try:
+        values = [float(p) for p in parts]
+    except ValueError:
+        return None
+    if not values or any(v < 0 or v != v for v in values) or len(values) > 3:
+        return None
+    if len(values) == 1:
+        return values[0] * 60
+    if any(v >= 60 for v in values[1:]):
+        return None
+    total = 0.0
+    for value in values:
+        total = total * 60 + value
+    return total
+
+
+def strategy_line(s):
+    """Résumé carburant affiché en bas de fiche, du plus urgent au plus neutre."""
+    plan = ""
+    if s.stops_needed:
+        plan = (f"ARRÊT AVANT FIN T{s.last_lap_before_stop} · " if s.last_lap_before_stop else "") + \
+               f"AJOUTER {s.fuel_to_add_percent:.0f} %" + (f" · {s.stops_needed} ARRÊTS" if s.stops_needed > 1 else "")
+    elif s.stops_needed == 0 and s.measured_laps >= 2:
+        plan = f"CARBURANT OK JUSQU'À L'ARRIVÉE · {s.laps_needed:.1f} T"
+    if s.alerts:
+        return " · ".join(s.alerts) + (" · " + plan if plan and s.stops_needed else "")
+    return plan or s.strategy_status
+
+
 def tyre_color(value):
     if value is None:
         return "#64748b"
@@ -77,7 +119,7 @@ def local_address():
 
 class CarCard(tk.Frame):
     def __init__(self, parent, car):
-        super().__init__(parent, bg=PANEL, padx=13, pady=10,
+        super().__init__(parent, bg=PANEL, padx=13, pady=7,
                          highlightthickness=1, highlightbackground="#25394e")
         self.car = car
         self.values = {}
@@ -91,40 +133,45 @@ class CarCard(tk.Frame):
         self.status = tk.Label(header, text="EN ATTENTE", bg=PANEL, fg=MUTED,
                                font=(FONT, 9))
         self.status.pack(side="right")
+        # The bottom lines are packed before the middle block: when the window
+        # is short, Tk shrinks the last packed widgets first, so the strategy
+        # status and lap times stay readable instead of being clipped.
+        self.alert = tk.Label(self, text="En attente de télémétrie", bg=PANEL, fg=MUTED,
+                              anchor="w", font=(FONT, 9), wraplength=285)
+        self.alert.pack(side="bottom", fill="x")
+        self.times = tk.Label(self, text="DERNIER —  ·  MEILLEUR —", bg=PANEL, fg=MUTED,
+                              anchor="w", font=(FONT, 9))
+        self.times.pack(side="bottom", fill="x", pady=(3, 0))
         line = tk.Frame(self, bg=PANEL)
-        line.pack(fill="x", pady=(4, 0))
+        line.pack(fill="x", pady=(2, 0))
         self.speed = tk.Label(line, text="—", bg=PANEL, fg=FG,
-                              font=(FONT, 30, "bold"))
+                              font=(FONT, 26, "bold"))
         self.speed.pack(side="left")
         tk.Label(line, text="km/h", bg=PANEL, fg=MUTED, font=(FONT, 10)).pack(side="left", padx=5)
-        self.gear = tk.Label(line, text="RAPPORT —", bg=PANEL, fg=MUTED,
-                             font=(FONT, 11, "bold"))
-        self.gear.pack(side="right")
-        self.pedals = tk.Canvas(self, bg=PANEL, height=31, highlightthickness=0)
+        race_info = tk.Frame(line, bg=PANEL)
+        race_info.pack(side="right")
+        self.gear = tk.Label(race_info, text="RAPPORT —", bg=PANEL, fg=MUTED,
+                             anchor="e", font=(FONT, 11, "bold"))
+        self.gear.pack(fill="x")
+        self.race = tk.Label(race_info, text="TOUR —  ·  P—", bg=PANEL, fg=MUTED,
+                             anchor="e", font=(FONT, 9))
+        self.race.pack(fill="x")
+        self.pedals = tk.Canvas(self, bg=PANEL, height=27, highlightthickness=0)
         self.pedals.pack(fill="x")
-        self.race = tk.Label(self, text="TOUR —   ·   POSITION —", bg=PANEL, fg=MUTED,
-                             anchor="w", font=(FONT, 10))
-        self.race.pack(fill="x", pady=(3, 4))
         details = tk.Frame(self, bg=PANEL)
         details.pack(fill="x")
-        self.tyres = tk.Canvas(details, bg=PANEL, width=110, height=78, highlightthickness=0)
+        self.tyres = tk.Canvas(details, bg=PANEL, width=110, height=66, highlightthickness=0)
         self.tyres.pack(side="right")
         metrics = tk.Frame(details, bg=PANEL)
         metrics.pack(side="left", fill="both", expand=True)
         for key, title in (("fuel", "Carburant"), ("consumption", "Conso / tour"), ("range", "Autonomie")):
             row = tk.Frame(metrics, bg=PANEL)
-            row.pack(fill="x", pady=2)
+            row.pack(fill="x", pady=1)
             tk.Label(row, text=title, bg=PANEL, fg=MUTED,
                      font=(FONT, 9)).pack(side="left")
             value = tk.Label(row, text="—", bg=PANEL, fg=FG, font=(FONT, 10, "bold"))
             value.pack(side="right", padx=6)
             self.values[key] = value
-        self.times = tk.Label(self, text="DERNIER —   ·   MEILLEUR —", bg=PANEL, fg=MUTED,
-                             anchor="w", font=(FONT, 9))
-        self.times.pack(fill="x", pady=(6, 2))
-        self.alert = tk.Label(self, text="En attente de télémétrie", bg=PANEL, fg=MUTED,
-                             anchor="w", font=(FONT, 9), wraplength=285)
-        self.alert.pack(fill="x")
 
     def update_data(self, snapshot, name):
         s = snapshot
@@ -137,37 +184,51 @@ class CarCard(tk.Frame):
         self.speed.config(text=number(s.speed_kmh))
         gear = "R" if s.current_gear == 0 else number(s.current_gear)
         self.gear.config(text=f"RAPPORT {gear}")
-        self.race.config(text=f"TOUR {number(s.lap)} / {'LIBRE' if s.total_laps == 0 else number(s.total_laps)}"
-                              f"   ·   POSITION {number(s.race_position)}")
+        total = number(s.total_laps)
+        if s.total_laps == 0:
+            total = "DURÉE" if s.race_remaining_s is not None else "LIBRE"
+        gap = ""
+        if s.connected and s.gap_laps:
+            gap = f"  ·  +{s.gap_laps} T"
+        elif s.connected and s.gap_laps == 0 and s.gap_s is not None and s.gap_s >= 0.05:
+            gap = f"  ·  +{s.gap_s:.1f} s"
+        self.race.config(text=f"TOUR {number(s.lap)} / {total}  ·  P{number(s.race_position)}{gap}")
         self.values["fuel"].config(text=number(s.fuel_percent, 1, " %"))
         self.values["consumption"].config(text=number(s.consumption_percent_per_lap, 2, " %"))
         self.values["range"].config(text=number(s.remaining_laps, 1, " tours"))
-        self.times.config(text=f"DERNIER {lap_time(s.last_lap_ms)}   ·   MEILLEUR {lap_time(s.best_lap_ms)}")
-        alert = " · ".join(s.alerts) if s.alerts else s.strategy_status
+        times = f"DERNIER {lap_time(s.last_lap_ms)}  ·  MEILLEUR {lap_time(s.best_lap_ms)}"
+        if s.connected and s.average_lap_ms:
+            times += f"  ·  MOY {short_lap(s.average_lap_ms)}"
+        self.times.config(text=times)
+        alert = strategy_line(s)
         if s.connected and activity in ("loading", "inactive"):
             alert = "Chargement en cours" if activity == "loading" else "En attente du retour sur la piste"
         self.alert.config(text=alert, fg="#fbbf24" if s.alerts else MUTED)
         self.pedals.delete("all")
         width = max(80, self.pedals.winfo_width() - 44)
         for y, label, value, color in ((3, "ACC", s.throttle_percent, "#34d399"),
-                                       (18, "FRE", s.brake_percent, "#fb7185")):
+                                       (16, "FRE", s.brake_percent, "#fb7185")):
             self.pedals.create_text(0, y + 5, anchor="w", text=label, fill=MUTED, font=(FONT, 8))
             self.pedals.create_rectangle(33, y, 33 + width, y + 8, fill="#23364b", outline="")
             if value is not None:
                 self.pedals.create_rectangle(33, y, 33 + width * max(0, min(100, value)) / 100,
                                              y + 8, fill=color, outline="")
         self.tyres.delete("all")
-        self.tyres.create_rectangle(43, 15, 68, 64, outline="#52687d", width=2)
+        self.tyres.create_rectangle(43, 12, 68, 54, outline="#52687d", width=2)
         tyres = s.tyre_temperatures or (None,) * 4
-        for i, (x, y) in enumerate(((22, 18), (88, 18), (22, 56), (88, 56))):
+        for i, (x, y) in enumerate(((22, 13), (88, 13), (22, 53), (88, 53))):
             self.tyres.create_rectangle(x - 14, y - 9, x + 14, y + 9,
                                         fill=tyre_color(tyres[i]), outline="")
             self.tyres.create_text(x, y, text=number(tyres[i]), fill=BG,
                                    font=(FONT, 8, "bold"))
 
 
+UPDATE_COUNTDOWN_S = 20
+RACE_FORMATS = ("Au nombre de tours", "Durée fixe")
+
+
 class RaceControlApp:
-    def __init__(self, root, *, demo=False):
+    def __init__(self, root, *, demo=False, auto_updates=None):
         self.root = root
         self.data_dir = profile_dir()
         self.data_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -177,7 +238,8 @@ class RaceControlApp:
             self.settings = config if isinstance(config, dict) else {}
         except (OSError, ValueError):
             self.settings = {}
-        self.fleet = FleetMonitor()
+        self.race_clock = RaceClock()
+        self.fleet = FleetMonitor(race_clock=self.race_clock)
         self.library = CircuitLibrary(cache_dir=self.data_dir / "circuits")
         if self.library.erreur_catalogue:
             raise RuntimeError(self.library.erreur_catalogue)
@@ -206,6 +268,10 @@ class RaceControlApp:
         self.transform = None
         self.layout_key = None
         self.legacy_windows = []
+        self._auto_updates_supported = auto_updates
+        self._update_deadline = None
+        self._update_deferred = False
+        self._install_on_exit = False
         root.title(f"GT7 Race Control Écurie · {__version__} Test")
         root.geometry("1440x940")
         root.minsize(1120, 800)
@@ -236,6 +302,15 @@ class RaceControlApp:
         self.mirror_horizontal = tk.BooleanVar(value=mirror if type(mirror) is bool else True)
         show_corners = self.settings.get("show_corners", True)
         self.show_corners = tk.BooleanVar(value=show_corners if type(show_corners) is bool else True)
+        race_format = self.settings.get("race_format", "Au nombre de tours")
+        self.race_format = tk.StringVar(value=race_format if race_format in RACE_FORMATS else RACE_FORMATS[0])
+        duration = self.settings.get("race_duration", "60")
+        self.race_duration = tk.StringVar(value=str(duration)[:8])
+        self.race_resync = tk.StringVar(value="")
+        self.race_status = tk.StringVar(value="Courses au nombre de tours : le total vient de GT7.")
+        self.race_clock_text = tk.StringVar(value="")
+        auto_updates_setting = self.settings.get("auto_updates", True)
+        self.auto_updates = tk.BooleanVar(value=auto_updates_setting if type(auto_updates_setting) is bool else True)
         self.hub_status = tk.StringVar(value="Réception fermée")
         self.pilot_status = tk.StringVar(value="Prêt à connecter ta PS5")
         self.link_status = tk.StringVar(value="Transmission ingénieur inactive")
@@ -254,6 +329,7 @@ class RaceControlApp:
             self.select_circuit()
         if demo:
             self.toggle_demo()
+        self.updates.start_auto()
         self.root.after(100, self.tick)
 
     def _styles(self):
@@ -270,6 +346,12 @@ class RaceControlApp:
         style.configure("TNotebook.Tab", background="#17283a", foreground=MUTED, padding=(20, 10))
         style.map("TNotebook.Tab", background=[("selected", "#263c53")], foreground=[("selected", FG)])
         style.configure("TCheckbutton", background=BG, foreground=FG)
+        style.configure("Treeview", background=PANEL, fieldbackground=PANEL, foreground=FG,
+                        rowheight=24, font=(FONT, 10), borderwidth=0)
+        style.configure("Treeview.Heading", background="#263c53", foreground=FG,
+                        font=(FONT, 10, "bold"), relief="flat")
+        style.map("Treeview.Heading", background=[("active", "#365673")])
+        style.configure("Vertical.TScrollbar", background="#263c53", troughcolor=PANEL, arrowcolor=FG)
 
     def _build(self):
         top = tk.Frame(self.root, bg=BG, padx=22, pady=14)
@@ -281,11 +363,30 @@ class RaceControlApp:
         tk.Label(top, text=f"{__version__} TEST", bg=BG, fg=COLORS[0], font=(FONT, 10, "bold")).pack(side="right", padx=18)
         self.banner = tk.Label(self.root, text="", bg="#533b12", fg="#ffe2a3",
                                font=(FONT, 11, "bold"), pady=7)
+        # Packed before the notebook so a short window never hides it.
+        footer = self.footer = tk.Frame(self.root, bg=BG, padx=20, pady=7)
+        footer.pack(side="bottom", fill="x")
+        tk.Label(footer, textvariable=self.summary, bg=BG, fg=MUTED,
+                 font=(FONT, 10)).pack(side="left")
+        tk.Label(footer, text="Pneus : couleurs indicatives · Stratégie : estimation", bg=BG, fg=MUTED,
+                 font=(FONT, 9)).pack(side="right")
+        self.update_bar = tk.Frame(self.root, bg="#123a2c", padx=12, pady=5)
+        self.update_message = tk.Label(self.update_bar, text="", bg="#123a2c", fg="#b9f6d6",
+                                       font=(FONT, 10, "bold"), anchor="w")
+        self.update_message.pack(side="left", fill="x", expand=True)
+        self.update_later_button = ttk.Button(self.update_bar, text="À la fermeture",
+                                              command=self.defer_update)
+        self.update_later_button.pack(side="right")
+        self.update_now_button = ttk.Button(self.update_bar, text="Installer maintenant",
+                                            command=self.install_update_now)
+        self.update_now_button.pack(side="right", padx=8)
         self.tabs = ttk.Notebook(self.root)
         self.tabs.pack(fill="both", expand=True, padx=16)
         engineer, pilot, settings, journal = (ttk.Frame(self.tabs, padding=12) for _ in range(4))
-        for frame, title in ((engineer, "Poste ingénieur"), (pilot, "Poste pilote"),
-                              (settings, "Équipe et affichage"), (journal, "Diagnostic")):
+        self.laps_panel = LapsPanel(self.tabs, sessions_dir=self.data_dir / "sessions", log=self.log)
+        for frame, title in ((engineer, "Poste ingénieur"), (self.laps_panel, "Tours et écarts"),
+                              (pilot, "Poste pilote"), (settings, "Équipe et affichage"),
+                              (journal, "Diagnostic")):
             self.tabs.add(frame, text=title)
         self._engineer_controls(engineer)
         self._dashboard(engineer)
@@ -296,26 +397,26 @@ class RaceControlApp:
         self.journal.pack(fill="both", expand=True)
         self.updates = UpdatePanel(self.tabs, data_dir=self.data_dir,
                                    can_install=self.update_install_blocker,
-                                   on_installed=self.close, log=self.log)
+                                   on_installed=self.close, log=self.log,
+                                   auto_enabled=self.auto_updates,
+                                   auto_supported=self._auto_updates_supported)
         self.tabs.add(self.updates, text="Mises à jour")
-        footer = tk.Frame(self.root, bg=BG, padx=20, pady=9)
-        footer.pack(fill="x")
-        tk.Label(footer, textvariable=self.summary, bg=BG, fg=MUTED,
-                 font=(FONT, 10)).pack(side="left")
-        tk.Label(footer, text="Pneus : couleurs indicatives · Stratégie : estimation", bg=BG, fg=MUTED,
-                 font=(FONT, 9)).pack(side="right")
 
     def _engineer_controls(self, parent):
         self.mode_controls = ttk.Frame(parent)
-        self.mode_controls.pack(fill="x", pady=(0, 7))
+        self.mode_controls.pack(fill="x", pady=(0, 5))
         ttk.Label(self.mode_controls, text="Connexion de l'équipe").pack(side="left")
         modes = ttk.Combobox(self.mode_controls, textvariable=self.connection_mode,
                             values=("Connexion directe", "Relais hébergé"), width=21, state="readonly")
         modes.pack(side="left", padx=9)
         modes.bind("<<ComboboxSelected>>", lambda _: self.change_connection_mode())
+        self.controls_collapsed = False
+        self.collapse_button = ttk.Button(self.mode_controls, text="Réduire les réglages ▲",
+                                          command=self.toggle_engineer_controls)
+        self.collapse_button.pack(side="right")
         row = ttk.Frame(parent)
         self.direct_controls = row
-        row.pack(fill="x", pady=(0, 8))
+        row.pack(fill="x", pady=(0, 5))
         ttk.Label(row, text="Adresse joignable par les pilotes").pack(side="left")
         ttk.Entry(row, textvariable=self.host, width=24).pack(side="left", padx=7)
         ttk.Label(row, text="Port").pack(side="left")
@@ -331,7 +432,8 @@ class RaceControlApp:
         self.relay_button = ttk.Button(self.relay_controls, text="Connecter le relais", command=self.toggle_hub)
         self.relay_button.pack(side="left", padx=7)
         invites = ttk.Frame(parent)
-        invites.pack(fill="x", pady=(0, 9))
+        self.invite_controls = invites
+        invites.pack(fill="x", pady=(0, 5))
         ttk.Label(invites, text="Invitation pour la voiture").pack(side="left")
         ttk.Combobox(invites, textvariable=self.slot, values=(1, 2, 3, 4), width=3,
                      state="readonly").pack(side="left", padx=7)
@@ -341,7 +443,8 @@ class RaceControlApp:
         self.network_hint.pack(side="left", padx=5)
         self.change_connection_mode(initial=True)
         circuit_row = ttk.Frame(parent)
-        circuit_row.pack(fill="x", pady=(0, 8))
+        self.circuit_controls = circuit_row
+        circuit_row.pack(fill="x", pady=(0, 5))
         ttk.Label(circuit_row, text="Circuit").pack(side="left")
         self.circuit_combo = ttk.Combobox(circuit_row, textvariable=self.circuit,
                                          values=self.library.noms, width=39, state="readonly")
@@ -354,7 +457,8 @@ class RaceControlApp:
         ttk.Button(circuit_row, text=f"Tracés détaillés ({count})", command=self.download_all_circuits).pack(side="left", padx=7)
         ttk.Label(circuit_row, textvariable=self.circuit_status, foreground=MUTED).pack(side="left", padx=10)
         recognition_row = ttk.Frame(parent)
-        recognition_row.pack(fill="x", pady=(0, 8))
+        self.recognition_controls = recognition_row
+        recognition_row.pack(fill="x", pady=(0, 6))
         ttk.Checkbutton(recognition_row, text="Reconnaître le circuit", variable=self.recognition,
                         command=self.toggle_matching).pack(side="left")
         self.suggestion_combo = ttk.Combobox(recognition_row, textvariable=self.suggested,
@@ -363,6 +467,24 @@ class RaceControlApp:
         ttk.Button(recognition_row, text="Appliquer", command=self.apply_suggestion).pack(side="left")
         ttk.Label(recognition_row, textvariable=self.recognition_status,
                   foreground=MUTED).pack(side="left", padx=10)
+        race_row = ttk.Frame(parent)
+        self.race_controls = race_row
+        race_row.pack(fill="x", pady=(0, 6))
+        ttk.Label(race_row, text="Course").pack(side="left")
+        formats = ttk.Combobox(race_row, textvariable=self.race_format, values=RACE_FORMATS,
+                               width=18, state="readonly")
+        formats.pack(side="left", padx=7)
+        formats.bind("<<ComboboxSelected>>", lambda _: self.race_format_changed())
+        ttk.Label(race_row, text="Durée (min)").pack(side="left")
+        self.duration_entry = ttk.Entry(race_row, textvariable=self.race_duration, width=6)
+        self.duration_entry.pack(side="left", padx=7)
+        self.clock_button = ttk.Button(race_row, text="Démarrer le chrono", command=self.toggle_race_clock)
+        self.clock_button.pack(side="left")
+        ttk.Label(race_row, text="Recaler sur").pack(side="left", padx=(12, 0))
+        ttk.Entry(race_row, textvariable=self.race_resync, width=8).pack(side="left", padx=7)
+        ttk.Button(race_row, text="Recaler", command=self.resync_race_clock).pack(side="left")
+        ttk.Label(race_row, textvariable=self.race_status, foreground=MUTED).pack(side="left", padx=10)
+        self.race_format_changed(initial=True)
 
     def _dashboard(self, parent):
         self.body = tk.Frame(parent, bg=BG)
@@ -384,6 +506,9 @@ class RaceControlApp:
                        command=self.map_orientation_changed, bg="#101d2b", fg=MUTED,
                        activebackground="#101d2b", activeforeground=FG,
                        selectcolor=PANEL, font=(FONT, 9)).pack(side="right")
+        self.clock_label = tk.Label(map_header, textvariable=self.race_clock_text, bg="#101d2b",
+                                    fg="#fbbf24", font=(FONT, 15, "bold"))
+        self.clock_label.pack(side="right", padx=14)
         self.canvas = tk.Canvas(map_frame, bg="#101d2b", highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
         self.canvas.bind("<Configure>", lambda _: self.draw_track())
@@ -556,14 +681,91 @@ class RaceControlApp:
             messagebox.showinfo("Connexion", "Arrête la connexion en cours avant de changer de mode.", parent=self.root)
             return
         self._previous_mode = self.connection_mode.get()
-        if self.connection_mode.get() == "Relais hébergé":
+        if self.controls_collapsed:
             self.direct_controls.pack_forget()
-            self.relay_controls.pack(after=self.mode_controls, fill="x", pady=(0, 8))
+            self.relay_controls.pack_forget()
+        elif self.connection_mode.get() == "Relais hébergé":
+            self.direct_controls.pack_forget()
+            self.relay_controls.pack(after=self.mode_controls, fill="x", pady=(0, 5))
             self.network_hint.config(text="Relais à configurer · chaque poste s'y connecte depuis l'application.")
         else:
             self.relay_controls.pack_forget()
-            self.direct_controls.pack(after=self.mode_controls, fill="x", pady=(0, 8))
+            self.direct_controls.pack(after=self.mode_controls, fill="x", pady=(0, 5))
             self.network_hint.config(text="À distance : cette adresse et ce port doivent être accessibles depuis Internet.")
+
+    # --- Course à durée fixe --------------------------------------------
+    def race_format_changed(self, initial=False):
+        clock = self.fleet.race_clock
+        if self.race_format.get() == "Durée fixe":
+            seconds = parse_clock(self.race_duration.get())
+            if seconds is None or not 60 <= seconds <= 48 * 3600:
+                if not initial:
+                    messagebox.showinfo("Course", "Durée attendue en minutes, par exemple 60.", parent=self.root)
+                self.race_format.set(RACE_FORMATS[0])
+                clock.configure(None)
+            else:
+                clock.configure(seconds)
+                self.duration_entry.config(state="normal")
+        else:
+            clock.configure(None)
+        self.refresh_race_clock()
+
+    def toggle_race_clock(self):
+        clock = self.fleet.race_clock
+        if clock.running:
+            clock.stop()
+        else:
+            if self.race_format.get() != "Durée fixe":
+                self.race_format.set("Durée fixe")
+            self.race_format_changed()
+            if clock.duration_s is not None:
+                clock.start(time.monotonic())
+        self.refresh_race_clock()
+
+    def resync_race_clock(self):
+        seconds = parse_clock(self.race_resync.get())
+        clock = self.fleet.race_clock
+        if seconds is None or not clock.running:
+            messagebox.showinfo("Course", "Démarre le chrono puis saisis le temps restant affiché "
+                                          "dans GT7, par exemple 42:13.", parent=self.root)
+            return
+        clock.set_remaining(time.monotonic(), seconds)
+        self.race_resync.set("")
+        self.refresh_race_clock()
+
+    def refresh_race_clock(self):
+        clock = self.fleet.race_clock
+        if clock.duration_s is None:
+            self.race_clock_text.set("")
+            self.race_status.set("Courses au nombre de tours : le total vient de GT7.")
+            self.clock_button.config(text="Démarrer le chrono")
+            return
+        remaining = clock.remaining(time.monotonic())
+        if remaining is None:
+            self.race_clock_text.set(f"DURÉE {clock_text(clock.duration_s)}")
+            self.race_status.set("Le chrono démarre au passage du tour 1, ou avec le bouton.")
+            self.clock_button.config(text="Démarrer le chrono")
+        else:
+            self.race_clock_text.set(f"RESTE {clock_text(remaining)}")
+            self.race_status.set("Chrono en cours · recale-le sur l'affichage GT7 si besoin.")
+            self.clock_button.config(text="Arrêter le chrono")
+
+    def toggle_engineer_controls(self):
+        """Give the pit wall the full height once the session is configured."""
+        self.controls_collapsed = not self.controls_collapsed
+        rows = (self.invite_controls, self.circuit_controls, self.recognition_controls, self.race_controls)
+        if self.controls_collapsed:
+            for row in rows:
+                row.pack_forget()
+            self.change_connection_mode(initial=True)
+            self.collapse_button.config(text="Afficher les réglages ▼")
+        else:
+            self.change_connection_mode(initial=True)
+            previous = self.direct_controls if self.direct_controls.winfo_manager() else self.relay_controls
+            for row, pady in zip(rows, ((0, 5), (0, 5), (0, 6), (0, 6))):
+                row.pack(after=previous, fill="x", pady=pady)
+                previous = row
+            self.collapse_button.config(text="Réduire les réglages ▲")
 
     def relay_message(self, text):
         self.log(text)
@@ -667,7 +869,7 @@ class RaceControlApp:
         invitation = self.invitation.get().strip() or None
         car = int(self.local_car.get())
         record = self.record.get()
-        self.fleet = FleetMonitor()
+        self.fleet = FleetMonitor(race_clock=self.race_clock)
         fleet = self.fleet
         self.reset_recognition_history()
         self.pilot_status.set("Connexion en cours…")
@@ -741,7 +943,7 @@ class RaceControlApp:
         except ValueError:
             messagebox.showerror("PS5", "Entre une adresse IPv4 valide, ou laisse le champ vide pour la recherche locale.", parent=self.root)
             return
-        self.fleet = FleetMonitor()
+        self.fleet = FleetMonitor(race_clock=self.race_clock)
         fleet, car, record = self.fleet, int(self.local_car.get()), self.record.get()
         relay_trial = self.trial_transport.get() == "Relais local"
         self.reset_recognition_history()
@@ -775,7 +977,7 @@ class RaceControlApp:
             messagebox.showinfo("Démonstration", "Arrête les connexions en cours avant de changer de mode.", parent=self.root)
             return
         self.demo = not self.demo
-        self.fleet = FleetMonitor()
+        self.fleet = FleetMonitor(race_clock=self.race_clock)
         self.reset_recognition_history()
         self.demo_start = time.monotonic()
         if self.demo:
@@ -1043,6 +1245,9 @@ class RaceControlApp:
             self.updates.poll()
             if self.closed:
                 return
+            self.refresh_update_bar()
+            if self.closed:
+                return
         for _ in range(100):
             try:
                 kind, value = self.actions.get_nowait()
@@ -1097,6 +1302,9 @@ class RaceControlApp:
         for s in cars:
             self.cards[s.number].update_data(s, self.names[s.number - 1].get())
         self.update_layout(cars)
+        names = [n.get() for n in self.names]
+        self.laps_panel.update_data(cars, names)
+        self.refresh_race_clock()
         self.draw_cars(cars)
         self.update_recognition(cars)
         connected = sum(s.connected for s in cars)
@@ -1136,6 +1344,9 @@ class RaceControlApp:
                   "rotation": self.rotation.get(), "local_car": self.local_car.get(),
                   "mirror_horizontal": self.mirror_horizontal.get(),
                   "show_corners": self.show_corners.get(),
+                  "auto_updates": self.auto_updates.get(),
+                  "race_format": self.race_format.get(),
+                  "race_duration": self.race_duration.get().strip()[:8],
                   "invitation": self.invitation.get().strip()}
         config.update({f"driver_{i}": name.get()[:32] for i, name in enumerate(self.names, 1)})
         try:
@@ -1161,6 +1372,47 @@ class RaceControlApp:
             return
         self.tabs.select(self.updates)
         self.updates.check()
+
+    def refresh_update_bar(self, now=None):
+        """Bandeau de mise à jour prête et compte à rebours d'installation."""
+        updates = self.updates
+        if not getattr(updates, "auto_ready", False) or updates.installing or self._closing:
+            self._update_deadline = None
+            if self.update_bar.winfo_manager():
+                self.update_bar.pack_forget()
+            return
+        if not self.update_bar.winfo_manager():
+            self.update_bar.pack(before=self.tabs, fill="x", padx=16, pady=(0, 8))
+        version = updates.info.version if updates.info else "?"
+        now = time.monotonic() if now is None else now
+        if self._update_deferred:
+            self._update_deadline = None
+            self.update_message.config(text=f"Version {version} prête · installation à la fermeture du logiciel.")
+            self.update_later_button.pack_forget()
+            return
+        if self.update_install_blocker() is not None:
+            # Jamais pendant une course : on attend la fin de la capture.
+            self._update_deadline = None
+            self.update_message.config(text=f"Version {version} prête · installation automatique dès l'arrêt "
+                                            "de la capture et de la réception, ou à la fermeture.")
+            return
+        if self._update_deadline is None:
+            self._update_deadline = now + UPDATE_COUNTDOWN_S
+        remaining = self._update_deadline - now
+        if remaining <= 0:
+            self._update_deadline = None
+            self.install_update_now()
+            return
+        self.update_message.config(text=f"Version {version} prête · installation automatique dans "
+                                        f"{int(remaining + .999)} s, puis le logiciel redémarre.")
+
+    def install_update_now(self):
+        if self.updates is not None and self.updates.install_auto(relaunch=True):
+            self.update_message.config(text="Installation de la mise à jour…")
+
+    def defer_update(self):
+        self._update_deferred = True
+        self.refresh_update_bar()
 
     def remember_recording(self, pilot):
         if pilot is not None and getattr(pilot, "recording_active", False):
@@ -1204,6 +1456,9 @@ class RaceControlApp:
     def close(self):
         if self.closed:
             return
+        if not self._closing and getattr(self.updates, "auto_ready", False):
+            # Décidé avant la fermeture : une capture en cours empêche l'installation.
+            self._install_on_exit = self.update_install_blocker() is None
         self._closing = True
         if self.updates is not None:
             self.updates.request_close()
@@ -1235,6 +1490,8 @@ class RaceControlApp:
                     if self.relay_engineer:
                         self.relay_engineer.stop()
         finally:
+            if self._install_on_exit and self.updates is not None:
+                self.updates.install_on_exit()
             self.root.destroy()
 
 

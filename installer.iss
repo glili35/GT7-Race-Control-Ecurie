@@ -1,5 +1,5 @@
 #define AppName "GT7 Race Control Écurie (Test)"
-#define AppVersion "0.9.0"
+#define AppVersion "0.10.0"
 #define AppExe "GT7-Race-Control-Ecurie.exe"
 
 [Setup]
@@ -8,7 +8,7 @@ AppId={{8D4D0B18-56DC-4F66-B286-CE425D978ED2}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-VersionInfoVersion=0.9.0.0
+VersionInfoVersion=0.10.0.0
 DefaultDirName={localappdata}\Programs\GT7 Race Control Ecurie Test
 DefaultGroupName={#AppName}
 OutputDir=Output
@@ -37,3 +37,11 @@ Name: "desktopicon"; Description: "Créer un raccourci de la version de test sur
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "Lancer {#AppName}"; Flags: nowait postinstall skipifsilent
+; Mise à jour automatique : l'application demande sa relance avec /RELAUNCH=1.
+Filename: "{app}\{#AppExe}"; Flags: nowait; Check: ShouldRelaunch
+
+[Code]
+function ShouldRelaunch: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:RELAUNCH|0}') = '1');
+end;

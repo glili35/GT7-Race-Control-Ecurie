@@ -10,6 +10,11 @@ def circuit_points():
              350 * math.sin(i * math.tau / 240), "L") for i in range(240)]
 
 
+def _lap_ms(number: int, lap: int) -> int:
+    """Temps fictif variable d'un tour à l'autre, pour l'historique de démonstration."""
+    return int((18 + number) * 1000 + 260 * math.sin(lap * 1.7 + number) + 90 * math.cos(lap * 3.1))
+
+
 def sample(number: int, elapsed: float) -> SimpleNamespace:
     """Tour accéléré de 18 s, explicitement réservé à la démonstration."""
     lap_duration = 18 + number
@@ -23,7 +28,8 @@ def sample(number: int, elapsed: float) -> SimpleNamespace:
         fuel_level=max(3, 88 - progress * (3.7 + number * .2)), fuel_capacity=100,
         tyre_temperatures=tuple(65 + 12 * math.sin(angle + n * .3) for n in range(4)),
         current_lap=int(progress) + 1, total_laps=20,
-        last_lap_ms=int(lap_duration * 1000), best_lap_ms=int(lap_duration * 990),
+        last_lap_ms=_lap_ms(number, int(progress) - 1) if progress >= 1 else 0xFFFFFFFF,
+        best_lap_ms=min((_lap_ms(number, lap) for lap in range(int(progress))), default=0xFFFFFFFF),
         race_position=number, position_x=600 * math.cos(angle),
         position_z=350 * math.sin(angle), flags=1, on_track=True, paused=False,
         loading=False, car_id=1000 + number,

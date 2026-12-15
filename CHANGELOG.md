@@ -1,5 +1,32 @@
 # Historique
 
+## 0.10.0 Test
+
+- Corrige la fiche pilote dont la dernière ligne (statut de stratégie) était
+  coupée à la taille de fenêtre par défaut ; la fiche est plus compacte et la
+  ligne de statut reste visible même quand la place manque.
+- Le compteur de voitures connectées en bas de fenêtre n'est plus masqué.
+- **Mises à jour automatiques** : le logiciel installé cherche les nouvelles
+  versions au démarrage puis toutes les 30 minutes, les télécharge et les
+  vérifie en arrière-plan, puis s'installe silencieusement et redémarre après
+  un compte à rebours de 20 s. Jamais pendant une capture ou une réception :
+  l'installation attend leur arrêt, ou se fait à la fermeture. Option
+  désactivable dans l'onglet Mises à jour.
+- **Courses à durée fixe (endurance)** : ligne « Course » dans le poste
+  ingénieur. Le chrono démarre au passage du tour 1 (ou à la main) et se
+  recale sur le temps affiché par GT7. Le plan carburant de chaque voiture
+  compte les tours jusqu'au drapeau à partir de son rythme réel.
+- **Plan d'arrêt** sur chaque fiche, en tours ou en durée : carburant suffisant
+  jusqu'à l'arrivée, ou dernier tour avant l'arrêt, carburant à ajouter et
+  nombre d'arrêts. Reste une estimation qui ne décide jamais d'un arrêt.
+- **Onglet Tours et écarts** : historique de chaque pilote, meilleur tour,
+  moyenne et régularité sur 5 tours (tours d'arrêt exclus), écart en secondes
+  ou en tours entre les voitures de l'équipe, export CSV.
+- Le logiciel Windows s'ouvre maximisé.
+- Les fiches affichent l'écart à la voiture de tête et la moyenne au tour.
+- Ajoute **Réduire les réglages** dans le poste ingénieur : une fois la séance
+  configurée, le mur des stands récupère toute la hauteur de l'écran.
+
 ## 0.9.0 Test
 
 - Embarque les repères de virage documentés avec le logiciel : ils s'affichent

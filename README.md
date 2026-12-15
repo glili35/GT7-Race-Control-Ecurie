@@ -1,69 +1,61 @@
-# GT7 Race Control Écurie — 0.9.0 Test
+# GT7 Race Control Écurie — 0.10.0 Test
 
-Un poste ingénieur pour réunir les télémétries de **quatre pilotes GT7**, chacun
-avec sa PlayStation et son PC Windows. La même application propose un mode
+Un mur des stands pour suivre **quatre pilotes GT7** en même temps, chacun avec
+sa PlayStation et son PC Windows : télémétrie en direct, stratégie carburant
+(courses au nombre de tours ou à durée fixe), historique des tours et écarts
+entre les voitures. La même application propose un mode
 pilote, un mur des stands et une démonstration clairement identifiée.
 
 ![Aperçu de l'interface avec quatre voitures et un circuit fictifs](docs/images/demo.png)
 
-## Télécharger et lancer sur Windows
+## Installer sur Windows
 
-1. Depuis 0.8.1 ou une version ultérieure, ouvrir **Mises à jour**. Pour une première installation ou depuis 0.7/0.8, télécharger [l'installateur Windows 0.9.0 Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/download/test-v0.9.0/GT7-Race-Control-Ecurie-Setup-0.9.0-test.exe).
-2. Pour une installation manuelle, arrêter la capture et fermer la version en cours, puis lancer `GT7-Race-Control-Ecurie-Setup-0.9.0-test.exe`.
+1. Télécharger [l'installateur Windows 0.10.0 Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/download/test-v0.10.0/GT7-Race-Control-Ecurie-Setup-0.10.0-test.exe).
+2. Le lancer (Windows peut avertir que l'installateur n'est pas signé :
+   **Informations complémentaires** puis **Exécuter quand même**).
 3. Ouvrir **GT7 Race Control Écurie (Test)** depuis le menu Démarrer.
 
-L'installateur et l'archive portable sont disponibles dans la
-[publication Test 0.9.0](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/tag/test-v0.9.0),
-sans compte GitHub. Les artifacts de compilation restent disponibles dans Actions.
+Python et les bibliothèques sont inclus : aucune installation séparée n'est
+nécessaire. L'installation se fait dans le profil de l'utilisateur, sans droits
+administrateur. L'archive `Portable` de la
+[publication Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/tag/test-v0.10.0)
+permet aussi un lancement sans installation (extraire tout le ZIP).
 
-Les versions 0.7 et 0.8 peuvent refuser un installateur valide avec le message
-« L'installateur a changé pendant sa vérification ». Le défaut étant dans leur
-lanceur déjà installé, un passage manuel unique à 0.8.1 ou une version plus récente est nécessaire. Il n'est
-pas nécessaire de désinstaller le canal Test ni d'effacer son profil.
+Depuis 0.8.1 ou 0.9, le bouton **Mises à jour** du logiciel installe 0.10.
+Depuis 0.7 ou 0.8, installer une fois 0.10 manuellement avec le lien ci-dessus.
 
-Python et les bibliothèques sont inclus dans l'installateur et dans la version
-portable : aucune installation séparée de Python n'est nécessaire sur le PC.
-L'installateur n'est pas signé.
-Le canal Test utilise un dossier et un identifiant différents de la version
-historique : il peut être essayé sans la désinstaller.
-L'archive `Portable` permet aussi un lancement sans installation. Extraire tout
-le ZIP, puis lancer `GT7-Race-Control-Ecurie.exe` depuis le dossier extrait.
-Conserver tous les fichiers et sous-dossiers ensemble : copier l'EXE seul ne suffit pas.
+## Mises à jour automatiques
+
+À partir de 0.10, le logiciel installé se met à jour tout seul :
+
+1. Il cherche une nouvelle version au démarrage, puis toutes les 30 minutes.
+2. Il la télécharge et vérifie sa taille et son empreinte en arrière-plan.
+3. Si aucune capture ni réception n'est en cours, un bandeau annonce
+   l'installation dans 20 secondes : **Installer maintenant** ou **À la fermeture**.
+   L'installation est silencieuse, puis le logiciel redémarre.
+4. **Jamais pendant une course** : si une capture ou une réception est active,
+   l'installation attend leur arrêt, ou se fait à la fermeture du logiciel.
+
+L'option peut être désactivée dans l'onglet **Mises à jour**, qui permet
+toujours une recherche manuelle. Les sessions, circuits, invitations et
+réglages sont conservés. Une nouvelle version n'est publiée qu'après les tests
+automatiques, la construction et l'installation vérifiée sur Windows.
+
+## Nouveautés de 0.10
+
+- **Courses à durée fixe** : ligne **Course** du poste ingénieur. Choisir
+  « Durée fixe » et la durée en minutes. Le chrono démarre au passage du
+  tour 1 (ou avec le bouton) et peut être recalé sur le temps affiché par GT7.
+- **Plan d'arrêt** sur chaque fiche : carburant suffisant jusqu'à l'arrivée,
+  ou dernier tour avant l'arrêt, carburant à ajouter et nombre d'arrêts.
+- **Onglet Tours et écarts** : temps de chaque tour, meilleur tour, moyenne et
+  régularité, écart entre les voitures de l'équipe, export CSV.
+- Fiches plus lisibles et bouton **Réduire les réglages** pour donner tout
+  l'écran au mur des stands pendant la course.
 
 Le bouton **Démonstration** présente quatre voitures fictives et une carte fictive,
 sans connexion PS5, transmission réseau ni enregistrement de session.
 Un bandeau indique ce mode en permanence.
-
-La version 0.9 met à jour le canal Test existant en conservant son profil.
-La réception PS5 et l'essai complet sur un seul PC de la version 0.6 ont été
-confirmés par l'utilisateur. La version 0.9 conserve ces fonctions ainsi que
-le relais optionnel de 0.8, dont le parcours peut être essayé sur un seul PC.
-Elle embarque les lignes de piste et les repères de virage documentés retenus
-dans cette version : ces données arrivent avec la mise à jour, y compris pour
-les circuits dont les bordures ont déjà été téléchargées.
-
-## Mises à jour depuis le logiciel
-
-Après le passage manuel à 0.8.1, utiliser le bouton **Mises à jour** pour les
-publications suivantes :
-
-1. Cliquer **Mises à jour**, ou ouvrir l'onglet du même nom.
-2. Le logiciel vérifie les publications publiques du canal Test. S'il est à jour,
-   la version courante est indiquée ; sinon, les évolutions proposées apparaissent.
-3. Arrêter les captures et la réception, puis cliquer **Télécharger et installer**.
-4. Le logiciel télécharge le fichier, vérifie sa taille et son empreinte, puis
-   ouvre l'assistant Windows. L'application se ferme après le lancement réussi
-   de l'installateur. Terminer l'assistant pour rouvrir la nouvelle version.
-
-Le bouton existe depuis 0.7 ; le contrôle de fichier sous Windows est corrigé
-dans 0.8.1. Les versions suivantes pourront être récupérées depuis ce bouton, sans passer
-par les pages GitHub. Aucun téléchargement ni lancement n'est effectué au démarrage.
-La recherche et le téléchargement s'exécutent en arrière-plan ; le téléchargement
-peut être annulé. Si une capture démarre entre-temps, le fichier reste prêt et
-l'installation attend son arrêt et la fermeture complète du CSV.
-
-Les sessions, circuits, invitations et réglages restent dans le même profil local.
-La publication reste un canal de test, distinct d'une version stable officielle.
 
 ## Premier essai avec une PS5
 
@@ -218,10 +210,13 @@ Choisir la configuration proposée puis **Appliquer** ; en cas d'ambiguïté,
 sélectionner la variante voulue dans la liste. Il n'y a pas de changement
 automatique de carte sur une simple position.
 
-Les couleurs des pneus sont indicatives. La stratégie carburant estime des
-besoins sur les courses au nombre de tours ; elle ne décide pas d'un arrêt et ne
-modélise pas encore la fin des courses chronométrées. Le déplacement libre des
-widgets et une publication stable restent à faire.
+Les couleurs des pneus sont indicatives. La stratégie carburant estime les
+besoins des courses au nombre de tours et à durée fixe ; elle ne décide pas d'un
+arrêt. Pour une course à durée fixe, le tour en cours à l'expiration du temps
+est compté en entier, à partir du rythme réel de chaque voiture (tours d'arrêt
+exclus). GT7 ne transmettant pas le temps restant, le chrono est saisi et peut
+être recalé par l'ingénieur. Le déplacement libre des widgets et une
+publication stable restent à faire.
 
 ## Données et configuration
 

@@ -64,6 +64,20 @@ class InstallUpdateTests(unittest.TestCase):
         self.assertFalse(any('SILENT' in arg.upper() for arg in args[0]))
         self.assertEqual(self.installer.read_bytes(), self.content)
 
+    def test_automatic_update_runs_silently_and_relaunches_when_asked(self):
+        launch_installer(self.client, self.info, self.installer, silent=True, relaunch=True)
+        args, kwargs = self.popen.call_args
+        self.assertEqual(args[0], [str(self.installer), '/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART',
+                                   '/CLOSEAPPLICATIONS', '/RELAUNCH=1'])
+        self.assertFalse(kwargs['shell'])
+        self.assertEqual(self.client.verify_download.call_count, 1)
+
+    def test_update_on_exit_does_not_relaunch(self):
+        launch_installer(self.client, self.info, self.installer, silent=True, relaunch=False)
+        args, _ = self.popen.call_args
+        self.assertIn('/RELAUNCH=0', args[0])
+        self.assertNotIn('/RESTARTAPPLICATIONS', args[0])
+
     def test_path_creation_time_may_differ_from_descriptor_change_time(self):
         # CPython Windows 3.12 reports birthtime through lstat and ChangeTime
         # through fstat. A valid downloaded file can have different values.

@@ -32,7 +32,8 @@ class LocalTrial:
         self.data_dir = Path(data_dir)
         self.car_number = car_number
         self.on_status = on_status
-        self.local_fleet = FleetMonitor(timeout_s=engineer_fleet.timeout_s)
+        self.local_fleet = FleetMonitor(timeout_s=engineer_fleet.timeout_s,
+                                        race_clock=getattr(engineer_fleet, "race_clock", None))
         self.hub: EngineerHub | None = None
         self.pilot: PilotSession | None = None
         self._lock = threading.RLock()
