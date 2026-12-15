@@ -6,6 +6,8 @@ from threading import RLock
 from time import monotonic
 from typing import Any
 
+from .laps import LapHistory, LapRecord, gaps_to_leader
+from .race_plan import RaceClock, fuel_plan, timed_laps_needed
 from .strategy import FuelEstimate, FuelStrategy, activity_state, finite_number, fuel_value, integer
 
 
@@ -37,6 +39,16 @@ class CarSnapshot:
     strategy_status: str = "EN ATTENTE DE TOURS COMPLETS"
     has_data: bool = False
     activity_state: str = "unknown"
+    lap_history: tuple[LapRecord, ...] = ()
+    average_lap_ms: float | None = None
+    consistency_ms: float | None = None
+    gap_laps: int | None = None
+    gap_s: float | None = None
+    race_remaining_s: float | None = None
+    laps_needed: float | None = None
+    fuel_to_add_percent: float | None = None
+    stops_needed: int | None = None
+    last_lap_before_stop: int | None = None
 
     @property
     def current_lap(self) -> int | None:
@@ -49,6 +61,7 @@ class _CarState:
     telemetry: Any = None
     strategy: FuelStrategy = field(default_factory=FuelStrategy)
     estimate: FuelEstimate = field(default_factory=FuelEstimate)
+    history: LapHistory = field(default_factory=LapHistory)
 
 
 def _field(t: Any, name: str, minimum: float | None = None, maximum: float | None = None) -> float | None:
@@ -66,13 +79,16 @@ def _lap_time(value: Any) -> int | None:
 class FleetMonitor:
     """State for exactly four cars, each with its own source and lap history."""
 
-    def __init__(self, timeout_s: float = 3.0):
+    def __init__(self, timeout_s: float = 3.0, race_clock: RaceClock | None = None):
         timeout = finite_number(timeout_s)
         if timeout is None or timeout <= 0:
             raise ValueError("timeout_s doit être positif et fini")
         self.timeout_s = timeout
         self._cars = {number: _CarState() for number in range(1, 5)}
         self._lock = RLock()
+        self.race_clock = race_clock if race_clock is not None else RaceClock()
+        # Départ du chrono (course à durée fixe) au premier passage 0 → 1.
+        self.auto_start_clock = True
 
     def ingest(self, number: int, telemetry: Any, *, now: float | None = None) -> None:
         if isinstance(number, bool) or not isinstance(number, int) or number not in self._cars:
@@ -88,6 +104,13 @@ class FleetMonitor:
                 if timestamp - state.last_seen > self.timeout_s:
                     state.strategy.reset()  # New observation after a signal loss.
             state.estimate = state.strategy.update(telemetry)
+            previous_lap = integer(getattr(state.telemetry, "current_lap", None), maximum=32767)
+            lap = integer(getattr(telemetry, "current_lap", None), maximum=32767)
+            if (self.auto_start_clock and previous_lap == 0 and lap == 1
+                    and self.race_clock.duration_s is not None and not self.race_clock.running
+                    and activity_state(telemetry) == "driving"):
+                self.race_clock.start(timestamp)
+            state.history.update(telemetry, timestamp)
             state.telemetry = telemetry
             state.last_seen = timestamp
 
@@ -126,6 +149,8 @@ class FleetMonitor:
             raise ValueError("Horodatage invalide")
         with self._lock:
             result = []
+            gaps = gaps_to_leader({n: state.history for n, state in self._cars.items()})
+            remaining = self.race_clock.remaining(timestamp)
             for number, state in self._cars.items():
                 age = None if state.last_seen is None else max(0.0, timestamp - state.last_seen)
                 online = age is not None and age <= self.timeout_s
@@ -141,6 +166,32 @@ class FleetMonitor:
                 raw_fuel = fuel_value(t)
                 if raw_fuel is not None and raw_fuel < 0:
                     raw_fuel = None
+                pace = state.history.summary()
+                gap = gaps.get(number)
+                plan = None
+                lap = integer(getattr(t, "current_lap", None), maximum=32767)
+                total = integer(getattr(t, "total_laps", None), maximum=32767)
+                fuel_now = self._fuel_percent(t)
+                consumption = estimate.consumption_percent_per_lap
+                needed_laps = None
+                if visible and remaining is not None and pace.average_ms:
+                    started = state.history.lap_started_at
+                    needed_laps = timed_laps_needed(remaining, pace.average_ms / 1000,
+                                                    None if started is None else timestamp - started)
+                elif visible and total and lap:
+                    needed_laps = float(max(0, total - lap + 1))
+                if needed_laps is not None and consumption and fuel_now is not None:
+                    plan = fuel_plan(consumption, fuel_now, lap, needed_laps)
+                if plan is not None and remaining is not None:
+                    insufficient = estimate.measured_laps >= 2 and plan.stops > 0
+                    estimate = FuelEstimate(
+                        consumption_percent_per_lap=estimate.consumption_percent_per_lap,
+                        remaining_laps=estimate.remaining_laps,
+                        fuel_needed_percent=plan.fuel_needed_percent,
+                        measured_laps=estimate.measured_laps,
+                        status="CARBURANT ESTIMÉ INSUFFISANT" if insufficient else estimate.status,
+                        insufficient=insufficient,
+                    )
                 result.append(CarSnapshot(
                     number=number,
                     connected=online,
@@ -168,5 +219,15 @@ class FleetMonitor:
                     strategy_status=estimate.status,
                     has_data=state.last_seen is not None,
                     activity_state=activity,
+                    lap_history=pace.laps,
+                    average_lap_ms=pace.average_ms,
+                    consistency_ms=pace.consistency_ms,
+                    gap_laps=None if gap is None else gap[0],
+                    gap_s=None if gap is None or gap[1] != gap[1] else gap[1],
+                    race_remaining_s=remaining,
+                    laps_needed=needed_laps,
+                    fuel_to_add_percent=None if plan is None else plan.fuel_to_add_percent,
+                    stops_needed=None if plan is None else plan.stops,
+                    last_lap_before_stop=None if plan is None else plan.last_lap_before_stop,
                 ))
             return tuple(result)

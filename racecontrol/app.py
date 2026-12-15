@@ -16,6 +16,7 @@ from tkinter import messagebox, ttk
 from racecontrol import __version__, demo as demo_data
 from racecontrol.circuits import CircuitLibrary
 from racecontrol.fleet import FleetMonitor
+from racecontrol.laps_view import LapsPanel, lap_text as short_lap
 from racecontrol.runtime import PilotSession
 from racecontrol.transport import EngineerHub, check_invitation
 from racecontrol.local_trial import LocalTrial
@@ -53,6 +54,46 @@ def lap_time(value):
     if value is None or value <= 0 or value == 0xFFFFFFFF:
         return "—:—.———"
     return f"{int(value) // 60000}:{(value % 60000) / 1000:06.3f}"
+
+
+def clock_text(seconds):
+    if seconds is None:
+        return "—"
+    seconds = int(max(0, seconds) + .999)
+    hours, rest = divmod(seconds, 3600)
+    return f"{hours}:{rest // 60:02d}:{rest % 60:02d}" if hours else f"{rest // 60}:{rest % 60:02d}"
+
+
+def parse_clock(text):
+    """« 42:13 », « 1:05:00 » ou « 45 » (minutes) → secondes."""
+    parts = text.strip().split(":")
+    try:
+        values = [float(p) for p in parts]
+    except ValueError:
+        return None
+    if not values or any(v < 0 or v != v for v in values) or len(values) > 3:
+        return None
+    if len(values) == 1:
+        return values[0] * 60
+    if any(v >= 60 for v in values[1:]):
+        return None
+    total = 0.0
+    for value in values:
+        total = total * 60 + value
+    return total
+
+
+def strategy_line(s):
+    """Résumé carburant affiché en bas de fiche, du plus urgent au plus neutre."""
+    plan = ""
+    if s.stops_needed:
+        plan = (f"ARRÊT AVANT FIN T{s.last_lap_before_stop} · " if s.last_lap_before_stop else "") + \
+               f"AJOUTER {s.fuel_to_add_percent:.0f} %" + (f" · {s.stops_needed} ARRÊTS" if s.stops_needed > 1 else "")
+    elif s.stops_needed == 0 and s.measured_laps >= 2:
+        plan = f"CARBURANT OK JUSQU'À L'ARRIVÉE · {s.laps_needed:.1f} T"
+    if s.alerts:
+        return " · ".join(s.alerts) + (" · " + plan if plan and s.stops_needed else "")
+    return plan or s.strategy_status
 
 
 def tyre_color(value):
@@ -97,7 +138,7 @@ class CarCard(tk.Frame):
         self.alert = tk.Label(self, text="En attente de télémétrie", bg=PANEL, fg=MUTED,
                               anchor="w", font=(FONT, 9), wraplength=285)
         self.alert.pack(side="bottom", fill="x")
-        self.times = tk.Label(self, text="DERNIER —   ·   MEILLEUR —", bg=PANEL, fg=MUTED,
+        self.times = tk.Label(self, text="DERNIER —  ·  MEILLEUR —", bg=PANEL, fg=MUTED,
                               anchor="w", font=(FONT, 9))
         self.times.pack(side="bottom", fill="x", pady=(3, 0))
         line = tk.Frame(self, bg=PANEL)
@@ -111,7 +152,7 @@ class CarCard(tk.Frame):
         self.gear = tk.Label(race_info, text="RAPPORT —", bg=PANEL, fg=MUTED,
                              anchor="e", font=(FONT, 11, "bold"))
         self.gear.pack(fill="x")
-        self.race = tk.Label(race_info, text="TOUR —   ·   POSITION —", bg=PANEL, fg=MUTED,
+        self.race = tk.Label(race_info, text="TOUR —  ·  P—", bg=PANEL, fg=MUTED,
                              anchor="e", font=(FONT, 9))
         self.race.pack(fill="x")
         self.pedals = tk.Canvas(self, bg=PANEL, height=27, highlightthickness=0)
@@ -142,13 +183,23 @@ class CarCard(tk.Frame):
         self.speed.config(text=number(s.speed_kmh))
         gear = "R" if s.current_gear == 0 else number(s.current_gear)
         self.gear.config(text=f"RAPPORT {gear}")
-        self.race.config(text=f"TOUR {number(s.lap)} / {'LIBRE' if s.total_laps == 0 else number(s.total_laps)}"
-                              f"  ·  POSITION {number(s.race_position)}")
+        total = number(s.total_laps)
+        if s.total_laps == 0:
+            total = "DURÉE" if s.race_remaining_s is not None else "LIBRE"
+        gap = ""
+        if s.connected and s.gap_laps:
+            gap = f"  ·  +{s.gap_laps} T"
+        elif s.connected and s.gap_laps == 0 and s.gap_s is not None and s.gap_s >= 0.05:
+            gap = f"  ·  +{s.gap_s:.1f} s"
+        self.race.config(text=f"TOUR {number(s.lap)} / {total}  ·  P{number(s.race_position)}{gap}")
         self.values["fuel"].config(text=number(s.fuel_percent, 1, " %"))
         self.values["consumption"].config(text=number(s.consumption_percent_per_lap, 2, " %"))
         self.values["range"].config(text=number(s.remaining_laps, 1, " tours"))
-        self.times.config(text=f"DERNIER {lap_time(s.last_lap_ms)}   ·   MEILLEUR {lap_time(s.best_lap_ms)}")
-        alert = " · ".join(s.alerts) if s.alerts else s.strategy_status
+        times = f"DERNIER {lap_time(s.last_lap_ms)}  ·  MEILLEUR {lap_time(s.best_lap_ms)}"
+        if s.connected and s.average_lap_ms:
+            times += f"  ·  MOY {short_lap(s.average_lap_ms)}"
+        self.times.config(text=times)
+        alert = strategy_line(s)
         if s.connected and activity in ("loading", "inactive"):
             alert = "Chargement en cours" if activity == "loading" else "En attente du retour sur la piste"
         self.alert.config(text=alert, fg="#fbbf24" if s.alerts else MUTED)
@@ -172,6 +223,7 @@ class CarCard(tk.Frame):
 
 
 UPDATE_COUNTDOWN_S = 20
+RACE_FORMATS = ("Au nombre de tours", "Durée fixe")
 
 
 class RaceControlApp:
@@ -248,6 +300,13 @@ class RaceControlApp:
         self.mirror_horizontal = tk.BooleanVar(value=mirror if type(mirror) is bool else True)
         show_corners = self.settings.get("show_corners", True)
         self.show_corners = tk.BooleanVar(value=show_corners if type(show_corners) is bool else True)
+        race_format = self.settings.get("race_format", "Au nombre de tours")
+        self.race_format = tk.StringVar(value=race_format if race_format in RACE_FORMATS else RACE_FORMATS[0])
+        duration = self.settings.get("race_duration", "60")
+        self.race_duration = tk.StringVar(value=str(duration)[:8])
+        self.race_resync = tk.StringVar(value="")
+        self.race_status = tk.StringVar(value="Courses au nombre de tours : le total vient de GT7.")
+        self.race_clock_text = tk.StringVar(value="")
         auto_updates_setting = self.settings.get("auto_updates", True)
         self.auto_updates = tk.BooleanVar(value=auto_updates_setting if type(auto_updates_setting) is bool else True)
         self.hub_status = tk.StringVar(value="Réception fermée")
@@ -285,6 +344,12 @@ class RaceControlApp:
         style.configure("TNotebook.Tab", background="#17283a", foreground=MUTED, padding=(20, 10))
         style.map("TNotebook.Tab", background=[("selected", "#263c53")], foreground=[("selected", FG)])
         style.configure("TCheckbutton", background=BG, foreground=FG)
+        style.configure("Treeview", background=PANEL, fieldbackground=PANEL, foreground=FG,
+                        rowheight=24, font=(FONT, 10), borderwidth=0)
+        style.configure("Treeview.Heading", background="#263c53", foreground=FG,
+                        font=(FONT, 10, "bold"), relief="flat")
+        style.map("Treeview.Heading", background=[("active", "#365673")])
+        style.configure("Vertical.TScrollbar", background="#263c53", troughcolor=PANEL, arrowcolor=FG)
 
     def _build(self):
         top = tk.Frame(self.root, bg=BG, padx=22, pady=14)
@@ -316,8 +381,10 @@ class RaceControlApp:
         self.tabs = ttk.Notebook(self.root)
         self.tabs.pack(fill="both", expand=True, padx=16)
         engineer, pilot, settings, journal = (ttk.Frame(self.tabs, padding=12) for _ in range(4))
-        for frame, title in ((engineer, "Poste ingénieur"), (pilot, "Poste pilote"),
-                              (settings, "Équipe et affichage"), (journal, "Diagnostic")):
+        self.laps_panel = LapsPanel(self.tabs, sessions_dir=self.data_dir / "sessions", log=self.log)
+        for frame, title in ((engineer, "Poste ingénieur"), (self.laps_panel, "Tours et écarts"),
+                              (pilot, "Poste pilote"), (settings, "Équipe et affichage"),
+                              (journal, "Diagnostic")):
             self.tabs.add(frame, text=title)
         self._engineer_controls(engineer)
         self._dashboard(engineer)
@@ -398,6 +465,24 @@ class RaceControlApp:
         ttk.Button(recognition_row, text="Appliquer", command=self.apply_suggestion).pack(side="left")
         ttk.Label(recognition_row, textvariable=self.recognition_status,
                   foreground=MUTED).pack(side="left", padx=10)
+        race_row = ttk.Frame(parent)
+        self.race_controls = race_row
+        race_row.pack(fill="x", pady=(0, 6))
+        ttk.Label(race_row, text="Course").pack(side="left")
+        formats = ttk.Combobox(race_row, textvariable=self.race_format, values=RACE_FORMATS,
+                               width=18, state="readonly")
+        formats.pack(side="left", padx=7)
+        formats.bind("<<ComboboxSelected>>", lambda _: self.race_format_changed())
+        ttk.Label(race_row, text="Durée (min)").pack(side="left")
+        self.duration_entry = ttk.Entry(race_row, textvariable=self.race_duration, width=6)
+        self.duration_entry.pack(side="left", padx=7)
+        self.clock_button = ttk.Button(race_row, text="Démarrer le chrono", command=self.toggle_race_clock)
+        self.clock_button.pack(side="left")
+        ttk.Label(race_row, text="Recaler sur").pack(side="left", padx=(12, 0))
+        ttk.Entry(race_row, textvariable=self.race_resync, width=8).pack(side="left", padx=7)
+        ttk.Button(race_row, text="Recaler", command=self.resync_race_clock).pack(side="left")
+        ttk.Label(race_row, textvariable=self.race_status, foreground=MUTED).pack(side="left", padx=10)
+        self.race_format_changed(initial=True)
 
     def _dashboard(self, parent):
         self.body = tk.Frame(parent, bg=BG)
@@ -419,6 +504,9 @@ class RaceControlApp:
                        command=self.map_orientation_changed, bg="#101d2b", fg=MUTED,
                        activebackground="#101d2b", activeforeground=FG,
                        selectcolor=PANEL, font=(FONT, 9)).pack(side="right")
+        self.clock_label = tk.Label(map_header, textvariable=self.race_clock_text, bg="#101d2b",
+                                    fg="#fbbf24", font=(FONT, 15, "bold"))
+        self.clock_label.pack(side="right", padx=14)
         self.canvas = tk.Canvas(map_frame, bg="#101d2b", highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
         self.canvas.bind("<Configure>", lambda _: self.draw_track())
@@ -603,10 +691,67 @@ class RaceControlApp:
             self.direct_controls.pack(after=self.mode_controls, fill="x", pady=(0, 5))
             self.network_hint.config(text="À distance : cette adresse et ce port doivent être accessibles depuis Internet.")
 
+    # --- Course à durée fixe --------------------------------------------
+    def race_format_changed(self, initial=False):
+        clock = self.fleet.race_clock
+        if self.race_format.get() == "Durée fixe":
+            seconds = parse_clock(self.race_duration.get())
+            if seconds is None or not 60 <= seconds <= 48 * 3600:
+                if not initial:
+                    messagebox.showinfo("Course", "Durée attendue en minutes, par exemple 60.", parent=self.root)
+                self.race_format.set(RACE_FORMATS[0])
+                clock.configure(None)
+            else:
+                clock.configure(seconds)
+                self.duration_entry.config(state="normal")
+        else:
+            clock.configure(None)
+        self.refresh_race_clock()
+
+    def toggle_race_clock(self):
+        clock = self.fleet.race_clock
+        if clock.running:
+            clock.stop()
+        else:
+            if self.race_format.get() != "Durée fixe":
+                self.race_format.set("Durée fixe")
+            self.race_format_changed()
+            if clock.duration_s is not None:
+                clock.start(time.monotonic())
+        self.refresh_race_clock()
+
+    def resync_race_clock(self):
+        seconds = parse_clock(self.race_resync.get())
+        clock = self.fleet.race_clock
+        if seconds is None or not clock.running:
+            messagebox.showinfo("Course", "Démarre le chrono puis saisis le temps restant affiché "
+                                          "dans GT7, par exemple 42:13.", parent=self.root)
+            return
+        clock.set_remaining(time.monotonic(), seconds)
+        self.race_resync.set("")
+        self.refresh_race_clock()
+
+    def refresh_race_clock(self):
+        clock = self.fleet.race_clock
+        if clock.duration_s is None:
+            self.race_clock_text.set("")
+            self.race_status.set("Courses au nombre de tours : le total vient de GT7.")
+            self.clock_button.config(text="Démarrer le chrono")
+            return
+        remaining = clock.remaining(time.monotonic())
+        if remaining is None:
+            self.race_clock_text.set(f"DURÉE {clock_text(clock.duration_s)}")
+            self.race_status.set("Le chrono démarre au passage du tour 1, ou avec le bouton.")
+            self.clock_button.config(text="Démarrer le chrono")
+        else:
+            self.race_clock_text.set(f"RESTE {clock_text(remaining)}")
+            self.race_status.set("Chrono en cours · recale-le sur l'affichage GT7 si besoin.")
+            self.clock_button.config(text="Arrêter le chrono")
+
     def toggle_engineer_controls(self):
         """Give the pit wall the full height once the session is configured."""
         self.controls_collapsed = not self.controls_collapsed
-        rows = (self.invite_controls, self.circuit_controls, self.recognition_controls)
+        rows = (self.invite_controls, self.circuit_controls, self.recognition_controls, self.race_controls)
         if self.controls_collapsed:
             for row in rows:
                 row.pack_forget()
@@ -615,7 +760,7 @@ class RaceControlApp:
         else:
             self.change_connection_mode(initial=True)
             previous = self.direct_controls if self.direct_controls.winfo_manager() else self.relay_controls
-            for row, pady in zip(rows, ((0, 5), (0, 5), (0, 6))):
+            for row, pady in zip(rows, ((0, 5), (0, 5), (0, 6), (0, 6))):
                 row.pack(after=previous, fill="x", pady=pady)
                 previous = row
             self.collapse_button.config(text="Réduire les réglages ▲")
@@ -1155,6 +1300,9 @@ class RaceControlApp:
         for s in cars:
             self.cards[s.number].update_data(s, self.names[s.number - 1].get())
         self.update_layout(cars)
+        names = [n.get() for n in self.names]
+        self.laps_panel.update_data(cars, names)
+        self.refresh_race_clock()
         self.draw_cars(cars)
         self.update_recognition(cars)
         connected = sum(s.connected for s in cars)
@@ -1195,6 +1343,8 @@ class RaceControlApp:
                   "mirror_horizontal": self.mirror_horizontal.get(),
                   "show_corners": self.show_corners.get(),
                   "auto_updates": self.auto_updates.get(),
+                  "race_format": self.race_format.get(),
+                  "race_duration": self.race_duration.get().strip()[:8],
                   "invitation": self.invitation.get().strip()}
         config.update({f"driver_{i}": name.get()[:32] for i, name in enumerate(self.names, 1)})
         try:

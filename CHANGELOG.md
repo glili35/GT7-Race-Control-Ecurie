@@ -12,6 +12,17 @@
   un compte à rebours de 20 s. Jamais pendant une capture ou une réception :
   l'installation attend leur arrêt, ou se fait à la fermeture. Option
   désactivable dans l'onglet Mises à jour.
+- **Courses à durée fixe (endurance)** : ligne « Course » dans le poste
+  ingénieur. Le chrono démarre au passage du tour 1 (ou à la main) et se
+  recale sur le temps affiché par GT7. Le plan carburant de chaque voiture
+  compte les tours jusqu'au drapeau à partir de son rythme réel.
+- **Plan d'arrêt** sur chaque fiche, en tours ou en durée : carburant suffisant
+  jusqu'à l'arrivée, ou dernier tour avant l'arrêt, carburant à ajouter et
+  nombre d'arrêts. Reste une estimation qui ne décide jamais d'un arrêt.
+- **Onglet Tours et écarts** : historique de chaque pilote, meilleur tour,
+  moyenne et régularité sur 5 tours (tours d'arrêt exclus), écart en secondes
+  ou en tours entre les voitures de l'équipe, export CSV.
+- Les fiches affichent l'écart à la voiture de tête et la moyenne au tour.
 - Ajoute **Réduire les réglages** dans le poste ingénieur : une fois la séance
   configurée, le mur des stands récupère toute la hauteur de l'écran.
 
