@@ -91,6 +91,107 @@ Les 114 lignes et les 90 relevés de bordures couvrent ensemble 126
 configurations distinctes. Les données ne constituent donc pas une couverture
 intégrale de toutes les cartes ni de tous les virages de GT7.
 
+## Complément de numérotation (plans publiés)
+
+`corners_supplement.json` ajoute des numéros de virage pour six configurations
+que la bibliothèque communautaire ne numérote pas. Il n'est utilisé que si
+l'overlay principal n'a aucun repère pour l'identifiant GT7 concerné ; un
+fichier illisible est ignoré sans toucher au reste du catalogue.
+
+Méthode : le plan SVG publié est recalé sur la ligne de référence GT7 par une
+similitude (rotation, échelle, symétrie éventuelle) aux moindres carrés. Chaque
+numéro est ensuite projeté sur le point de la ligne GT7 le plus proche, puis
+contrôlé à l'œil sur une superposition avec des repères tous les 100 m. Seuls
+la position du numéro sur le tour et le nom du virage sont conservés ; aucun
+tracé du plan n'est embarqué. `alignment_error_m` donne l'écart moyen du
+recalage. Les numéros restent ceux du circuit réel, pas une numérotation
+officielle de Polyphony Digital.
+
+| Configuration | Plan (Wikimedia Commons) | Auteur | Licence | Écart |
+|---|---|---|---|---|
+| Fuji International Speedway | [Circuit_Fuji.svg](https://commons.wikimedia.org/wiki/File:Circuit_Fuji.svg) | Rumbin | Domaine public | 4,6 m |
+| WeatherTech Raceway Laguna Seca | [Laguna_Seca.svg](https://commons.wikimedia.org/wiki/File:Laguna_Seca.svg) | Will Pittenger | CC BY-SA 3.0 | 3,8 m |
+| Red Bull Ring | [Spielberg_bare_map_numbers_contextless_2021_corner_names.svg](https://commons.wikimedia.org/wiki/File:Spielberg_bare_map_numbers_contextless_2021_corner_names.svg) | HumanBodyPiloter5 | CC BY-SA 4.0 | 5,5 m |
+| Nürburgring GP | [Nürburgring_-_Grand-Prix-Strecke.svg](https://commons.wikimedia.org/wiki/File:N%C3%BCrburgring_-_Grand-Prix-Strecke.svg) | Will Pittenger | Domaine public | 8,6 m |
+| Monza sans chicane | [Monza_track_map.svg](https://commons.wikimedia.org/wiki/File:Monza_track_map.svg) | Will Pittenger | CC BY-SA 3.0 | 4,2 m |
+| Barcelona-Catalunya GP | [Formula1_Circuit_Catalunya_2021.svg](https://commons.wikimedia.org/wiki/File:Formula1_Circuit_Catalunya_2021.svg) | GabrielStella | CC BY-SA 3.0 | 4,8 m |
+
+Particularités : Laguna Seca garde les repères 8 et 8a du Corkscrew ; le
+Nürburgring GP est numéroté de 1 à 15 comme le plan du circuit (le catalogue
+annonce 17) ; Monza sans chicane commence au virage 3 ; l'épingle 10 de
+Barcelone est plus serrée dans GT7 que sur le plan 2021.
+
+## Secteurs
+
+Le paquet de télémétrie GT7 ne contient **aucun numéro ni temps de secteur**.
+Le manuel officiel de GT7 confirme que le jeu affiche les meilleurs temps par
+secteur et un temps optimal (« OPT. ») dans l'ATH, l'écran multifonction et les
+données de pilotage du contre-la-montre
+([manuel GT7 : course](https://www.gran-turismo.com/us/gt7/manual/race/02)) ;
+le nombre de secteurs dépend du circuit (2 sur la capture officielle de
+BB Raceway). Polyphony Digital ne publie pas la position de ces limites.
+
+`sectors.json` est donc généré par `scripts/build_sector_data.py` à partir des
+limites saisies à la main dans les bundles de la même source communautaire
+(CC0) : 90 configurations ont une ligne d'arrivée, 61 ont des limites de
+secteur. Elles sont marquées « bibliothèque communautaire, à vérifier » ; elles
+peuvent différer du jeu (la bibliothèque donne 3 secteurs à BB Raceway).
+
+Ordre de priorité dans le logiciel :
+
+1. **Calage sur GT7** : l'utilisateur saisit les temps de secteur lus dans le
+   jeu pour un tour ; les limites sont placées sur la trajectoire enregistrée de
+   ce tour (la somme doit correspondre au temps du tour à 0,5 s près). Le
+   calage est enregistré par circuit.
+2. Limites de la bibliothèque communautaire.
+3. À défaut, trois tiers de tour, signalés comme tels.
+
+Chronométrage : une limite est le plan perpendiculaire au déplacement passant
+par son point (rayon 35 m). Le passage est interpolé entre deux paquets, sur
+l'horloge des paquets GT7 (60 par seconde), et le dernier secteur est ajusté
+sur le temps de tour officiel de GT7.
+
+## Numérotation dérivée ou calculée
+
+`corners_derived.json` numérote les **49 configurations** restantes qui ont une
+ligne GT7 (ou le même tracé qu'une configuration numérotée). Il est produit sans
+réseau par `scripts/build_derived_corners.py` et n'est lu qu'en dernier
+recours : il ne remplace jamais un repère relevé. Le logiciel affiche
+« repris d'un autre tracé du circuit » ou « numérotation calculée sur le tracé
+GT7 » sous la carte.
+
+Méthodes, de la plus sûre à la moins sûre :
+
+- `reverse` (22) : sens inverse d'une configuration numérotée ; mêmes virages
+  physiques, renumérotés dans le sens de roulage depuis la ligne d'arrivée.
+- `alias` (2) : Spa 24h reprend Spa-Francorchamps, la Nordschleife Tourist
+  reprend la Nordschleife (même boucle).
+- `transfer` (4) : virages repris des autres configurations numérotées du même
+  circuit, là où la ligne GT7 passe dessus (Lago Maggiore Est et Ouest, Brands
+  Hatch Indy, Barcelone sans chicane).
+- `mixed` (15) et `geometry` (6) : virages manquants détectés sur la courbure de
+  la ligne GT7 (zones de même sens, fusion des enchaînements, les plus marquées
+  d'abord), jusqu'au nombre de virages annoncé par GT7 au maximum. Un virage
+  trop peu marqué sur la ligne n'est pas ajouté : certains tracés restent sous ce
+  nombre (Autumn Ring : 28 virages détectés pour 42 annoncés).
+
+Contrôle sur les configurations déjà relevées (on masque leurs repères et on les
+régénère) : le sens inverse retrouve 91 % des virages et donne le même numéro à
+78 % d'entre eux ; la détection géométrique seule retrouve environ 64 % des
+virages, mais un virage manqué décale les numéros suivants. Ces numérotations
+sont donc des repères pratiques, pas des relevés. Les noms ne sont repris que
+s'ils viennent d'un relevé ; Brands Hatch Indy reçoit les noms publics de ses
+cinq virages.
+
+Au total, 124 des 132 configurations ont des numéros de virage. Les huit
+autres n'ont ni ligne GT7 ni tracé identique dans les données : Barcelone
+National et Rallycross, Fuji court, Northern Isle, Nürburgring Endurance,
+Endurance II et Sprint, Red Bull Ring court.
+
+Secteurs : une configuration sans ligne d'arrivée relevée utilise le premier
+point de sa ligne GT7 (un tour relevé commence sur la ligne d'arrivée), ce qui
+donne au moins des tiers de tour à 120 configurations.
+
 ## Licences et reconstruction
 
 Les bordures, le catalogue et les annotations de virages de cette source sont

@@ -1,5 +1,30 @@
 # Historique
 
+## 0.12.0 Test
+
+- **Temps par secteur** : nouveau tableau « TEMPS PAR SECTEUR » dans l'onglet
+  Tours et écarts (secteur en cours, écart en direct, dernier tour, meilleurs
+  secteurs, tour optimal) et export CSV par secteur. L'onglet pilote affiche le
+  secteur en cours et l'écart au meilleur secteur.
+- GT7 ne transmet pas les secteurs : limites issues de la bibliothèque
+  communautaire (61 circuits), ou tiers du tour à défaut. Le bouton **Caler
+  sur les secteurs GT7…** place les limites exactement à partir des temps de
+  secteur affichés par le jeu.
+- **Cartes façon plan de circuit** : tracé coloré par secteur, limites S2/S3,
+  damier et flèche du sens de course, légende, numéros de virage placés à
+  l'extérieur des courbes et entourés de la couleur de leur secteur.
+- **Numéros de virage pour six circuits de plus** : Fuji, Laguna Seca (avec
+  le 8a du Corkscrew), Red Bull Ring, Nürburgring GP, Monza sans chicane et
+  Barcelona-Catalunya, avec les noms des virages, recalés sur des plans
+  publiés sur Wikimedia Commons.
+- **Tous les circuits avec une carte sont numérotés** : 49 configurations de
+  plus (895 virages), dont tous les sens inverses, Autumn Ring, Kyoto, Le Mans,
+  la Nordschleife, Nürburgring 24h, Autopolis, Brands Hatch Indy, Sardaigne,
+  Dragon Trail Seaside et Tokyo. La carte indique si la numérotation est reprise
+  d'un autre tracé du circuit ou calculée sur le tracé GT7.
+- Temps par secteur disponibles sur 120 configurations (tiers du tour à défaut
+  de limites relevées).
+
 ## 0.11.0 Test
 
 - **Toutes les informations de Gran Turismo 7 au mur des stands** : nouvel

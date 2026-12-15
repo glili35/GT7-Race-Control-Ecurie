@@ -1,4 +1,4 @@
-# GT7 Race Control Écurie — 0.11.0 Test
+# GT7 Race Control Écurie — 0.12.0 Test
 
 Un mur des stands pour suivre **quatre pilotes GT7** en même temps, chacun avec
 sa PlayStation et son PC Windows : télémétrie en direct, stratégie carburant
@@ -10,7 +10,7 @@ pilote, un mur des stands et une démonstration clairement identifiée.
 
 ## Installer sur Windows
 
-1. Télécharger [l'installateur Windows 0.11.0 Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/download/test-v0.11.0/GT7-Race-Control-Ecurie-Setup-0.11.0-test.exe).
+1. Télécharger [l'installateur Windows 0.12.0 Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/download/test-v0.12.0/GT7-Race-Control-Ecurie-Setup-0.12.0-test.exe).
 2. Le lancer (Windows peut avertir que l'installateur n'est pas signé :
    **Informations complémentaires** puis **Exécuter quand même**).
 3. Ouvrir **GT7 Race Control Écurie (Test)** depuis le menu Démarrer.
@@ -18,7 +18,7 @@ pilote, un mur des stands et une démonstration clairement identifiée.
 Python et les bibliothèques sont inclus : aucune installation séparée n'est
 nécessaire. L'installation se fait dans le profil de l'utilisateur, sans droits
 administrateur. L'archive `Portable` de la
-[publication Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/tag/test-v0.11.0)
+[publication Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/tag/test-v0.12.0)
 permet aussi un lancement sans installation (extraire tout le ZIP).
 
 Depuis 0.10, la mise à jour est automatique. Depuis 0.8.1 ou 0.9, le bouton
@@ -41,6 +41,23 @@ L'option peut être désactivée dans l'onglet **Mises à jour**, qui permet
 toujours une recherche manuelle. Les sessions, circuits, invitations et
 réglages sont conservés. Une nouvelle version n'est publiée qu'après les tests
 automatiques, la construction et l'installation vérifiée sur Windows.
+
+## Nouveautés de 0.12
+
+- **Temps par secteur** dans l'onglet Tours et écarts (secteur en cours, écart
+  en direct, meilleurs secteurs, tour optimal) et dans l'onglet pilote.
+- GT7 ne transmet pas ses secteurs dans la télémétrie : le logiciel utilise les
+  limites de la bibliothèque communautaire et propose **Caler sur les secteurs
+  GT7…** : saisis les temps de secteur affichés par le jeu pour un tour et les
+  limites sont placées exactement au bon endroit.
+- **Cartes façon plan officiel** : couleurs par secteur, limites S2/S3, ligne
+  d'arrivée et sens de course, numéros de virage à l'extérieur des courbes.
+- **Six circuits numérotés en plus** (Fuji, Laguna Seca, Red Bull Ring,
+  Nürburgring GP, Monza sans chicane, Barcelona-Catalunya), avec noms des
+  virages. Provenance détaillée dans [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+- **Tous les circuits qui ont une carte sont numérotés** (124 configurations sur 132) :
+  sens inverses et variantes reprennent les virages relevés, les autres sont
+  calculés sur le tracé GT7, et la carte le signale.
 
 ## Nouveautés de 0.11
 

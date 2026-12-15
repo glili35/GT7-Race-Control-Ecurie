@@ -8,6 +8,7 @@ from typing import Any
 
 from .laps import LapHistory, LapRecord, gaps_to_leader
 from .race_plan import RaceClock, fuel_plan, timed_laps_needed
+from .sectors import SectorLayout, SectorState, SectorTimer
 from .telemetry.decoder import FLAG_NAMES, flag
 from .strategy import FuelEstimate, FuelStrategy, activity_state, finite_number, fuel_value, integer
 
@@ -52,6 +53,8 @@ class CarSnapshot:
     last_lap_before_stop: int | None = None
     # Informations GT7 complémentaires (0.11) : nom → valeur, absentes si inconnues.
     gt7: dict = field(default_factory=dict, compare=False)
+    # Temps par secteur (0.12) : secteur en cours, tours, meilleurs secteurs.
+    sectors: SectorState = field(default_factory=SectorState, compare=False)
 
     @property
     def current_lap(self) -> int | None:
@@ -65,6 +68,7 @@ class _CarState:
     strategy: FuelStrategy = field(default_factory=FuelStrategy)
     estimate: FuelEstimate = field(default_factory=FuelEstimate)
     history: LapHistory = field(default_factory=LapHistory)
+    sectors: SectorTimer = field(default_factory=SectorTimer)
 
 
 def _field(t: Any, name: str, minimum: float | None = None, maximum: float | None = None) -> float | None:
@@ -121,11 +125,28 @@ class FleetMonitor:
         if timeout is None or timeout <= 0:
             raise ValueError("timeout_s doit être positif et fini")
         self.timeout_s = timeout
+        self.sector_layout = None
         self._cars = {number: _CarState() for number in range(1, 5)}
         self._lock = RLock()
         self.race_clock = race_clock if race_clock is not None else RaceClock()
         # Départ du chrono (course à durée fixe) au premier passage 0 → 1.
         self.auto_start_clock = True
+        self.sector_layout: SectorLayout | None = None
+
+    def set_sector_layout(self, layout: SectorLayout | None) -> None:
+        """Change les secteurs du circuit ; les temps par secteur repartent de zéro."""
+        with self._lock:
+            self.sector_layout = layout
+            for state in self._cars.values():
+                state.sectors.set_layout(layout)
+
+    def last_lap_trace(self, number: int) -> tuple[tuple, int | None, int | None]:
+        """Trajectoire horodatée du dernier tour bouclé, son numéro et son temps GT7."""
+        with self._lock:
+            state = self._cars[number]
+            lap = state.sectors.last_trace_lap
+            record = next((r for r in reversed(state.history.laps) if r.lap == lap), None)
+            return state.sectors.last_trace, lap, None if record is None else record.time_ms
 
     def ingest(self, number: int, telemetry: Any, *, now: float | None = None) -> None:
         if isinstance(number, bool) or not isinstance(number, int) or number not in self._cars:
@@ -147,7 +168,10 @@ class FleetMonitor:
                     and self.race_clock.duration_s is not None and not self.race_clock.running
                     and activity_state(telemetry) == "driving"):
                 self.race_clock.start(timestamp)
-            state.history.update(telemetry, timestamp)
+            state.sectors.update(telemetry, timestamp)
+            record = state.history.update(telemetry, timestamp)
+            if record is not None:
+                state.sectors.align_with_lap_time(record.lap, record.time_ms)
             state.telemetry = telemetry
             state.last_seen = timestamp
 
@@ -157,7 +181,7 @@ class FleetMonitor:
             raise ValueError("Numéro de voiture attendu : 1 à 4")
         with self._lock:
             for target in self._cars if number is None else (number,):
-                self._cars[target] = _CarState()
+                self._cars[target] = _CarState(sectors=SectorTimer(self.sector_layout))
 
     @staticmethod
     def _fuel_percent(t: Any) -> float | None:
@@ -267,5 +291,6 @@ class FleetMonitor:
                     stops_needed=None if plan is None else plan.stops,
                     last_lap_before_stop=None if plan is None else plan.last_lap_before_stop,
                     gt7=gt7_details(t),
+                    sectors=state.sectors.state(),
                 ))
             return tuple(result)

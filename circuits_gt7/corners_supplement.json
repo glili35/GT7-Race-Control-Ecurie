@@ -1,0 +1,707 @@
+{
+  "schema_version": 1,
+  "revision": "wikimedia-commons-2026-12-15",
+  "configurations": {
+    "d066e4": {
+      "status": "documented",
+      "source": "https://commons.wikimedia.org/wiki/File:Circuit_Fuji.svg",
+      "expected_turns": 16,
+      "alignment_error_m": 4.6,
+      "corners": [
+        {
+          "n": 1,
+          "name": "1st",
+          "apex": {
+            "x": 586.0,
+            "z": -645.3
+          }
+        },
+        {
+          "n": 2,
+          "name": "",
+          "apex": {
+            "x": 600.8,
+            "z": -527.8
+          }
+        },
+        {
+          "n": 3,
+          "name": "Coca Cola",
+          "apex": {
+            "x": 363.6,
+            "z": -196.9
+          }
+        },
+        {
+          "n": 4,
+          "name": "",
+          "apex": {
+            "x": 418.5,
+            "z": 40.7
+          }
+        },
+        {
+          "n": 5,
+          "name": "",
+          "apex": {
+            "x": 234.9,
+            "z": 136.9
+          }
+        },
+        {
+          "n": 6,
+          "name": "Hairpin",
+          "apex": {
+            "x": 100.7,
+            "z": -3.9
+          }
+        },
+        {
+          "n": 7,
+          "name": "",
+          "apex": {
+            "x": 37.8,
+            "z": 50.0
+          }
+        },
+        {
+          "n": 8,
+          "name": "",
+          "apex": {
+            "x": 50.2,
+            "z": 257.9
+          }
+        },
+        {
+          "n": 9,
+          "name": "300 R",
+          "apex": {
+            "x": -53.5,
+            "z": 470.3
+          }
+        },
+        {
+          "n": 10,
+          "name": "Dunlop",
+          "apex": {
+            "x": -287.8,
+            "z": 624.6
+          }
+        },
+        {
+          "n": 11,
+          "name": "",
+          "apex": {
+            "x": -314.7,
+            "z": 578.7
+          }
+        },
+        {
+          "n": 12,
+          "name": "",
+          "apex": {
+            "x": -392.6,
+            "z": 569.4
+          }
+        },
+        {
+          "n": 13,
+          "name": "13th",
+          "apex": {
+            "x": -486.0,
+            "z": 471.8
+          }
+        },
+        {
+          "n": 14,
+          "name": "",
+          "apex": {
+            "x": -384.9,
+            "z": 359.3
+          }
+        },
+        {
+          "n": 15,
+          "name": "Netz",
+          "apex": {
+            "x": -425.2,
+            "z": 274.0
+          }
+        },
+        {
+          "n": 16,
+          "name": "Panasonic",
+          "apex": {
+            "x": -632.8,
+            "z": 351.8
+          }
+        }
+      ],
+      "author": "Rumbin",
+      "license": "Domaine public (PD-self)"
+    },
+    "6cdd45": {
+      "status": "partial",
+      "source": "https://commons.wikimedia.org/wiki/File:Laguna_Seca.svg",
+      "expected_turns": 11,
+      "alignment_error_m": 3.8,
+      "corners": [
+        {
+          "n": 1,
+          "name": "",
+          "apex": {
+            "x": -381.6,
+            "z": 20.4
+          }
+        },
+        {
+          "n": 2,
+          "name": "Andretti Hairpin",
+          "apex": {
+            "x": -339.2,
+            "z": 194.0
+          }
+        },
+        {
+          "n": 3,
+          "name": "",
+          "apex": {
+            "x": -277.9,
+            "z": -70.0
+          }
+        },
+        {
+          "n": 4,
+          "name": "",
+          "apex": {
+            "x": -61.8,
+            "z": -28.4
+          }
+        },
+        {
+          "n": 5,
+          "name": "",
+          "apex": {
+            "x": -66.4,
+            "z": 450.6
+          }
+        },
+        {
+          "n": 6,
+          "name": "",
+          "apex": {
+            "x": 337.3,
+            "z": 413.2
+          }
+        },
+        {
+          "n": 7,
+          "name": "",
+          "apex": {
+            "x": 392.2,
+            "z": 14.7
+          }
+        },
+        {
+          "n": 8,
+          "name": "The Corkscrew",
+          "apex": {
+            "x": 392.1,
+            "z": -70.9
+          }
+        },
+        {
+          "n": 9,
+          "name": "The Corkscrew",
+          "apex": {
+            "x": 355.0,
+            "z": -103.0
+          },
+          "label": "8a"
+        },
+        {
+          "n": 10,
+          "name": "Rainey Curve",
+          "apex": {
+            "x": 285.8,
+            "z": -294.6
+          },
+          "label": "9"
+        },
+        {
+          "n": 11,
+          "name": "",
+          "apex": {
+            "x": 23.6,
+            "z": -284.5
+          },
+          "label": "10"
+        },
+        {
+          "n": 12,
+          "name": "",
+          "apex": {
+            "x": -94.8,
+            "z": -482.6
+          },
+          "label": "11"
+        }
+      ],
+      "note": "Le Corkscrew compte deux repères, 8 et 8a, comme sur les plans du circuit ; le catalogue GT7 annonce 11 virages.",
+      "author": "Will Pittenger",
+      "license": "CC BY-SA 3.0"
+    },
+    "f3f7f9": {
+      "status": "documented",
+      "source": "https://commons.wikimedia.org/wiki/File:Spielberg_bare_map_numbers_contextless_2021_corner_names.svg",
+      "expected_turns": 10,
+      "alignment_error_m": 5.5,
+      "corners": [
+        {
+          "n": 1,
+          "name": "Niki Lauda",
+          "apex": {
+            "x": 140.1,
+            "z": 382.9
+          }
+        },
+        {
+          "n": 2,
+          "name": "",
+          "apex": {
+            "x": -182.3,
+            "z": -127.2
+          }
+        },
+        {
+          "n": 3,
+          "name": "",
+          "apex": {
+            "x": -388.5,
+            "z": -382.1
+          }
+        },
+        {
+          "n": 4,
+          "name": "Rauch",
+          "apex": {
+            "x": 398.9,
+            "z": -272.9
+          }
+        },
+        {
+          "n": 5,
+          "name": "",
+          "apex": {
+            "x": 271.5,
+            "z": -187.2
+          }
+        },
+        {
+          "n": 6,
+          "name": "",
+          "apex": {
+            "x": -26.3,
+            "z": -176.2
+          }
+        },
+        {
+          "n": 7,
+          "name": "",
+          "apex": {
+            "x": 102.4,
+            "z": 72.1
+          }
+        },
+        {
+          "n": 8,
+          "name": "",
+          "apex": {
+            "x": 233.6,
+            "z": -14.7
+          }
+        },
+        {
+          "n": 9,
+          "name": "Rindt",
+          "apex": {
+            "x": 809.2,
+            "z": -11.2
+          }
+        },
+        {
+          "n": 10,
+          "name": "",
+          "apex": {
+            "x": 853.8,
+            "z": 144.3
+          }
+        }
+      ],
+      "author": "HumanBodyPiloter5",
+      "license": "CC BY-SA 4.0"
+    },
+    "2066d9": {
+      "status": "partial",
+      "source": "https://commons.wikimedia.org/wiki/File:Nürburgring_-_Grand-Prix-Strecke.svg",
+      "expected_turns": 17,
+      "alignment_error_m": 8.6,
+      "corners": [
+        {
+          "n": 1,
+          "name": "Yokohama-S",
+          "apex": {
+            "x": -1550.4,
+            "z": 2287.0
+          }
+        },
+        {
+          "n": 2,
+          "name": "Mercedes-Arena",
+          "apex": {
+            "x": -1508.3,
+            "z": 2143.1
+          }
+        },
+        {
+          "n": 3,
+          "name": "Mercedes-Arena",
+          "apex": {
+            "x": -1715.4,
+            "z": 2160.5
+          }
+        },
+        {
+          "n": 4,
+          "name": "Mercedes-Arena",
+          "apex": {
+            "x": -1637.3,
+            "z": 2211.7
+          }
+        },
+        {
+          "n": 5,
+          "name": "",
+          "apex": {
+            "x": -1705.2,
+            "z": 2681.5
+          }
+        },
+        {
+          "n": 6,
+          "name": "",
+          "apex": {
+            "x": -1595.2,
+            "z": 2801.0
+          }
+        },
+        {
+          "n": 7,
+          "name": "",
+          "apex": {
+            "x": -2014.7,
+            "z": 3159.6
+          }
+        },
+        {
+          "n": 8,
+          "name": "Michael-Schumacher-S",
+          "apex": {
+            "x": -1819.3,
+            "z": 2872.2
+          }
+        },
+        {
+          "n": 9,
+          "name": "Michael-Schumacher-S",
+          "apex": {
+            "x": -1822.9,
+            "z": 2748.6
+          }
+        },
+        {
+          "n": 10,
+          "name": "",
+          "apex": {
+            "x": -1716.0,
+            "z": 2337.8
+          }
+        },
+        {
+          "n": 11,
+          "name": "Warsteiner-Kurve",
+          "apex": {
+            "x": -1878.1,
+            "z": 2204.0
+          }
+        },
+        {
+          "n": 12,
+          "name": "ADVAN-Bogen",
+          "apex": {
+            "x": -1599.4,
+            "z": 1864.0
+          }
+        },
+        {
+          "n": 13,
+          "name": "NGK-Schikane",
+          "apex": {
+            "x": -1206.2,
+            "z": 1754.7
+          }
+        },
+        {
+          "n": 14,
+          "name": "NGK-Schikane",
+          "apex": {
+            "x": -1178.1,
+            "z": 1703.2
+          }
+        },
+        {
+          "n": 15,
+          "name": "",
+          "apex": {
+            "x": -920.2,
+            "z": 1667.5
+          }
+        }
+      ],
+      "note": "Numérotation 1 à 15 du plan du circuit ; le catalogue GT7 annonce 17 virages.",
+      "author": "Will Pittenger",
+      "license": "Domaine public (PD-self)"
+    },
+    "f9e0f3": {
+      "status": "documented",
+      "source": "https://commons.wikimedia.org/wiki/File:Monza_track_map.svg",
+      "expected_turns": 9,
+      "alignment_error_m": 4.2,
+      "corners": [
+        {
+          "n": 1,
+          "name": "Curva Biassono",
+          "apex": {
+            "x": -316.0,
+            "z": -1005.4
+          },
+          "label": "3"
+        },
+        {
+          "n": 2,
+          "name": "Variante della Roggia",
+          "apex": {
+            "x": 269.2,
+            "z": -1128.3
+          },
+          "label": "4"
+        },
+        {
+          "n": 3,
+          "name": "Variante della Roggia",
+          "apex": {
+            "x": 345.9,
+            "z": -1180.9
+          },
+          "label": "5"
+        },
+        {
+          "n": 4,
+          "name": "Lesmo",
+          "apex": {
+            "x": 642.8,
+            "z": -1261.4
+          },
+          "label": "6"
+        },
+        {
+          "n": 5,
+          "name": "Lesmo",
+          "apex": {
+            "x": 729.1,
+            "z": -971.5
+          },
+          "label": "7"
+        },
+        {
+          "n": 6,
+          "name": "Variante Ascari",
+          "apex": {
+            "x": -119.1,
+            "z": -299.9
+          },
+          "label": "8"
+        },
+        {
+          "n": 7,
+          "name": "Variante Ascari",
+          "apex": {
+            "x": -136.2,
+            "z": -202.1
+          },
+          "label": "9"
+        },
+        {
+          "n": 8,
+          "name": "Variante Ascari",
+          "apex": {
+            "x": -180.3,
+            "z": -136.0
+          },
+          "label": "10"
+        },
+        {
+          "n": 9,
+          "name": "Parabolica",
+          "apex": {
+            "x": -402.6,
+            "z": 896.1
+          },
+          "label": "11"
+        }
+      ],
+      "note": "Numérotation du circuit complet : la chicane 1-2 n'est pas empruntée sur cette configuration.",
+      "author": "Will Pittenger",
+      "license": "CC BY-SA 3.0"
+    },
+    "aa8dc5": {
+      "status": "documented",
+      "source": "https://commons.wikimedia.org/wiki/File:Formula1_Circuit_Catalunya_2021.svg",
+      "expected_turns": 16,
+      "alignment_error_m": 4.8,
+      "corners": [
+        {
+          "n": 1,
+          "name": "",
+          "apex": {
+            "x": -212.2,
+            "z": 598.6
+          }
+        },
+        {
+          "n": 2,
+          "name": "",
+          "apex": {
+            "x": -293.9,
+            "z": 588.3
+          }
+        },
+        {
+          "n": 3,
+          "name": "",
+          "apex": {
+            "x": -550.5,
+            "z": 619.5
+          }
+        },
+        {
+          "n": 4,
+          "name": "Repsol",
+          "apex": {
+            "x": -350.8,
+            "z": 203.9
+          }
+        },
+        {
+          "n": 5,
+          "name": "",
+          "apex": {
+            "x": -419.8,
+            "z": 521.8
+          }
+        },
+        {
+          "n": 6,
+          "name": "",
+          "apex": {
+            "x": -218.7,
+            "z": 450.2
+          }
+        },
+        {
+          "n": 7,
+          "name": "",
+          "apex": {
+            "x": -123.1,
+            "z": 303.8
+          }
+        },
+        {
+          "n": 8,
+          "name": "",
+          "apex": {
+            "x": -174.0,
+            "z": 232.6
+          }
+        },
+        {
+          "n": 9,
+          "name": "",
+          "apex": {
+            "x": -260.9,
+            "z": -3.4
+          }
+        },
+        {
+          "n": 10,
+          "name": "La Caixa",
+          "apex": {
+            "x": 216.8,
+            "z": -310.2
+          }
+        },
+        {
+          "n": 11,
+          "name": "",
+          "apex": {
+            "x": 108.5,
+            "z": -338.0
+          }
+        },
+        {
+          "n": 12,
+          "name": "",
+          "apex": {
+            "x": -7.2,
+            "z": -324.7
+          }
+        },
+        {
+          "n": 13,
+          "name": "Europcar",
+          "apex": {
+            "x": 116.2,
+            "z": -496.0
+          }
+        },
+        {
+          "n": 14,
+          "name": "",
+          "apex": {
+            "x": 215.9,
+            "z": -438.7
+          }
+        },
+        {
+          "n": 15,
+          "name": "",
+          "apex": {
+            "x": 267.4,
+            "z": -452.7
+          }
+        },
+        {
+          "n": 16,
+          "name": "",
+          "apex": {
+            "x": 363.4,
+            "z": -300.7
+          }
+        }
+      ],
+      "note": "Plan F1 2021 ; l'épingle 10 est plus serrée dans GT7 (ancien tracé).",
+      "author": "GabrielStella",
+      "license": "CC BY-SA 3.0"
+    }
+  }
+}

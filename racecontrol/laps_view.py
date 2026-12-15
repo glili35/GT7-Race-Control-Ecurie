@@ -17,6 +17,31 @@ def lap_text(ms) -> str:
     return f"{ms // 60000}:{(ms % 60000) / 1000:06.3f}"
 
 
+def sector_text(ms) -> str:
+    if ms is None or ms <= 0:
+        return "—"
+    return lap_text(ms) if ms >= 60000 else f"{ms / 1000:.3f}"
+
+
+def delta_text(ms) -> str:
+    if ms is None:
+        return ""
+    return f"{'+' if ms > 0 else '−' if ms < 0 else '±'}{abs(ms) / 1000:.3f}"
+
+
+def sectors_line(values) -> str:
+    return " · ".join(sector_text(v) for v in values) if values else "—"
+
+
+def live_split_text(state) -> str:
+    """« S2 25.001 (−0.123) » : dernier secteur bouclé et écart au meilleur."""
+    if not state.last_split:
+        return "—"
+    number, value, delta = state.last_split
+    suffix = f" ({delta_text(delta)})" if delta is not None else ""
+    return f"S{number} {sector_text(value)}{suffix}"
+
+
 def gap_text(snapshot) -> str:
     if snapshot.gap_laps is None:
         return "—"
@@ -32,8 +57,13 @@ class LapsPanel(ttk.Frame):
                ("last", "Dernier", 100), ("best", "Meilleur", 100), ("avg", "Moyenne 5 tours", 130),
                ("spread", "Régularité ±", 100), ("gap", "Écart équipe", 110))
 
-    def __init__(self, parent, *, sessions_dir: Path, log=None):
+    SECTORS = (("car", "Voiture", 70), ("current", "En cours", 80), ("live", "Dernier secteur", 160),
+               ("last", "Secteurs du dernier tour", 250), ("best", "Meilleurs secteurs", 250),
+               ("optimal", "Tour optimal", 110))
+
+    def __init__(self, parent, *, sessions_dir: Path, log=None, on_calibrate=None):
         super().__init__(parent, padding=12)
+        self.on_calibrate = on_calibrate
         self.sessions_dir = sessions_dir
         self.log = log or (lambda _: None)
         self._signature = None
@@ -55,6 +85,25 @@ class LapsPanel(ttk.Frame):
                              "d'arrêt ou d'incident (plus de 12 % au-dessus de la médiane) sont exclus. "
                              "L'écart compare les passages sur la ligne reçus par ce poste.",
                   foreground=MUTED, wraplength=1100).pack(anchor="w", pady=(6, 12))
+        head = ttk.Frame(self)
+        head.pack(fill="x")
+        ttk.Label(head, text="TEMPS PAR SECTEUR", font=("Segoe UI", 12, "bold")).pack(side="left")
+        self.sector_info = tk.StringVar(value="Secteurs : sélectionne un circuit")
+        ttk.Label(head, textvariable=self.sector_info, foreground=MUTED).pack(side="left", padx=12)
+        if self.on_calibrate is not None:
+            ttk.Button(head, text="Caler sur les secteurs GT7…", command=self.on_calibrate).pack(side="right")
+        self.sectors = ttk.Treeview(self, columns=[c for c, _, _ in self.SECTORS], show="headings",
+                                    height=4, selectmode="none")
+        for key, title, width in self.SECTORS:
+            self.sectors.heading(key, text=title)
+            self.sectors.column(key, width=width, anchor="center", stretch=True)
+        self.sectors.tag_configure("faster", foreground="#a78bfa")
+        self.sectors.tag_configure("slower", foreground="#fbbf24")
+        self.sectors.pack(fill="x", pady=(6, 0))
+        ttk.Label(self, text="Temps chronométrés par ce poste au passage des limites de secteur, avec "
+                             "l'horloge du jeu ; le dernier secteur est ajusté sur le temps du tour "
+                             "donné par GT7. Tour optimal : somme des meilleurs secteurs (« OPT. » dans GT7).",
+                  foreground=MUTED, wraplength=1100).pack(anchor="w", pady=(6, 12))
         ttk.Label(self, text="HISTORIQUE DES TOURS", font=("Segoe UI", 12, "bold")).pack(anchor="w")
         frame = ttk.Frame(self)
         frame.pack(fill="both", expand=True, pady=(6, 0))
@@ -74,6 +123,7 @@ class LapsPanel(ttk.Frame):
                   foreground=MUTED).pack(anchor="w", pady=(6, 0))
 
     def update_data(self, cars, names) -> None:
+        self._update_sectors(cars)
         signature = (tuple((s.number, len(s.lap_history), s.lap_history[-1].lap if s.lap_history else None,
                             s.gap_laps, None if s.gap_s is None else round(s.gap_s, 1)) for s in cars),
                      tuple(names))
@@ -107,6 +157,28 @@ class LapsPanel(ttk.Frame):
         for i, lap in enumerate(sorted(rows, reverse=True)):
             self.history.insert("", "end", values=(lap, *rows[lap]), tags=("odd",) if i % 2 else ())
 
+    def _update_sectors(self, cars) -> None:
+        rows = []
+        for s in cars:
+            state = getattr(s, "sectors", None)
+            if state is None or not state.count:
+                rows.append((f"{s.number:02d}", "—", "—", "—", "—", "—"), )
+                continue
+            last = state.laps[-1].times_ms if state.laps else ()
+            rows.append((f"{s.number:02d}", "—" if state.current is None or not s.connected else f"S{state.current}",
+                         live_split_text(state), sectors_line(last), sectors_line(state.best_ms),
+                         lap_text(state.optimal_ms)))
+        signature = tuple(rows)
+        if signature == getattr(self, "_sector_signature", None):
+            return
+        self._sector_signature = signature
+        self.sectors.delete(*self.sectors.get_children())
+        for s, row in zip(cars, rows):
+            state = getattr(s, "sectors", None)
+            delta = state.last_split[2] if state is not None and state.last_split else None
+            tag = () if delta is None else ("faster",) if delta <= 0 else ("slower",)
+            self.sectors.insert("", "end", values=row, tags=tag)
+
     def export_csv(self) -> Path | None:
         if not any(s.lap_history for s in self._cars):
             self.export_status.set("Aucun tour bouclé à exporter.")
@@ -116,11 +188,18 @@ class LapsPanel(ttk.Frame):
         try:
             with open(path, "w", newline="", encoding="utf-8-sig") as stream:
                 writer = csv.writer(stream, delimiter=";")
-                writer.writerow(["voiture", "pilote", "tour", "temps_ms", "temps", "exclu_du_rythme"])
+                count = max((getattr(s, "sectors", None).count for s in self._cars
+                             if getattr(s, "sectors", None) is not None), default=0)
+                writer.writerow(["voiture", "pilote", "tour", "temps_ms", "temps", "exclu_du_rythme",
+                                 *[f"secteur_{n}_ms" for n in range(1, count + 1)]])
                 for s, name in zip(self._cars, self._names):
+                    state = getattr(s, "sectors", None)
+                    by_lap = {lap.lap: lap.times_ms for lap in state.laps} if state is not None else {}
                     for r in s.lap_history:
+                        split = list(by_lap.get(r.lap, ()))
                         writer.writerow([s.number, name, r.lap, r.time_ms, lap_text(r.time_ms),
-                                         "oui" if r.outlier else "non"])
+                                         "oui" if r.outlier else "non",
+                                         *(split + [""] * (count - len(split)))])
         except OSError as exc:
             self.export_status.set("Export impossible : " + str(exc))
             return None

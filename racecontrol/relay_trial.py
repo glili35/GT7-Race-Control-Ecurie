@@ -35,6 +35,7 @@ class RelayLocalTrial:
         self.on_status = on_status
         self.local_fleet = FleetMonitor(timeout_s=engineer_fleet.timeout_s,
                                         race_clock=getattr(engineer_fleet, "race_clock", None))
+        self.local_fleet.set_sector_layout(getattr(engineer_fleet, "sector_layout", None))
         # ``hub`` conserve le nom employé par le contrôleur d'essai direct.
         self.hub: RelayServer | None = None
         self.engineer: RelayEngineerSession | None = None

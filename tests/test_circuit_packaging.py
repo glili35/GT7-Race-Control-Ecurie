@@ -10,7 +10,7 @@ from pathlib import Path
 from racecontrol import circuits
 
 RESOURCES = (
-    'index.json', 'corners.json', 'track_paths.json',
+    'index.json', 'corners.json', 'corners_supplement.json', 'corners_derived.json', 'sectors.json', 'track_paths.json',
     'LICENSE-CC0.txt', 'LICENSE-MIT-reference-laps.txt',
 )
 

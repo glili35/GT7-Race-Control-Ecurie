@@ -10,6 +10,13 @@ def circuit_points():
              350 * math.sin(i * math.tau / 240), "L") for i in range(240)]
 
 
+def sector_layout():
+    """Trois secteurs fictifs, ligne d'arrivée à l'angle 0 du circuit de démonstration."""
+    from .sectors import SectorLayout
+    points = tuple((600 * math.cos(a * math.tau), 350 * math.sin(a * math.tau)) for a in (0.31, 0.64))
+    return SectorLayout(points, (600.0, 0.0), "démonstration")
+
+
 def _lap_ms(number: int, lap: int) -> int:
     """Temps fictif variable d'un tour à l'autre, pour l'historique de démonstration."""
     return int((18 + number) * 1000 + 260 * math.sin(lap * 1.7 + number) + 90 * math.cos(lap * 3.1))
@@ -41,5 +48,5 @@ def sample(number: int, elapsed: float) -> SimpleNamespace:
         suspension_heights=tuple(.055 + .006 * math.sin(angle * 2 + n) for n in range(4)),
         wheel_angular_speeds=tuple((145 + 65 * math.sin(angle * 2)) / 3.6 / .33 * (1 + .01 * n) for n in range(4)),
         tyre_radii=(.33,) * 4, gear_ratios=(3.1, 2.3, 1.8, 1.45, 1.2, 1.0, 0.0, 0.0),
-        transmission_top_speed=0.84,
+        transmission_top_speed=0.84, packet_id=int(elapsed * 60),
     )

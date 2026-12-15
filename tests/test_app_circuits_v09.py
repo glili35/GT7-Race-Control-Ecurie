@@ -122,6 +122,37 @@ class AppCircuitsV09Tests(unittest.TestCase):
         return [item for item in self.app.canvas.find_withtag("track")
                 if self.app.canvas.type(item) == "line"]
 
+    def test_demo_map_draws_sectors_finish_and_legend(self):
+        self.app.toggle_demo()
+        self.render()
+        canvas = self.app.canvas
+        self.assertIsNotNone(self.app.sector_layout)
+        self.assertEqual(self.app.sector_layout.count, 3)
+        self.assertEqual(len(canvas.find_withtag("sector-line")), 3)
+        texts = {canvas.itemcget(i, "text") for i in canvas.find_withtag("sector-mark")
+                 if canvas.type(i) == "text"}
+        self.assertEqual(texts, {"S2", "S3"})
+        self.assertTrue(canvas.find_withtag("finish"))
+        self.assertTrue(canvas.find_withtag("legend"))
+        self.app.toggle_demo()
+
+    def test_calibration_is_saved_per_circuit_and_can_be_reset(self):
+        from racecontrol import sectors
+        self.select(SPA)
+        trace = [(i * 10.0, 0.0, i * 100) for i in range(101)]
+        self.app.fleet.last_lap_trace = lambda car: (trace, 4, 10_000)
+        message = self.app.calibrate_sectors(1, "3.000 3.000 4.000")
+        self.assertIn("3 secteurs", message)
+        identifier = self.app.circuit_identifier()
+        stored = self.app.settings["sector_calibrations"][identifier]
+        self.assertEqual(len(stored["boundaries"]), 2)
+        self.assertEqual(self.app.sector_layout.source, sectors.SOURCE_CALIBRATED)
+        with self.assertRaises(ValueError):
+            self.app.calibrate_sectors(1, "1.0 1.0")
+        self.app.reset_sector_calibration()
+        self.assertNotIn(identifier, self.app.settings["sector_calibrations"])
+        self.assertNotEqual(getattr(self.app.sector_layout, "source", None), sectors.SOURCE_CALIBRATED)
+
     def test_spa_uses_new_numbers_on_an_old_valid_cornerless_cache_without_rewriting_it(self):
         anchors = self.app.library.annotations_virages(SPA).points
         cached = self.app.library.chemin(SPA)
@@ -212,15 +243,19 @@ class AppCircuitsV09Tests(unittest.TestCase):
         self.assertEqual(str(self.app.download_circuit_button.cget("state")), "disabled")
         self.download.assert_not_called()
 
-    def test_reverse_configuration_keeps_its_line_without_inheriting_forward_numbers(self):
+    def test_reverse_configuration_renumbers_the_forward_corners_in_driving_order(self):
         self.select(LAGO_FULL)
         self.assertEqual(self.labels(), list(range(1, 18)))
+        forward = {corner.n: (corner.x, corner.z) for corner in self.app.corners}
         self.select(LAGO_FULL + " (Reverse)")
         self.assertTrue(self.app.centerline)
         self.assertTrue(self.track_lines())
-        self.assertFalse(self.app.corners)
-        self.assertFalse(self.labels())
-        self.assertIn("Virages non documentés", self.app.map_info.get())
+        self.assertEqual(self.labels(), list(range(1, 18)))
+        reverse = {corner.n: (corner.x, corner.z) for corner in self.app.corners}
+        # Mêmes virages physiques, parcourus dans l'autre sens.
+        self.assertEqual(sorted(reverse.values()), sorted(forward.values()))
+        self.assertEqual(reverse[1], forward[17])
+        self.assertIn("repris d'un autre tracé", self.app.map_info.get())
         self.assertEqual(str(self.app.download_circuit_button.cget("state")), "disabled")
         self.download.assert_not_called()
 

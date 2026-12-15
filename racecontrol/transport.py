@@ -64,6 +64,8 @@ _FIELDS.update({
     'time_of_day_ms': (-2**31, 2**31 - 1, True), 'body_height': (-100, 100, False),
     'clutch_pedal': (-10, 10, False), 'clutch_engagement': (-10, 10, False),
     'gearbox_rpm': (-100_000, 100_000, False), 'transmission_top_speed': (-1_000, 1_000, False),
+    # Compteur de paquets GT7 (~60/s) : horloge du jeu pour les temps de secteur (0.12).
+    'packet_id': (-2**31, 2**31 - 1, True),
 })
 # Tableaux : nombre de valeurs et bornes ; une valeur inconnue est transmise à null.
 _ARRAYS = {
