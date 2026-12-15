@@ -136,7 +136,9 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual((calibrated.source, calibrated.count), (sectors.SOURCE_CALIBRATED, 2))
         thirds = layout_for("abc", {"abc": {"finish": [300.0, 0.0, 0.0, 1.0], "boundaries": []}}, line)
         self.assertEqual((thirds.source, thirds.count), (sectors.SOURCE_THIRDS, 3))
-        self.assertIsNone(layout_for("zzz", library, line))
+        # Sans ligne d’arrivée relevée, le tour part du début de la ligne GT7.
+        self.assertEqual(layout_for("zzz", library, line).source, sectors.SOURCE_THIRDS)
+        self.assertIsNone(layout_for("zzz", library, ()))
 
     def test_thirds_follow_the_finish_heading(self):
         line = [at_angle(i / 300) for i in range(300)]
@@ -175,6 +177,20 @@ class FleetTests(unittest.TestCase):
         fleet.reset(2)
         self.assertEqual(fleet.snapshots(now=t)[1].sectors.count, 3)  # La disposition est conservée.
 
+
+
+class LineStartFallbackTests(unittest.TestCase):
+    def test_line_without_surveyed_finish_starts_at_its_first_point(self):
+        import math
+        from racecontrol import sectors
+        circle = [(500 * math.cos(t / 100 * 2 * math.pi), 500 * math.sin(t / 100 * 2 * math.pi)) for t in range(100)]
+        layout = sectors.layout_for("inconnu", {}, circle)
+        self.assertIsNotNone(layout)
+        self.assertEqual(layout.count, 3)
+        self.assertEqual(layout.source, sectors.SOURCE_THIRDS)
+        self.assertAlmostEqual(layout.finish[0], 500)
+        open_line = circle[:40]
+        self.assertIsNone(sectors.layout_for("inconnu", {}, open_line))
 
 
 class PacketClockTransportTests(unittest.TestCase):

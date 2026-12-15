@@ -151,6 +151,47 @@ par son point (rayon 35 m). Le passage est interpolé entre deux paquets, sur
 l'horloge des paquets GT7 (60 par seconde), et le dernier secteur est ajusté
 sur le temps de tour officiel de GT7.
 
+## Numérotation dérivée ou calculée
+
+`corners_derived.json` numérote les **49 configurations** restantes qui ont une
+ligne GT7 (ou le même tracé qu'une configuration numérotée). Il est produit sans
+réseau par `scripts/build_derived_corners.py` et n'est lu qu'en dernier
+recours : il ne remplace jamais un repère relevé. Le logiciel affiche
+« repris d'un autre tracé du circuit » ou « numérotation calculée sur le tracé
+GT7 » sous la carte.
+
+Méthodes, de la plus sûre à la moins sûre :
+
+- `reverse` (22) : sens inverse d'une configuration numérotée ; mêmes virages
+  physiques, renumérotés dans le sens de roulage depuis la ligne d'arrivée.
+- `alias` (2) : Spa 24h reprend Spa-Francorchamps, la Nordschleife Tourist
+  reprend la Nordschleife (même boucle).
+- `transfer` (4) : virages repris des autres configurations numérotées du même
+  circuit, là où la ligne GT7 passe dessus (Lago Maggiore Est et Ouest, Brands
+  Hatch Indy, Barcelone sans chicane).
+- `mixed` (15) et `geometry` (6) : virages manquants détectés sur la courbure de
+  la ligne GT7 (zones de même sens, fusion des enchaînements, les plus marquées
+  d'abord), jusqu'au nombre de virages annoncé par GT7 au maximum. Un virage
+  trop peu marqué sur la ligne n'est pas ajouté : certains tracés restent sous ce
+  nombre (Autumn Ring : 28 virages détectés pour 42 annoncés).
+
+Contrôle sur les configurations déjà relevées (on masque leurs repères et on les
+régénère) : le sens inverse retrouve 91 % des virages et donne le même numéro à
+78 % d'entre eux ; la détection géométrique seule retrouve environ 64 % des
+virages, mais un virage manqué décale les numéros suivants. Ces numérotations
+sont donc des repères pratiques, pas des relevés. Les noms ne sont repris que
+s'ils viennent d'un relevé ; Brands Hatch Indy reçoit les noms publics de ses
+cinq virages.
+
+Au total, 124 des 132 configurations ont des numéros de virage. Les huit
+autres n'ont ni ligne GT7 ni tracé identique dans les données : Barcelone
+National et Rallycross, Fuji court, Northern Isle, Nürburgring Endurance,
+Endurance II et Sprint, Red Bull Ring court.
+
+Secteurs : une configuration sans ligne d'arrivée relevée utilise le premier
+point de sa ligne GT7 (un tour relevé commence sur la ligne d'arrivée), ce qui
+donne au moins des tiers de tour à 120 configurations.
+
 ## Licences et reconstruction
 
 Les bordures, le catalogue et les annotations de virages de cette source sont

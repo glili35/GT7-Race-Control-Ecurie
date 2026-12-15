@@ -21,7 +21,7 @@ function Test-ApplicationStartup {
     }
     Write-Host ("Runtime Python embarqué vérifié : " + (($pythonRuntime | ForEach-Object { $_.Name }) -join ", "))
     $circuitDirectory = Join-Path $runtimeDirectory "circuits_gt7"
-    foreach ($resource in @("index.json", "corners.json", "corners_supplement.json", "sectors.json", "track_paths.json",
+    foreach ($resource in @("index.json", "corners.json", "corners_supplement.json", "corners_derived.json", "sectors.json", "track_paths.json",
                             "LICENSE-CC0.txt", "LICENSE-MIT-reference-laps.txt")) {
         if (!(Test-Path -LiteralPath (Join-Path $circuitDirectory $resource) -PathType Leaf)) {
             throw "Ressource des circuits absente de l'application : $resource"

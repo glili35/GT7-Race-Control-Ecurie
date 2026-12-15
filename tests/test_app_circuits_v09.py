@@ -243,15 +243,19 @@ class AppCircuitsV09Tests(unittest.TestCase):
         self.assertEqual(str(self.app.download_circuit_button.cget("state")), "disabled")
         self.download.assert_not_called()
 
-    def test_reverse_configuration_keeps_its_line_without_inheriting_forward_numbers(self):
+    def test_reverse_configuration_renumbers_the_forward_corners_in_driving_order(self):
         self.select(LAGO_FULL)
         self.assertEqual(self.labels(), list(range(1, 18)))
+        forward = {corner.n: (corner.x, corner.z) for corner in self.app.corners}
         self.select(LAGO_FULL + " (Reverse)")
         self.assertTrue(self.app.centerline)
         self.assertTrue(self.track_lines())
-        self.assertFalse(self.app.corners)
-        self.assertFalse(self.labels())
-        self.assertIn("Virages non documentés", self.app.map_info.get())
+        self.assertEqual(self.labels(), list(range(1, 18)))
+        reverse = {corner.n: (corner.x, corner.z) for corner in self.app.corners}
+        # Mêmes virages physiques, parcourus dans l'autre sens.
+        self.assertEqual(sorted(reverse.values()), sorted(forward.values()))
+        self.assertEqual(reverse[1], forward[17])
+        self.assertIn("repris d'un autre tracé", self.app.map_info.get())
         self.assertEqual(str(self.app.download_circuit_button.cget("state")), "disabled")
         self.download.assert_not_called()
 

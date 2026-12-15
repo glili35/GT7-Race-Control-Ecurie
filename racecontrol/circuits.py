@@ -55,6 +55,9 @@ class CornerSet:
     ``documented`` désigne un jeu documenté par sa source, sans certification
     officielle. ``partial`` signale une couverture partielle ou non confirmée ;
     ``missing`` et ``invalid`` ne fournissent aucun repère à dessiner.
+    ``derived`` reprend les virages relevés d'un autre tracé du même circuit
+    (sens inverse, variante) ; ``computed`` les complète par la courbure de la
+    ligne GT7. Ces deux numérotations ne sont pas des relevés.
     """
 
     points: tuple[CornerPoint, ...]
@@ -175,6 +178,9 @@ def _corner_points(corners: object) -> tuple[CornerPoint, ...]:
     return tuple(sorted(result, key=lambda corner: corner.n))
 
 
+DERIVED_STATUSES = ("derived", "computed")
+
+
 class CircuitLibrary:
     def __init__(self, cache_dir: Path | str | None = None, index_path: Path | str | None = None,
                  overlay_path: Path | str | None = None):
@@ -186,6 +192,11 @@ class CircuitLibrary:
         self.supplement_path = self.overlay_path.with_name("corners_supplement.json")
         self._corner_supplement: dict[str, object] = {}
         self._supplement_revision = ""
+        # Dernier recours : numérotation dérivée d'un autre tracé du même circuit
+        # ou calculée sur la ligne GT7 (scripts/build_derived_corners.py).
+        self.derived_path = self.overlay_path.with_name("corners_derived.json")
+        self._corner_derived: dict[str, object] = {}
+        self._derived_revision = ""
         self.entrees: dict[str, dict] = {}
         self.noms: list[str] = []
         self.erreur_catalogue: str | None = None
@@ -223,11 +234,15 @@ class CircuitLibrary:
         """Complément facultatif ; une erreur le désactive sans toucher au reste."""
         try:
             revision, entries = self._read_overlay_file(self.supplement_path)
-        except FileNotFoundError:
-            return
+        except (OSError, ValueError, UnicodeError, TypeError):
+            pass
+        else:
+            self._supplement_revision, self._corner_supplement = revision, entries
+        try:
+            revision, entries = self._read_overlay_file(self.derived_path)
         except (OSError, ValueError, UnicodeError, TypeError):
             return
-        self._supplement_revision, self._corner_supplement = revision, entries
+        self._derived_revision, self._corner_derived = revision, entries
 
     def _read_overlay_file(self, path: Path) -> tuple[str, dict]:
         data = json.loads(_read_bounded(path, MAX_INDEX_BYTES))
@@ -355,11 +370,15 @@ class CircuitLibrary:
                 self._remember_corner_error(nom, f"Annotations des virages indisponibles : {exc}")
                 return CornerSet((), "invalid", "", self._corner_revision)
             if result.status == "missing":
-                result = self._supplement_corners(identifier) or result
+                result = self._supplement_corners(identifier) or self._derived_corners(identifier) or result
             self._remember_corner_error(nom, None)
             return result
         supplement = self._supplement_corners(identifier) if isinstance(identifier, str) else None
-        return supplement or self._cached_corners(nom, entry)
+        if supplement:
+            return supplement
+        cached = self._cached_corners(nom, entry)
+        derived = self._derived_corners(identifier) if isinstance(identifier, str) and not cached.points else None
+        return derived or cached
 
     def _supplement_corners(self, identifier: str) -> CornerSet | None:
         item = self._corner_supplement.get(identifier)
@@ -371,11 +390,22 @@ class CircuitLibrary:
             return None
         return result if result.points else None
 
-    def _overlay_corners(self, item: object, revision: str | None = None) -> CornerSet:
+    def _derived_corners(self, identifier: str) -> CornerSet | None:
+        item = self._corner_derived.get(identifier)
+        if item is None:
+            return None
+        try:
+            result = self._overlay_corners(item, self._derived_revision, DERIVED_STATUSES)
+        except (ValueError, TypeError):
+            return None
+        return result if result.points else None
+
+    def _overlay_corners(self, item: object, revision: str | None = None,
+                         statuses: tuple[str, ...] = ("documented", "partial", "missing")) -> CornerSet:
         if not isinstance(item, dict):
             raise CircuitLibraryError("Jeu de virages incorrect.")
         status, source, raw_points = item.get("status"), item.get("source"), item.get("corners")
-        if status not in ("documented", "partial", "missing"):
+        if status not in statuses:
             raise CircuitLibraryError("Statut des virages incorrect.")
         if (not isinstance(source, str) or len(source) > 2048
                 or (status != "missing" and not source.strip())):

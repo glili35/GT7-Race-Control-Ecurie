@@ -154,9 +154,23 @@ def layout_for(identifier: str | None, library: dict[str, dict], centerline=(),
         bounds = [_finite_point(p) for p in entry.get("boundaries", [])]
         if bounds and all(bounds) and len(bounds) <= MAX_BOUNDARIES:
             return SectorLayout(tuple(bounds), None if finish is None else (finish[0], finish[1]), SOURCE_LIBRARY)
+    if finish is None and centerline:
+        finish = _line_start(centerline)
     if finish is not None and centerline:
         return thirds_layout(centerline, finish)
     return None
+
+
+def _line_start(centerline) -> list[float] | None:
+    """Les lignes GT7 sont des tours relevés : elles partent de la ligne d'arrivée."""
+    points = [p for p in (_finite_point(v) for v in centerline) if p is not None]
+    if len(points) < 10 or math.hypot(points[0][0] - points[-1][0], points[0][1] - points[-1][1]) > 300:
+        return None
+    dx, dz = points[1][0] - points[0][0], points[1][1] - points[0][1]
+    norm = math.hypot(dx, dz)
+    if norm == 0:
+        return None
+    return [points[0][0], points[0][1], dx / norm, dz / norm]
 
 
 def gate_crossing(prev: tuple[float, float, float], cur: tuple[float, float, float],

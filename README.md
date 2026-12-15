@@ -55,6 +55,9 @@ automatiques, la construction et l'installation vérifiée sur Windows.
 - **Six circuits numérotés en plus** (Fuji, Laguna Seca, Red Bull Ring,
   Nürburgring GP, Monza sans chicane, Barcelona-Catalunya), avec noms des
   virages. Provenance détaillée dans [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+- **Tous les circuits qui ont une carte sont numérotés** (124 configurations sur 132) :
+  sens inverses et variantes reprennent les virages relevés, les autres sont
+  calculés sur le tracé GT7, et la carte le signale.
 
 ## Nouveautés de 0.11
 

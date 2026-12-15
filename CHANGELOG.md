@@ -17,6 +17,13 @@
   le 8a du Corkscrew), Red Bull Ring, Nürburgring GP, Monza sans chicane et
   Barcelona-Catalunya, avec les noms des virages, recalés sur des plans
   publiés sur Wikimedia Commons.
+- **Tous les circuits avec une carte sont numérotés** : 49 configurations de
+  plus (895 virages), dont tous les sens inverses, Autumn Ring, Kyoto, Le Mans,
+  la Nordschleife, Nürburgring 24h, Autopolis, Brands Hatch Indy, Sardaigne,
+  Dragon Trail Seaside et Tokyo. La carte indique si la numérotation est reprise
+  d'un autre tracé du circuit ou calculée sur le tracé GT7.
+- Temps par secteur disponibles sur 120 configurations (tiers du tour à défaut
+  de limites relevées).
 
 ## 0.11.0 Test
 

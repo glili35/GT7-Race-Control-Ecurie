@@ -1178,8 +1178,13 @@ class RaceControlApp:
             annotations = self.library.annotations_virages(name)
             self.corners = annotations.points
             if self.corners:
-                suffix = " · couverture à confirmer" if annotations.status == "partial" else ""
-                self.corner_info = f"{len(self.corners)} repères de virage documentés{suffix}."
+                if annotations.status == "derived":
+                    self.corner_info = f"{len(self.corners)} virages · repris d'un autre tracé du circuit."
+                elif annotations.status == "computed":
+                    self.corner_info = f"{len(self.corners)} virages · numérotation calculée sur le tracé GT7."
+                else:
+                    suffix = " · couverture à confirmer" if annotations.status == "partial" else ""
+                    self.corner_info = f"{len(self.corners)} repères de virage documentés{suffix}."
             elif annotations.status == "invalid":
                 self.corner_info = "Annotations de virage indisponibles · voir Diagnostic."
                 self.log("Annotations des virages : " + (self.library.erreur_cache(name) or name))
