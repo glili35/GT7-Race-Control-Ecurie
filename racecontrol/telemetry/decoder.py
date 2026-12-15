@@ -34,6 +34,24 @@ def _read_float(data: bytes, offset: int) -> float:
     return value
 
 
+def _read_soft_float(data: bytes, offset: int) -> float | None:
+    """Champ complémentaire : une valeur non finie devient inconnue.
+
+    Les champs ajoutés en 0.11 ne doivent jamais faire rejeter un paquet
+    dont les champs de base, déjà validés avec une PS5, sont corrects.
+    """
+    value = struct.unpack_from("<f", data, offset)[0]
+    return value if math.isfinite(value) else None
+
+
+def _read_soft_array(data: bytes, offset: int, count: int = 4) -> tuple[float | None, ...]:
+    return tuple(_read_soft_float(data, offset + index * 4) for index in range(count))
+
+
+def _read_int32(data: bytes, offset: int) -> int:
+    return struct.unpack_from("<i", data, offset)[0]
+
+
 def _read_uint8(data: bytes, offset: int) -> int:
     return struct.unpack_from("<B", data, offset)[0]
 
@@ -111,6 +129,21 @@ class GT7Telemetry:
 
     car_id: int
 
+    # Champs complémentaires du paquet de base (format A), décodés depuis 0.11.
+    rotation: tuple[float | None, float | None, float | None] = (None, None, None)
+    body_height: float | None = None
+    packet_id: int | None = None
+    time_of_day_ms: int | None = None
+    rpm_alert_min: int | None = None
+    rpm_alert_max: int | None = None
+    calculated_max_speed: int | None = None
+    suspension_heights: tuple[float | None, ...] = (None,) * 4
+    clutch_pedal: float | None = None
+    clutch_engagement: float | None = None
+    gearbox_rpm: float | None = None
+    transmission_top_speed: float | None = None
+    gear_ratios: tuple[float | None, ...] = (None,) * 8
+
     @property
     def speed_kmh(self) -> float:
         """Convertit la vitesse de m/s en km/h."""
@@ -138,6 +171,7 @@ class GT7Telemetry:
     def loading(self) -> bool:
         return bool(self.flags & (1 << 2))
 
+
     @property
     def in_gear(self) -> bool:
         return bool(self.flags & (1 << 3))
@@ -153,6 +187,21 @@ class GT7Telemetry:
     @property
     def handbrake_active(self) -> bool:
         return bool(self.flags & (1 << 6))
+
+
+# Indicateurs du mot d'état GT7 (offset 0x8E), au-delà des trois premiers.
+FLAG_NAMES = {
+    3: "in_gear", 4: "has_turbo", 5: "rev_limiter", 6: "handbrake", 7: "lights",
+    8: "high_beam", 9: "low_beam", 10: "asm_active", 11: "tcs_active",
+}
+
+
+def flag(flags: int | None, name: str) -> bool | None:
+    """Lit un indicateur nommé ; ``None`` si le mot d'état est inconnu."""
+    if not isinstance(flags, int) or isinstance(flags, bool):
+        return None
+    bit = {v: k for k, v in FLAG_NAMES.items()}[name]
+    return bool(flags & (1 << bit))
 
 
 def decode_packet(datagram: bytes) -> GT7Telemetry:
@@ -239,6 +288,20 @@ def decode_packet(datagram: bytes) -> GT7Telemetry:
         tyre_radii=_read_float_array(data, 0xB4),
 
         car_id=_read_uint32(data, 0x124),
+
+        rotation=_read_soft_array(data, 0x1C, 3),
+        body_height=_read_soft_float(data, 0x38),
+        packet_id=_read_int32(data, 0x70),
+        time_of_day_ms=_read_int32(data, 0x80),
+        rpm_alert_min=_read_int16(data, 0x88),
+        rpm_alert_max=_read_int16(data, 0x8A),
+        calculated_max_speed=_read_int16(data, 0x8C),
+        suspension_heights=_read_soft_array(data, 0xC4),
+        clutch_pedal=_read_soft_float(data, 0xF4),
+        clutch_engagement=_read_soft_float(data, 0xF8),
+        gearbox_rpm=_read_soft_float(data, 0xFC),
+        transmission_top_speed=_read_soft_float(data, 0x100),
+        gear_ratios=_read_soft_array(data, 0x104, 8),
     )
 
     _validate_telemetry(telemetry)

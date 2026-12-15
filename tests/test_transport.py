@@ -144,13 +144,26 @@ class TransportTests(unittest.TestCase):
             {'telemetry': {'speed_kmh': 10**400}},
             {'telemetry': {'speed_kmh': 100, 'fuel_level': -1}},
             {'telemetry': {'speed_kmh': 100, 'tyre_temperatures': [20, 20]}},
-            {'telemetry': {'speed_kmh': 100, 'name': 'untrusted'}},
+            {'telemetry': {'speed_kmh': 100, 'suspension_heights': [0.1, 'x', 0.1, 0.1]}},
+            {'telemetry': {'speed_kmh': 100, 'gear_ratios': [1.0] * 7}},
             {'telemetry': {}},
         ]:
             with self.subTest(payload=payload):
                 self.assertEqual(self.post(payload), 400)
         self.assertEqual(self.post(raw=b'not json'), 400)
         self.assertEqual(self.post(raw=b'{"v":1,"v":1}'), 400)
+        self.assertFalse(self.events)
+
+    def test_unknown_fields_from_a_future_version_are_ignored(self):
+        self.assertEqual(self.post({'telemetry': {'speed_kmh': 100, 'name': 'untrusted',
+                                                   'water_temperature': 88.0}}), 204)
+        (_, telemetry), = self.events
+        self.assertFalse(hasattr(telemetry, 'name'))
+        self.assertEqual(telemetry.water_temperature, 88.0)
+
+    def test_too_many_fields_are_rejected(self):
+        fields = {f'futur_{i}': 1 for i in range(80)}
+        self.assertEqual(self.post({'telemetry': {'speed_kmh': 100, **fields}}), 400)
         self.assertFalse(self.events)
 
     def test_oversized_request_is_rejected_before_body_read(self):

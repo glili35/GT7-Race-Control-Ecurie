@@ -31,7 +31,7 @@ from .relay_protocol import (
     validate_car, parse_invitation, make_invitation, new_secret, loads_frame,
     dumps_frame, encrypt_sample, decrypt_sample, validate_sample_frame,
 )
-from .transport import ConnectionCheck, _private_write, _validate_telemetry
+from .transport import ConnectionCheck, _private_write, _validate_telemetry, telemetry_payload
 
 OPEN_TIMEOUT_S = 3.0
 HELLO_TIMEOUT_S = 3.0
@@ -251,12 +251,7 @@ class RelayPilotLink(_Lifecycle):
         if self._stop.is_set():
             return
         try:
-            fields = ('speed_kmh', 'rpm', 'current_gear', 'throttle_percent', 'brake_percent',
-                      'fuel_level', 'fuel_capacity', 'current_lap', 'total_laps', 'best_lap_ms',
-                      'last_lap_ms', 'race_position', 'race_position_total', 'position_x',
-                      'position_y', 'position_z', 'flags', 'car_id', 'tyre_temperatures')
-            values = {name: value for name in fields if (value := getattr(telemetry, name, None)) is not None}
-            values = _validate_telemetry(values)
+            values = telemetry_payload(telemetry)
         except (ValueError, TypeError, AttributeError):
             self._status('Mesure PS5 invalide : non transmise au relais.')
             return

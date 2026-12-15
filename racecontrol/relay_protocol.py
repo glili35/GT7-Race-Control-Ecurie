@@ -23,7 +23,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
-from .transport import _FIELDS, _validate_telemetry
+from .transport import _validate_telemetry, telemetry_payload
 
 PROTOCOL_VERSION = 1
 MAX_FRAME_BYTES = 32768
@@ -149,7 +149,7 @@ def _json_values(data) -> None:
             for key in value:
                 key.encode("utf-8")
             pending.extend((child, depth + 1) for child in value.values())
-        elif isinstance(value, list):
+        elif isinstance(value, (list, tuple)):
             pending.extend((child, depth + 1) for child in value)
         elif type(value) is str:
             value.encode("utf-8")
@@ -268,8 +268,7 @@ def _aad(room: str, car: int, session: str, sequence: int, challenge: str) -> by
 def _telemetry(data) -> dict:
     try:
         if not isinstance(data, dict):
-            data = {name: value for name in (*_FIELDS, "tyre_temperatures")
-                    if (value := getattr(data, name, None)) is not None}
+            return telemetry_payload(data)
         return _validate_telemetry(data)
     except Exception:
         raise RelayProtocolError("Télémétrie de relais invalide.") from None

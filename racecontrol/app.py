@@ -18,6 +18,7 @@ from racecontrol.circuits import CircuitLibrary
 from racecontrol.fleet import FleetMonitor
 from racecontrol.race_plan import RaceClock
 from racecontrol.laps_view import LapsPanel, lap_text as short_lap
+from racecontrol.telemetry_view import TelemetryPanel, engine_line
 from racecontrol.runtime import PilotSession
 from racecontrol.transport import EngineerHub, check_invitation
 from racecontrol.local_trial import LocalTrial
@@ -119,7 +120,7 @@ def local_address():
 
 class CarCard(tk.Frame):
     def __init__(self, parent, car):
-        super().__init__(parent, bg=PANEL, padx=13, pady=7,
+        super().__init__(parent, bg=PANEL, padx=13, pady=5,
                          highlightthickness=1, highlightbackground="#25394e")
         self.car = car
         self.values = {}
@@ -142,6 +143,8 @@ class CarCard(tk.Frame):
         self.times = tk.Label(self, text="DERNIER —  ·  MEILLEUR —", bg=PANEL, fg=MUTED,
                               anchor="w", font=(FONT, 9))
         self.times.pack(side="bottom", fill="x", pady=(3, 0))
+        self.engine = tk.Label(self, text="", bg=PANEL, fg="#a5b4c8", anchor="w", font=(FONT, 9))
+        self.engine.pack(side="bottom", fill="x", pady=(2, 0))
         line = tk.Frame(self, bg=PANEL)
         line.pack(fill="x", pady=(2, 0))
         self.speed = tk.Label(line, text="—", bg=PANEL, fg=FG,
@@ -156,17 +159,17 @@ class CarCard(tk.Frame):
         self.race = tk.Label(race_info, text="TOUR —  ·  P—", bg=PANEL, fg=MUTED,
                              anchor="e", font=(FONT, 9))
         self.race.pack(fill="x")
-        self.pedals = tk.Canvas(self, bg=PANEL, height=27, highlightthickness=0)
+        self.pedals = tk.Canvas(self, bg=PANEL, height=25, highlightthickness=0)
         self.pedals.pack(fill="x")
         details = tk.Frame(self, bg=PANEL)
         details.pack(fill="x")
-        self.tyres = tk.Canvas(details, bg=PANEL, width=110, height=66, highlightthickness=0)
+        self.tyres = tk.Canvas(details, bg=PANEL, width=110, height=52, highlightthickness=0)
         self.tyres.pack(side="right")
         metrics = tk.Frame(details, bg=PANEL)
         metrics.pack(side="left", fill="both", expand=True)
         for key, title in (("fuel", "Carburant"), ("consumption", "Conso / tour"), ("range", "Autonomie")):
             row = tk.Frame(metrics, bg=PANEL)
-            row.pack(fill="x", pady=1)
+            row.pack(fill="x", pady=0)
             tk.Label(row, text=title, bg=PANEL, fg=MUTED,
                      font=(FONT, 9)).pack(side="left")
             value = tk.Label(row, text="—", bg=PANEL, fg=FG, font=(FONT, 10, "bold"))
@@ -201,23 +204,24 @@ class CarCard(tk.Frame):
             times += f"  ·  MOY {short_lap(s.average_lap_ms)}"
         self.times.config(text=times)
         alert = strategy_line(s)
+        self.engine.config(text=engine_line(s) if s.connected else "")
         if s.connected and activity in ("loading", "inactive"):
             alert = "Chargement en cours" if activity == "loading" else "En attente du retour sur la piste"
         self.alert.config(text=alert, fg="#fbbf24" if s.alerts else MUTED)
         self.pedals.delete("all")
         width = max(80, self.pedals.winfo_width() - 44)
-        for y, label, value, color in ((3, "ACC", s.throttle_percent, "#34d399"),
-                                       (16, "FRE", s.brake_percent, "#fb7185")):
+        for y, label, value, color in ((2, "ACC", s.throttle_percent, "#34d399"),
+                                       (14, "FRE", s.brake_percent, "#fb7185")):
             self.pedals.create_text(0, y + 5, anchor="w", text=label, fill=MUTED, font=(FONT, 8))
             self.pedals.create_rectangle(33, y, 33 + width, y + 8, fill="#23364b", outline="")
             if value is not None:
                 self.pedals.create_rectangle(33, y, 33 + width * max(0, min(100, value)) / 100,
                                              y + 8, fill=color, outline="")
         self.tyres.delete("all")
-        self.tyres.create_rectangle(43, 12, 68, 54, outline="#52687d", width=2)
+        self.tyres.create_rectangle(43, 8, 68, 44, outline="#52687d", width=2)
         tyres = s.tyre_temperatures or (None,) * 4
-        for i, (x, y) in enumerate(((22, 13), (88, 13), (22, 53), (88, 53))):
-            self.tyres.create_rectangle(x - 14, y - 9, x + 14, y + 9,
+        for i, (x, y) in enumerate(((22, 9), (88, 9), (22, 43), (88, 43))):
+            self.tyres.create_rectangle(x - 14, y - 8, x + 14, y + 8,
                                         fill=tyre_color(tyres[i]), outline="")
             self.tyres.create_text(x, y, text=number(tyres[i]), fill=BG,
                                    font=(FONT, 8, "bold"))
@@ -384,7 +388,9 @@ class RaceControlApp:
         self.tabs.pack(fill="both", expand=True, padx=16)
         engineer, pilot, settings, journal = (ttk.Frame(self.tabs, padding=12) for _ in range(4))
         self.laps_panel = LapsPanel(self.tabs, sessions_dir=self.data_dir / "sessions", log=self.log)
+        self.telemetry_panel = TelemetryPanel(self.tabs)
         for frame, title in ((engineer, "Poste ingénieur"), (self.laps_panel, "Tours et écarts"),
+                              (self.telemetry_panel, "Télémétrie GT7"),
                               (pilot, "Poste pilote"), (settings, "Équipe et affichage"),
                               (journal, "Diagnostic")):
             self.tabs.add(frame, text=title)
@@ -1280,7 +1286,8 @@ class RaceControlApp:
                                      "Certificat ingénieur", "Transmission arrêtée", "En attente des données",
                                      "En attente de données", "Mesure PS5 invalide", "Relais", "Transmission via relais",
                                      "Télémétrie chiffrée transmise", "Invitation relais refusée",
-                                     "Emplacement relais indisponible", "Transmission relais arrêtée")):
+                                     "Emplacement relais indisponible", "Transmission relais arrêtée",
+                                     "Ingénieur en version antérieure")):
                     self.link_status.set(value)
             elif kind == "relay_message":
                 self.hub_status.set(value)
@@ -1304,6 +1311,8 @@ class RaceControlApp:
         self.update_layout(cars)
         names = [n.get() for n in self.names]
         self.laps_panel.update_data(cars, names)
+        if self.tabs.select() == str(self.telemetry_panel):
+            self.telemetry_panel.update_data(cars, names)
         self.refresh_race_clock()
         self.draw_cars(cars)
         self.update_recognition(cars)

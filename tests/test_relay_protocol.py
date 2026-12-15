@@ -194,11 +194,15 @@ class RelayProtocolTests(unittest.TestCase):
             {'speed_kmh': float('inf')}, {'speed_kmh': 1000},
             {'speed_kmh': 10, 'fuel_level': -1},
             {'speed_kmh': 10, 'tyre_temperatures': [1, 2]},
-            {'speed_kmh': 10, 'private_key': self.key},
         ]:
             with self.subTest(fields=tuple(telemetry)), self.assertRaises(RelayProtocolError) as failure:
                 self.frame(telemetry=telemetry)
             self.assertNotIn(self.key, str(failure.exception))
+        # Un champ inconnu (version future) n'est jamais transporté, sans bloquer la mesure.
+        frame = self.frame(telemetry={'speed_kmh': 10, 'private_key': self.key})
+        self.assertNotIn(self.key, json.dumps(frame))
+        telemetry, _ = decrypt_sample(self.room, 2, self.key, frame)
+        self.assertFalse(hasattr(telemetry, 'private_key'))
         for age in [-1, 1001, float('nan'), float('inf'), True, '0', None, 10**500]:
             with self.subTest(age_type=type(age)), self.assertRaises(RelayProtocolError):
                 self.frame(age_ms=age)

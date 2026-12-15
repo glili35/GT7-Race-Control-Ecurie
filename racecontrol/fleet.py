@@ -8,6 +8,7 @@ from typing import Any
 
 from .laps import LapHistory, LapRecord, gaps_to_leader
 from .race_plan import RaceClock, fuel_plan, timed_laps_needed
+from .telemetry.decoder import FLAG_NAMES, flag
 from .strategy import FuelEstimate, FuelStrategy, activity_state, finite_number, fuel_value, integer
 
 
@@ -49,6 +50,8 @@ class CarSnapshot:
     fuel_to_add_percent: float | None = None
     stops_needed: int | None = None
     last_lap_before_stop: int | None = None
+    # Informations GT7 complémentaires (0.11) : nom → valeur, absentes si inconnues.
+    gt7: dict = field(default_factory=dict, compare=False)
 
     @property
     def current_lap(self) -> int | None:
@@ -69,6 +72,40 @@ def _field(t: Any, name: str, minimum: float | None = None, maximum: float | Non
     if value is not None and (minimum is None or value >= minimum) and (maximum is None or value <= maximum):
         return value
     return None
+
+
+_GT7_SCALARS = ("rpm", "boost", "oil_pressure", "water_temperature", "oil_temperature", "suggested_gear",
+                "rpm_alert_min", "rpm_alert_max", "calculated_max_speed", "time_of_day_ms", "body_height",
+                "clutch_pedal", "clutch_engagement", "gearbox_rpm", "transmission_top_speed",
+                "race_position_total", "car_id", "position_y")
+_GT7_ARRAYS = ("suspension_heights", "wheel_angular_speeds", "tyre_radii", "gear_ratios")
+
+
+def gt7_details(t: Any) -> dict:
+    """Toutes les informations GT7 disponibles pour une voiture, sans valeur inventée."""
+    if t is None:
+        return {}
+    result = {}
+    for name in _GT7_SCALARS:
+        value = finite_number(getattr(t, name, None))
+        if value is not None:
+            result[name] = value
+    for name in _GT7_ARRAYS:
+        values = getattr(t, name, None)
+        if isinstance(values, (list, tuple)) and any(finite_number(v) is not None for v in values):
+            result[name] = tuple(finite_number(v) for v in values)
+    flags = integer(getattr(t, "flags", None), maximum=65535)
+    if flags is not None:
+        for name in FLAG_NAMES.values():
+            result[name] = flag(flags, name)
+    speed = finite_number(getattr(t, "speed_kmh", None))
+    wheels, radii = result.get("wheel_angular_speeds"), result.get("tyre_radii")
+    if speed is not None and speed > 20 and wheels and radii:
+        # Glissement de chaque roue : vitesse périphérique / vitesse de la voiture.
+        result["wheel_slip"] = tuple(
+            None if w is None or r is None else abs(w) * r * 3.6 / speed - 1.0
+            for w, r in zip(wheels, radii))
+    return result
 
 
 def _lap_time(value: Any) -> int | None:
@@ -229,5 +266,6 @@ class FleetMonitor:
                     fuel_to_add_percent=None if plan is None else plan.fuel_to_add_percent,
                     stops_needed=None if plan is None else plan.stops,
                     last_lap_before_stop=None if plan is None else plan.last_lap_before_stop,
+                    gt7=gt7_details(t),
                 ))
             return tuple(result)
