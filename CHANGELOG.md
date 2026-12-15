@@ -6,6 +6,12 @@
   coupée à la taille de fenêtre par défaut ; la fiche est plus compacte et la
   ligne de statut reste visible même quand la place manque.
 - Le compteur de voitures connectées en bas de fenêtre n'est plus masqué.
+- **Mises à jour automatiques** : le logiciel installé cherche les nouvelles
+  versions au démarrage puis toutes les 30 minutes, les télécharge et les
+  vérifie en arrière-plan, puis s'installe silencieusement et redémarre après
+  un compte à rebours de 20 s. Jamais pendant une capture ou une réception :
+  l'installation attend leur arrêt, ou se fait à la fermeture. Option
+  désactivable dans l'onglet Mises à jour.
 - Ajoute **Réduire les réglages** dans le poste ingénieur : une fois la séance
   configurée, le mur des stands récupère toute la hauteur de l'écran.
 

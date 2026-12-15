@@ -1,7 +1,9 @@
 """Lancement volontaire d'un installateur Windows téléchargé et vérifié.
 
 Ce module n'effectue ni recherche de version ni téléchargement et ne ferme pas
-l'application. L'appelant doit demander ce lancement depuis son bouton Installer.
+l'application. L'appelant choisit l'assistant interactif (bouton Installer) ou
+l'installation silencieuse des mises à jour automatiques, qui n'affiche qu'une
+barre de progression et peut relancer le logiciel une fois terminée.
 La vérification du contenu est refaite juste avant Popen. Un descripteur garde
 le fichier ouvert pendant cette étape et son identité est contrôlée ; une
 substitution locale malveillante entre la dernière vérification et CreateProcess
@@ -86,11 +88,24 @@ def _installer_path(client: UpdateClient, info: UpdateInfo, path: Path) -> Path:
         raise InstallerFileError("Le fichier de mise à jour n'est plus disponible. Télécharge-le à nouveau.") from exc
 
 
-def launch_installer(client: UpdateClient, info: UpdateInfo, path: Path) -> subprocess.Popen:
-    """Vérifie puis ouvre l'assistant interactif Windows, sans fermer l'app.
+def installer_arguments(installer: Path, *, silent: bool = False, relaunch: bool = False) -> list[str]:
+    """Arguments Inno Setup. ``/RELAUNCH=1`` est lu par la section [Run]."""
+    if not silent:
+        return [str(installer), "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS"]
+    # Pas de /RESTARTAPPLICATIONS ici : la relance passe uniquement par la
+    # section [Run], ce qui évite d'ouvrir deux fois le logiciel.
+    return [str(installer), "/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART",
+            "/CLOSEAPPLICATIONS", "/RELAUNCH=1" if relaunch else "/RELAUNCH=0"]
 
-    Aucun argument silencieux n'est utilisé. Une exception laisse à l'appelant
-    la possibilité de conserver son interface et sa session en cours.
+
+def launch_installer(client: UpdateClient, info: UpdateInfo, path: Path, *,
+                     silent: bool = False, relaunch: bool = False) -> subprocess.Popen:
+    """Vérifie puis lance l'installateur Windows, sans fermer l'app.
+
+    Par défaut l'assistant interactif s'ouvre. ``silent`` sert aux mises à
+    jour automatiques ; ``relaunch`` rouvre le logiciel après l'installation.
+    Une exception laisse à l'appelant la possibilité de conserver son
+    interface et sa session en cours.
     """
     if sys.platform != "win32" or not getattr(sys, "frozen", False):
         raise InstallerError("L'installation est disponible dans le logiciel Windows installé.")
@@ -121,7 +136,7 @@ def launch_installer(client: UpdateClient, info: UpdateInfo, path: Path) -> subp
             raise InstallerFileError("L'installateur a changé pendant sa vérification. Télécharge-le à nouveau.")
         try:
             return subprocess.Popen(
-                [str(installer), "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS"],
+                installer_arguments(installer, silent=silent, relaunch=relaunch),
                 shell=False,
                 cwd=str(installer.parent),
                 close_fds=True,

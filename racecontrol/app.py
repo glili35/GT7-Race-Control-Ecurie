@@ -171,8 +171,11 @@ class CarCard(tk.Frame):
                                    font=(FONT, 8, "bold"))
 
 
+UPDATE_COUNTDOWN_S = 20
+
+
 class RaceControlApp:
-    def __init__(self, root, *, demo=False):
+    def __init__(self, root, *, demo=False, auto_updates=None):
         self.root = root
         self.data_dir = profile_dir()
         self.data_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -211,6 +214,10 @@ class RaceControlApp:
         self.transform = None
         self.layout_key = None
         self.legacy_windows = []
+        self._auto_updates_supported = auto_updates
+        self._update_deadline = None
+        self._update_deferred = False
+        self._install_on_exit = False
         root.title(f"GT7 Race Control Écurie · {__version__} Test")
         root.geometry("1440x940")
         root.minsize(1120, 800)
@@ -241,6 +248,8 @@ class RaceControlApp:
         self.mirror_horizontal = tk.BooleanVar(value=mirror if type(mirror) is bool else True)
         show_corners = self.settings.get("show_corners", True)
         self.show_corners = tk.BooleanVar(value=show_corners if type(show_corners) is bool else True)
+        auto_updates_setting = self.settings.get("auto_updates", True)
+        self.auto_updates = tk.BooleanVar(value=auto_updates_setting if type(auto_updates_setting) is bool else True)
         self.hub_status = tk.StringVar(value="Réception fermée")
         self.pilot_status = tk.StringVar(value="Prêt à connecter ta PS5")
         self.link_status = tk.StringVar(value="Transmission ingénieur inactive")
@@ -259,6 +268,7 @@ class RaceControlApp:
             self.select_circuit()
         if demo:
             self.toggle_demo()
+        self.updates.start_auto()
         self.root.after(100, self.tick)
 
     def _styles(self):
@@ -293,6 +303,16 @@ class RaceControlApp:
                  font=(FONT, 10)).pack(side="left")
         tk.Label(footer, text="Pneus : couleurs indicatives · Stratégie : estimation", bg=BG, fg=MUTED,
                  font=(FONT, 9)).pack(side="right")
+        self.update_bar = tk.Frame(self.root, bg="#123a2c", padx=12, pady=5)
+        self.update_message = tk.Label(self.update_bar, text="", bg="#123a2c", fg="#b9f6d6",
+                                       font=(FONT, 10, "bold"), anchor="w")
+        self.update_message.pack(side="left", fill="x", expand=True)
+        self.update_later_button = ttk.Button(self.update_bar, text="À la fermeture",
+                                              command=self.defer_update)
+        self.update_later_button.pack(side="right")
+        self.update_now_button = ttk.Button(self.update_bar, text="Installer maintenant",
+                                            command=self.install_update_now)
+        self.update_now_button.pack(side="right", padx=8)
         self.tabs = ttk.Notebook(self.root)
         self.tabs.pack(fill="both", expand=True, padx=16)
         engineer, pilot, settings, journal = (ttk.Frame(self.tabs, padding=12) for _ in range(4))
@@ -308,7 +328,9 @@ class RaceControlApp:
         self.journal.pack(fill="both", expand=True)
         self.updates = UpdatePanel(self.tabs, data_dir=self.data_dir,
                                    can_install=self.update_install_blocker,
-                                   on_installed=self.close, log=self.log)
+                                   on_installed=self.close, log=self.log,
+                                   auto_enabled=self.auto_updates,
+                                   auto_supported=self._auto_updates_supported)
         self.tabs.add(self.updates, text="Mises à jour")
 
     def _engineer_controls(self, parent):
@@ -1076,6 +1098,9 @@ class RaceControlApp:
             self.updates.poll()
             if self.closed:
                 return
+            self.refresh_update_bar()
+            if self.closed:
+                return
         for _ in range(100):
             try:
                 kind, value = self.actions.get_nowait()
@@ -1169,6 +1194,7 @@ class RaceControlApp:
                   "rotation": self.rotation.get(), "local_car": self.local_car.get(),
                   "mirror_horizontal": self.mirror_horizontal.get(),
                   "show_corners": self.show_corners.get(),
+                  "auto_updates": self.auto_updates.get(),
                   "invitation": self.invitation.get().strip()}
         config.update({f"driver_{i}": name.get()[:32] for i, name in enumerate(self.names, 1)})
         try:
@@ -1194,6 +1220,47 @@ class RaceControlApp:
             return
         self.tabs.select(self.updates)
         self.updates.check()
+
+    def refresh_update_bar(self, now=None):
+        """Bandeau de mise à jour prête et compte à rebours d'installation."""
+        updates = self.updates
+        if not getattr(updates, "auto_ready", False) or updates.installing or self._closing:
+            self._update_deadline = None
+            if self.update_bar.winfo_manager():
+                self.update_bar.pack_forget()
+            return
+        if not self.update_bar.winfo_manager():
+            self.update_bar.pack(before=self.tabs, fill="x", padx=16, pady=(0, 8))
+        version = updates.info.version if updates.info else "?"
+        now = time.monotonic() if now is None else now
+        if self._update_deferred:
+            self._update_deadline = None
+            self.update_message.config(text=f"Version {version} prête · installation à la fermeture du logiciel.")
+            self.update_later_button.pack_forget()
+            return
+        if self.update_install_blocker() is not None:
+            # Jamais pendant une course : on attend la fin de la capture.
+            self._update_deadline = None
+            self.update_message.config(text=f"Version {version} prête · installation automatique dès l'arrêt "
+                                            "de la capture et de la réception, ou à la fermeture.")
+            return
+        if self._update_deadline is None:
+            self._update_deadline = now + UPDATE_COUNTDOWN_S
+        remaining = self._update_deadline - now
+        if remaining <= 0:
+            self._update_deadline = None
+            self.install_update_now()
+            return
+        self.update_message.config(text=f"Version {version} prête · installation automatique dans "
+                                        f"{int(remaining + .999)} s, puis le logiciel redémarre.")
+
+    def install_update_now(self):
+        if self.updates is not None and self.updates.install_auto(relaunch=True):
+            self.update_message.config(text="Installation de la mise à jour…")
+
+    def defer_update(self):
+        self._update_deferred = True
+        self.refresh_update_bar()
 
     def remember_recording(self, pilot):
         if pilot is not None and getattr(pilot, "recording_active", False):
@@ -1237,6 +1304,9 @@ class RaceControlApp:
     def close(self):
         if self.closed:
             return
+        if not self._closing and getattr(self.updates, "auto_ready", False):
+            # Décidé avant la fermeture : une capture en cours empêche l'installation.
+            self._install_on_exit = self.update_install_blocker() is None
         self._closing = True
         if self.updates is not None:
             self.updates.request_close()
@@ -1268,6 +1338,8 @@ class RaceControlApp:
                     if self.relay_engineer:
                         self.relay_engineer.stop()
         finally:
+            if self._install_on_exit and self.updates is not None:
+                self.updates.install_on_exit()
             self.root.destroy()
 
 

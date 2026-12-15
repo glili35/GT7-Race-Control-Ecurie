@@ -37,3 +37,11 @@ Name: "desktopicon"; Description: "Créer un raccourci de la version de test sur
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "Lancer {#AppName}"; Flags: nowait postinstall skipifsilent
+; Mise à jour automatique : l'application demande sa relance avec /RELAUNCH=1.
+Filename: "{app}\{#AppExe}"; Flags: nowait; Check: ShouldRelaunch
+
+[Code]
+function ShouldRelaunch: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:RELAUNCH|0}') = '1');
+end;
