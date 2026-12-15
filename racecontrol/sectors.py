@@ -41,8 +41,9 @@ MAX_SECTOR_LAPS = 500
 CALIBRATION_TOLERANCE_S = 0.5
 
 SOURCE_CALIBRATED = "calé sur GT7"
-SOURCE_LIBRARY = "bibliothèque communautaire, à vérifier"
-SOURCE_THIRDS = "tiers du tour (secteurs GT7 non relevés)"
+SOURCE_INGAME = "secteurs GT7 relevés en jeu"
+SOURCE_LIBRARY = "bibliothèque communautaire · secteurs GT7 non vérifiés, à caler sur le jeu"
+SOURCE_THIRDS = "tiers du tour · secteurs GT7 pas encore relevés, à caler sur le jeu"
 
 
 @dataclass(frozen=True)
@@ -101,6 +102,30 @@ def load_library(path: Path | str | None = None) -> dict[str, dict]:
     entries = data.get("configurations") if isinstance(data, dict) else None
     if not isinstance(entries, dict):
         return {}
+    result = {key: dict(value) for key, value in entries.items() if isinstance(key, str) and isinstance(value, dict)}
+    # Découpage relevé dans GT7 (temps de secteur affichés par le jeu), prioritaire.
+    for key, value in _read_entries(target.with_name("sectors_ingame.json")).items():
+        bounds, finish = value.get("boundaries"), value.get("finish")
+        if (not isinstance(bounds, list) or not 1 <= len(bounds) <= MAX_BOUNDARIES
+                or value.get("count") != len(bounds) + 1):
+            continue
+        entry = result.setdefault(key, {"boundaries": []})
+        entry["ingame_boundaries"] = bounds
+        if not (isinstance(entry.get("finish"), list) and len(entry["finish"]) == 4):
+            entry["finish"] = finish
+    return result
+
+
+def _read_entries(path: Path) -> dict[str, dict]:
+    try:
+        if path.stat().st_size > MAX_SECTORS_BYTES:
+            return {}
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    entries = data.get("configurations") if isinstance(data, dict) else None
+    if not isinstance(entries, dict):
+        return {}
     return {key: value for key, value in entries.items() if isinstance(key, str) and isinstance(value, dict)}
 
 
@@ -140,7 +165,7 @@ def thirds_layout(centerline: Sequence[Sequence[float]], finish: Sequence[float]
 
 def layout_for(identifier: str | None, library: dict[str, dict], centerline=(),
                override: dict | None = None) -> SectorLayout | None:
-    """Choisit le calage utilisateur, puis la bibliothèque, puis les tiers."""
+    """Choisit le calage utilisateur, le relevé en jeu, la bibliothèque, puis les tiers."""
     entry = library.get(identifier) if identifier else None
     finish = None
     if entry is not None and isinstance(entry.get("finish"), list) and len(entry["finish"]) == 4:
@@ -151,6 +176,9 @@ def layout_for(identifier: str | None, library: dict[str, dict], centerline=(),
         if bounds and all(bounds) and len(bounds) <= MAX_BOUNDARIES:
             return SectorLayout(tuple(bounds), None if finish is None else (finish[0], finish[1]), SOURCE_CALIBRATED)
     if entry is not None:
+        bounds = [_finite_point(p) for p in entry.get("ingame_boundaries", [])]
+        if bounds and all(bounds) and len(bounds) <= MAX_BOUNDARIES:
+            return SectorLayout(tuple(bounds), None if finish is None else (finish[0], finish[1]), SOURCE_INGAME)
         bounds = [_finite_point(p) for p in entry.get("boundaries", [])]
         if bounds and all(bounds) and len(bounds) <= MAX_BOUNDARIES:
             return SectorLayout(tuple(bounds), None if finish is None else (finish[0], finish[1]), SOURCE_LIBRARY)

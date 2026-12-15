@@ -1,0 +1,730 @@
+{
+ "schema_version": 1,
+ "revision": "973912d7a35f92cbdf4416c797f9cf287849b542",
+ "repository": "https://github.com/eincode/gt7-telemetry-server",
+ "configurations": {
+  "1d0c5e": {
+   "count": 3,
+   "finish": [
+    -89.8,
+    -13.8,
+    0.8353,
+    0.5498
+   ],
+   "boundaries": [
+    [
+     210.2,
+     597.2
+    ],
+    [
+     -340.6,
+     -73.2
+    ]
+   ],
+   "fractions": [
+    0.2345,
+    0.5491
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/autopolis/track.json"
+  },
+  "2c2c67": {
+   "count": 3,
+   "finish": [
+    -89.6,
+    -13.8,
+    0.8269,
+    0.5623
+   ],
+   "boundaries": [
+    [
+     210.2,
+     597.4
+    ],
+    [
+     -349.6,
+     -70.4
+    ]
+   ],
+   "fractions": [
+    0.3607,
+    0.8477
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/autopolis-short/track.json"
+  },
+  "ec1eb6": {
+   "count": 4,
+   "finish": [
+    357.4,
+    -1047.8,
+    -0.9855,
+    -0.1696
+   ],
+   "boundaries": [
+    [
+     1.6,
+     -370.6
+    ],
+    [
+     -276.0,
+     777.7
+    ],
+    [
+     446.8,
+     193.8
+    ]
+   ],
+   "fractions": [
+    0.1543,
+    0.507,
+    0.7555
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/bathurst/track.json"
+  },
+  "1fb373": {
+   "count": 2,
+   "finish": [
+    0.2,
+    198.6,
+    0.9996,
+    0.0294
+   ],
+   "boundaries": [
+    [
+     1.4,
+     -130.6
+    ]
+   ],
+   "fractions": [
+    0.503
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/bb-raceway/track.json"
+  },
+  "3f4c16": {
+   "count": 5,
+   "finish": [
+    -141.2,
+    -400.9,
+    0.9068,
+    -0.4215
+   ],
+   "boundaries": [
+    [
+     77.2,
+     -243.2
+    ],
+    [
+     -272.9,
+     -179.6
+    ],
+    [
+     296.2,
+     62.2
+    ],
+    [
+     3.6,
+     174.5
+    ]
+   ],
+   "fractions": [
+    0.1864,
+    0.3226,
+    0.485,
+    0.7435
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/brands-hatch-gp/track.json"
+  },
+  "4ff578": {
+   "count": 3,
+   "finish": [
+    -140.9,
+    -401.0,
+    0.9095,
+    -0.4158
+   ],
+   "boundaries": [
+    [
+     77.6,
+     -243.2
+    ],
+    [
+     -281.1,
+     -177.9
+    ]
+   ],
+   "fractions": [
+    0.3788,
+    0.6533
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/brands-hatch-indy/track.json"
+  },
+  "c58e28": {
+   "count": 5,
+   "finish": [
+    -397.9,
+    -287.7,
+    -0.5902,
+    0.8072
+   ],
+   "boundaries": [
+    [
+     -240.0,
+     140.8
+    ],
+    [
+     -582.1,
+     288.1
+    ],
+    [
+     -44.5,
+     581.3
+    ],
+    [
+     534.1,
+     -204.9
+    ]
+   ],
+   "fractions": [
+    0.2244,
+    0.4028,
+    0.5591,
+    0.7335
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/daytona-road-course/track.json"
+  },
+  "0457d4": {
+   "count": 3,
+   "finish": [
+    -52.3,
+    -258.0,
+    -1.0,
+    0.0
+   ],
+   "boundaries": [
+    [
+     113.4,
+     -50.6
+    ],
+    [
+     220.4,
+     191.2
+    ]
+   ],
+   "fractions": [
+    0.2685,
+    0.5792
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/deep-forest/track.json"
+  },
+  "36a3db": {
+   "count": 3,
+   "finish": [
+    -310.8,
+    242.0,
+    0.2493,
+    -0.9684
+   ],
+   "boundaries": [
+    [
+     438.0,
+     -658.4
+    ],
+    [
+     766.3,
+     563.4
+    ]
+   ],
+   "fractions": [
+    0.3226,
+    0.6413
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/dragon-trail-seaside/track.json"
+  },
+  "d066e4": {
+   "count": 3,
+   "finish": [
+    -1.1,
+    -184.6,
+    0.7894,
+    -0.6139
+   ],
+   "boundaries": [
+    [
+     444.7,
+     -316.3
+    ],
+    [
+     -157.8,
+     562.6
+    ]
+   ],
+   "fractions": [
+    0.2565,
+    0.5952
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/fuji/track.json"
+  },
+  "c2fd94": {
+   "count": 3,
+   "finish": [
+    100.1,
+    959.1,
+    -0.1277,
+    0.9918
+   ],
+   "boundaries": [
+    [
+     -475.8,
+     792.9
+    ],
+    [
+     -424.2,
+     125.5
+    ]
+   ],
+   "fractions": [
+    0.3347,
+    0.6072
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/grand-valley-highway/track.json"
+  },
+  "65e108": {
+   "count": 3,
+   "finish": [
+    75.4,
+    -381.3,
+    -1.0,
+    0.0
+   ],
+   "boundaries": [
+    [
+     -331.5,
+     352.2
+    ],
+    [
+     292.9,
+     40.3
+    ]
+   ],
+   "fractions": [
+    0.4689,
+    0.7014
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/high-speed-ring/track.json"
+  },
+  "53f1ef": {
+   "count": 3,
+   "finish": [
+    -166.5,
+    657.4,
+    0.8619,
+    0.507
+   ],
+   "boundaries": [
+    [
+     -185.9,
+     919.4
+    ],
+    [
+     -563.8,
+     636.9
+    ]
+   ],
+   "fractions": [
+    0.3387,
+    0.5972
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/kyoto-miyabi/track.json"
+  },
+  "6dfca5": {
+   "count": 4,
+   "finish": [
+    30.6,
+    0.3,
+    0.9999,
+    0.0101
+   ],
+   "boundaries": [
+    [
+     -459.5,
+     -192.8
+    ],
+    [
+     -610.1,
+     244.8
+    ],
+    [
+     139.2,
+     315.2
+    ]
+   ],
+   "fractions": [
+    0.2846,
+    0.489,
+    0.7315
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/kyoto-yamagiwa/track.json"
+  },
+  "6d5688": {
+   "count": 7,
+   "finish": [
+    30.6,
+    0.2,
+    1.0,
+    0.0073
+   ],
+   "boundaries": [
+    [
+     -459.3,
+     -193.8
+    ],
+    [
+     -607.8,
+     243.0
+    ],
+    [
+     -564.9,
+     637.0
+    ],
+    [
+     -188.6,
+     917.6
+    ],
+    [
+     -159.1,
+     659.3
+    ],
+    [
+     138.8,
+     315.1
+    ]
+   ],
+   "fractions": [
+    0.2044,
+    0.3507,
+    0.4529,
+    0.5251,
+    0.6232,
+    0.8076
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/kyoto-yamagiwa-miyabi/track.json"
+  },
+  "6cdd45": {
+   "count": 3,
+   "finish": [
+    -278.5,
+    -243.9,
+    -0.5865,
+    0.8099
+   ],
+   "boundaries": [
+    [
+     -156.8,
+     -58.7
+    ],
+    [
+     349.7,
+     -176.0
+    ]
+   ],
+   "fractions": [
+    0.2565,
+    0.7234
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/laguna-seca/track.json"
+  },
+  "2066d9": {
+   "count": 4,
+   "finish": [
+    -1078.0,
+    1878.6,
+    -0.6974,
+    0.7167
+   ],
+   "boundaries": [
+    [
+     -1672.7,
+     2488.9
+    ],
+    [
+     -1983.8,
+     3049.9
+    ],
+    [
+     -1832.8,
+     2109.1
+    ]
+   ],
+   "fractions": [
+    0.2886,
+    0.503,
+    0.7275
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/nurburgring-gp/track.json"
+  },
+  "f3f7f9": {
+   "count": 3,
+   "finish": [
+    563.7,
+    270.2,
+    -0.9637,
+    0.267
+   ],
+   "boundaries": [
+    [
+     -288.8,
+     -259.9
+    ],
+    [
+     22.2,
+     32.8
+    ]
+   ],
+   "fractions": [
+    0.2866,
+    0.6854
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/red-bull-ring/track.json"
+  },
+  "d60ebc": {
+   "count": 3,
+   "finish": [
+    -310.4,
+    -590.9,
+    -0.5061,
+    -0.8625
+   ],
+   "boundaries": [
+    [
+     466.2,
+     533.2
+    ],
+    [
+     -707.1,
+     947.0
+    ]
+   ],
+   "fractions": [
+    0.3206,
+    0.7275
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/spa-24h/track.json"
+  },
+  "4bf61b": {
+   "count": 4,
+   "finish": [
+    95.3,
+    -211.2,
+    0.9921,
+    0.1258
+   ],
+   "boundaries": [
+    [
+     185.6,
+     130.6
+    ],
+    [
+     49.2,
+     227.2
+    ],
+    [
+     -291.0,
+     -60.8
+    ]
+   ],
+   "fractions": [
+    0.2305,
+    0.515,
+    0.7154
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/sugo/track.json"
+  },
+  "6e378b": {
+   "count": 4,
+   "finish": [
+    543.0,
+    -149.6,
+    0.6351,
+    0.7724
+   ],
+   "boundaries": [
+    [
+     409.3,
+     29.5
+    ],
+    [
+     -202.9,
+     -94.4
+    ],
+    [
+     -379.8,
+     -100.3
+    ]
+   ],
+   "fractions": [
+    0.2846,
+    0.4509,
+    0.8136
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/suzuka/track.json"
+  },
+  "4414cb": {
+   "count": 3,
+   "finish": [
+    543.2,
+    -150.0,
+    0.6357,
+    0.7719
+   ],
+   "boundaries": [
+    [
+     802.3,
+     399.2
+    ],
+    [
+     407.6,
+     29.2
+    ]
+   ],
+   "fractions": [
+    0.4669,
+    0.7415
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/suzuka-east/track.json"
+  },
+  "5aeb53": {
+   "count": 4,
+   "finish": [
+    -45.3,
+    822.9,
+    -0.9935,
+    -0.1142
+   ],
+   "boundaries": [
+    [
+     -477.4,
+     191.0
+    ],
+    [
+     150.2,
+     -508.3
+    ],
+    [
+     565.1,
+     52.2
+    ]
+   ],
+   "fractions": [
+    0.2505,
+    0.485,
+    0.7275
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/tokyo-central-clockwise/track.json"
+  },
+  "779efe": {
+   "count": 5,
+   "finish": [
+    -100.3,
+    -116.8,
+    0.9972,
+    -0.0751
+   ],
+   "boundaries": [
+    [
+     1377.1,
+     -332.3
+    ],
+    [
+     1050.9,
+     81.7
+    ],
+    [
+     -189.8,
+     176.5
+    ],
+    [
+     -1325.2,
+     -74.4
+    ]
+   ],
+   "fractions": [
+    0.2064,
+    0.4028,
+    0.6132,
+    0.8317
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/tokyo-east-clockwise/track.json"
+  },
+  "80ef82": {
+   "count": 3,
+   "finish": [
+    -287.5,
+    19.0,
+    -0.4654,
+    0.8851
+   ],
+   "boundaries": [
+    [
+     354.6,
+     444.2
+    ],
+    [
+     723.7,
+     -600.8
+    ]
+   ],
+   "fractions": [
+    0.4649,
+    0.7876
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/tokyo-south-counter-clockwise/track.json"
+  },
+  "802508": {
+   "count": 3,
+   "finish": [
+    144.3,
+    308.2,
+    0.9973,
+    0.0739
+   ],
+   "boundaries": [
+    [
+     606.1,
+     38.7
+    ],
+    [
+     -848.0,
+     -245.1
+    ]
+   ],
+   "fractions": [
+    0.2906,
+    0.6733
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/trial-mountain/track.json"
+  },
+  "f18da2": {
+   "count": 3,
+   "finish": [
+    -151.3,
+    -172.2,
+    1.0,
+    0.0
+   ],
+   "boundaries": [
+    [
+     -184.2,
+     -49.9
+    ],
+    [
+     -214.8,
+     37.4
+    ]
+   ],
+   "fractions": [
+    0.3527,
+    0.8076
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/tsukuba/track.json"
+  }
+ }
+}

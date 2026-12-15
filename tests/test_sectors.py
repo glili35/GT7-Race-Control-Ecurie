@@ -193,6 +193,43 @@ class LineStartFallbackTests(unittest.TestCase):
         self.assertIsNone(sectors.layout_for("inconnu", {}, open_line))
 
 
+class InGameSectorTests(unittest.TestCase):
+    def setUp(self):
+        import json
+        root = Path(__file__).resolve().parents[1] / "circuits_gt7"
+        self.library = sectors.load_library()
+        self.catalog = {e["official_name"]: e["official_id"]
+                        for e in json.loads((root / "index.json").read_text(encoding="utf-8"))["configurations"]}
+        self.paths = {p["official_id"]: [tuple(q) for q in p["path"]]
+                      for p in json.loads((root / "track_paths.json").read_text(encoding="utf-8"))["paths"]}
+
+    def layout(self, name):
+        identifier = self.catalog[name]
+        return sectors.layout_for(identifier, self.library, self.paths.get(identifier, ()))
+
+    def test_in_game_split_counts_override_the_community_library(self):
+        for name, count in (("Brands Hatch Grand Prix Circuit", 5), ("BB Raceway", 2),
+                            ("Kyoto Driving Park - Yamagiwa+Miyabi", 7), ("Suzuka Circuit", 4),
+                            ("Tokyo Expressway - East Clockwise", 5), ("Spa 24h Layout", 3)):
+            layout = self.layout(name)
+            self.assertEqual((layout.count, layout.source), (count, sectors.SOURCE_INGAME), name)
+            self.assertIsNotNone(layout.finish, name)
+
+    def test_in_game_boundaries_lie_on_the_gt7_line(self):
+        import math
+        for name in ("Suzuka Circuit", "Daytona Road Course", "Kyoto Driving Park - Yamagiwa+Miyabi"):
+            line = self.paths[self.catalog[name]]
+            for point in self.layout(name).boundaries:
+                self.assertLess(min(math.dist(point, q) for q in line), 15, name)
+
+    def test_calibration_still_wins_and_unknown_tracks_fall_back(self):
+        identifier = self.catalog["Suzuka Circuit"]
+        override = {"boundaries": [[0.0, 0.0], [10.0, 10.0]]}
+        self.assertEqual(sectors.layout_for(identifier, self.library, (), override).source,
+                         sectors.SOURCE_CALIBRATED)
+        self.assertEqual(self.layout("24 Heures du Mans Racing Circuit").source, sectors.SOURCE_LIBRARY)
+
+
 class PacketClockTransportTests(unittest.TestCase):
     def test_packet_id_reaches_the_engineer_but_not_a_legacy_post(self):
         from types import SimpleNamespace

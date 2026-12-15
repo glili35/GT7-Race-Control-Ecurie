@@ -1,5 +1,17 @@
 # Historique
 
+## 0.13.0 Test
+
+- **Secteurs identiques à GT7 sur 27 circuits** : limites relevées dans le jeu
+  à partir des temps de secteur affichés par GT7, avec le bon nombre de
+  secteurs (2 à BB Raceway, 4 à Suzuka, SUGO, Bathurst, Nürburgring GP, Kyoto
+  Yamagiwa et Tokyo Central, 5 à Brands Hatch GP, Daytona et Tokyo Est, 7 à
+  Kyoto Yamagiwa+Miyabi…). Ces relevés passent avant la bibliothèque
+  communautaire, qui se trompait souvent sur le nombre de secteurs.
+- Sur les autres circuits, l'indication sous la carte précise que les
+  secteurs du jeu ne sont pas encore relevés ; **Caler sur les secteurs GT7…**
+  les place exactement, avec le nombre de secteurs du jeu.
+
 ## 0.12.0 Test
 
 - **Temps par secteur** : nouveau tableau « TEMPS PAR SECTEUR » dans l'onglet

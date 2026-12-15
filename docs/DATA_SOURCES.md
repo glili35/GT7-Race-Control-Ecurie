@@ -137,14 +137,31 @@ limites saisies à la main dans les bundles de la même source communautaire
 secteur. Elles sont marquées « bibliothèque communautaire, à vérifier » ; elles
 peuvent différer du jeu (la bibliothèque donne 3 secteurs à BB Raceway).
 
+`sectors_ingame.json` contient les secteurs **relevés dans GT7** pour 27
+configurations, extraits par `scripts/build_ingame_sectors.py` du dépôt
+[eincode/gt7-telemetry-server](https://github.com/eincode/gt7-telemetry-server)
+au commit `973912d7a35f92cbdf4416c797f9cf287849b542`. Son auteur a roulé un tour
+par tracé en notant les temps de secteur affichés par le jeu, puis placé chaque
+limite là où se trouvait la voiture à ce temps. Seuls ces faits mesurés sont
+repris (nombre de secteurs, position des limites, départ du tour). Contrôle :
+toutes les limites tombent à moins de 11 m des lignes GT7 embarquées, dans
+l'ordre du tour. Ce dépôt ne publie pas de licence ; les fichiers d'origine ne
+sont pas redistribués.
+
+Ces relevés montrent que GT7 n'utilise pas toujours trois secteurs : 2 à
+BB Raceway, 4 à Suzuka, SUGO, Mount Panorama, Nürburgring GP, Kyoto Yamagiwa et
+Tokyo Central, 5 à Brands Hatch GP, Daytona et Tokyo Est, 7 à Kyoto
+Yamagiwa+Miyabi. La bibliothèque communautaire en indiquait souvent trois.
+
 Ordre de priorité dans le logiciel :
 
 1. **Calage sur GT7** : l'utilisateur saisit les temps de secteur lus dans le
    jeu pour un tour ; les limites sont placées sur la trajectoire enregistrée de
    ce tour (la somme doit correspondre au temps du tour à 0,5 s près). Le
    calage est enregistré par circuit.
-2. Limites de la bibliothèque communautaire.
-3. À défaut, trois tiers de tour, signalés comme tels.
+2. **Secteurs relevés en jeu** (`sectors_ingame.json`).
+3. Limites de la bibliothèque communautaire, à vérifier.
+4. À défaut, trois tiers de tour, signalés comme tels.
 
 Chronométrage : une limite est le plan perpendiculaire au déplacement passant
 par son point (rayon 35 m). Le passage est interpolé entre deux paquets, sur
