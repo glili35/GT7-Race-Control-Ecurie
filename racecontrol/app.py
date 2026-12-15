@@ -77,7 +77,7 @@ def local_address():
 
 class CarCard(tk.Frame):
     def __init__(self, parent, car):
-        super().__init__(parent, bg=PANEL, padx=13, pady=10,
+        super().__init__(parent, bg=PANEL, padx=13, pady=7,
                          highlightthickness=1, highlightbackground="#25394e")
         self.car = car
         self.values = {}
@@ -91,40 +91,45 @@ class CarCard(tk.Frame):
         self.status = tk.Label(header, text="EN ATTENTE", bg=PANEL, fg=MUTED,
                                font=(FONT, 9))
         self.status.pack(side="right")
+        # The bottom lines are packed before the middle block: when the window
+        # is short, Tk shrinks the last packed widgets first, so the strategy
+        # status and lap times stay readable instead of being clipped.
+        self.alert = tk.Label(self, text="En attente de télémétrie", bg=PANEL, fg=MUTED,
+                              anchor="w", font=(FONT, 9), wraplength=285)
+        self.alert.pack(side="bottom", fill="x")
+        self.times = tk.Label(self, text="DERNIER —   ·   MEILLEUR —", bg=PANEL, fg=MUTED,
+                              anchor="w", font=(FONT, 9))
+        self.times.pack(side="bottom", fill="x", pady=(3, 0))
         line = tk.Frame(self, bg=PANEL)
-        line.pack(fill="x", pady=(4, 0))
+        line.pack(fill="x", pady=(2, 0))
         self.speed = tk.Label(line, text="—", bg=PANEL, fg=FG,
-                              font=(FONT, 30, "bold"))
+                              font=(FONT, 26, "bold"))
         self.speed.pack(side="left")
         tk.Label(line, text="km/h", bg=PANEL, fg=MUTED, font=(FONT, 10)).pack(side="left", padx=5)
-        self.gear = tk.Label(line, text="RAPPORT —", bg=PANEL, fg=MUTED,
-                             font=(FONT, 11, "bold"))
-        self.gear.pack(side="right")
-        self.pedals = tk.Canvas(self, bg=PANEL, height=31, highlightthickness=0)
+        race_info = tk.Frame(line, bg=PANEL)
+        race_info.pack(side="right")
+        self.gear = tk.Label(race_info, text="RAPPORT —", bg=PANEL, fg=MUTED,
+                             anchor="e", font=(FONT, 11, "bold"))
+        self.gear.pack(fill="x")
+        self.race = tk.Label(race_info, text="TOUR —   ·   POSITION —", bg=PANEL, fg=MUTED,
+                             anchor="e", font=(FONT, 9))
+        self.race.pack(fill="x")
+        self.pedals = tk.Canvas(self, bg=PANEL, height=27, highlightthickness=0)
         self.pedals.pack(fill="x")
-        self.race = tk.Label(self, text="TOUR —   ·   POSITION —", bg=PANEL, fg=MUTED,
-                             anchor="w", font=(FONT, 10))
-        self.race.pack(fill="x", pady=(3, 4))
         details = tk.Frame(self, bg=PANEL)
         details.pack(fill="x")
-        self.tyres = tk.Canvas(details, bg=PANEL, width=110, height=78, highlightthickness=0)
+        self.tyres = tk.Canvas(details, bg=PANEL, width=110, height=66, highlightthickness=0)
         self.tyres.pack(side="right")
         metrics = tk.Frame(details, bg=PANEL)
         metrics.pack(side="left", fill="both", expand=True)
         for key, title in (("fuel", "Carburant"), ("consumption", "Conso / tour"), ("range", "Autonomie")):
             row = tk.Frame(metrics, bg=PANEL)
-            row.pack(fill="x", pady=2)
+            row.pack(fill="x", pady=1)
             tk.Label(row, text=title, bg=PANEL, fg=MUTED,
                      font=(FONT, 9)).pack(side="left")
             value = tk.Label(row, text="—", bg=PANEL, fg=FG, font=(FONT, 10, "bold"))
             value.pack(side="right", padx=6)
             self.values[key] = value
-        self.times = tk.Label(self, text="DERNIER —   ·   MEILLEUR —", bg=PANEL, fg=MUTED,
-                             anchor="w", font=(FONT, 9))
-        self.times.pack(fill="x", pady=(6, 2))
-        self.alert = tk.Label(self, text="En attente de télémétrie", bg=PANEL, fg=MUTED,
-                             anchor="w", font=(FONT, 9), wraplength=285)
-        self.alert.pack(fill="x")
 
     def update_data(self, snapshot, name):
         s = snapshot
@@ -138,7 +143,7 @@ class CarCard(tk.Frame):
         gear = "R" if s.current_gear == 0 else number(s.current_gear)
         self.gear.config(text=f"RAPPORT {gear}")
         self.race.config(text=f"TOUR {number(s.lap)} / {'LIBRE' if s.total_laps == 0 else number(s.total_laps)}"
-                              f"   ·   POSITION {number(s.race_position)}")
+                              f"  ·  POSITION {number(s.race_position)}")
         self.values["fuel"].config(text=number(s.fuel_percent, 1, " %"))
         self.values["consumption"].config(text=number(s.consumption_percent_per_lap, 2, " %"))
         self.values["range"].config(text=number(s.remaining_laps, 1, " tours"))
@@ -150,16 +155,16 @@ class CarCard(tk.Frame):
         self.pedals.delete("all")
         width = max(80, self.pedals.winfo_width() - 44)
         for y, label, value, color in ((3, "ACC", s.throttle_percent, "#34d399"),
-                                       (18, "FRE", s.brake_percent, "#fb7185")):
+                                       (16, "FRE", s.brake_percent, "#fb7185")):
             self.pedals.create_text(0, y + 5, anchor="w", text=label, fill=MUTED, font=(FONT, 8))
             self.pedals.create_rectangle(33, y, 33 + width, y + 8, fill="#23364b", outline="")
             if value is not None:
                 self.pedals.create_rectangle(33, y, 33 + width * max(0, min(100, value)) / 100,
                                              y + 8, fill=color, outline="")
         self.tyres.delete("all")
-        self.tyres.create_rectangle(43, 15, 68, 64, outline="#52687d", width=2)
+        self.tyres.create_rectangle(43, 12, 68, 54, outline="#52687d", width=2)
         tyres = s.tyre_temperatures or (None,) * 4
-        for i, (x, y) in enumerate(((22, 18), (88, 18), (22, 56), (88, 56))):
+        for i, (x, y) in enumerate(((22, 13), (88, 13), (22, 53), (88, 53))):
             self.tyres.create_rectangle(x - 14, y - 9, x + 14, y + 9,
                                         fill=tyre_color(tyres[i]), outline="")
             self.tyres.create_text(x, y, text=number(tyres[i]), fill=BG,
@@ -281,6 +286,13 @@ class RaceControlApp:
         tk.Label(top, text=f"{__version__} TEST", bg=BG, fg=COLORS[0], font=(FONT, 10, "bold")).pack(side="right", padx=18)
         self.banner = tk.Label(self.root, text="", bg="#533b12", fg="#ffe2a3",
                                font=(FONT, 11, "bold"), pady=7)
+        # Packed before the notebook so a short window never hides it.
+        footer = self.footer = tk.Frame(self.root, bg=BG, padx=20, pady=7)
+        footer.pack(side="bottom", fill="x")
+        tk.Label(footer, textvariable=self.summary, bg=BG, fg=MUTED,
+                 font=(FONT, 10)).pack(side="left")
+        tk.Label(footer, text="Pneus : couleurs indicatives · Stratégie : estimation", bg=BG, fg=MUTED,
+                 font=(FONT, 9)).pack(side="right")
         self.tabs = ttk.Notebook(self.root)
         self.tabs.pack(fill="both", expand=True, padx=16)
         engineer, pilot, settings, journal = (ttk.Frame(self.tabs, padding=12) for _ in range(4))
@@ -298,24 +310,22 @@ class RaceControlApp:
                                    can_install=self.update_install_blocker,
                                    on_installed=self.close, log=self.log)
         self.tabs.add(self.updates, text="Mises à jour")
-        footer = tk.Frame(self.root, bg=BG, padx=20, pady=9)
-        footer.pack(fill="x")
-        tk.Label(footer, textvariable=self.summary, bg=BG, fg=MUTED,
-                 font=(FONT, 10)).pack(side="left")
-        tk.Label(footer, text="Pneus : couleurs indicatives · Stratégie : estimation", bg=BG, fg=MUTED,
-                 font=(FONT, 9)).pack(side="right")
 
     def _engineer_controls(self, parent):
         self.mode_controls = ttk.Frame(parent)
-        self.mode_controls.pack(fill="x", pady=(0, 7))
+        self.mode_controls.pack(fill="x", pady=(0, 5))
         ttk.Label(self.mode_controls, text="Connexion de l'équipe").pack(side="left")
         modes = ttk.Combobox(self.mode_controls, textvariable=self.connection_mode,
                             values=("Connexion directe", "Relais hébergé"), width=21, state="readonly")
         modes.pack(side="left", padx=9)
         modes.bind("<<ComboboxSelected>>", lambda _: self.change_connection_mode())
+        self.controls_collapsed = False
+        self.collapse_button = ttk.Button(self.mode_controls, text="Réduire les réglages ▲",
+                                          command=self.toggle_engineer_controls)
+        self.collapse_button.pack(side="right")
         row = ttk.Frame(parent)
         self.direct_controls = row
-        row.pack(fill="x", pady=(0, 8))
+        row.pack(fill="x", pady=(0, 5))
         ttk.Label(row, text="Adresse joignable par les pilotes").pack(side="left")
         ttk.Entry(row, textvariable=self.host, width=24).pack(side="left", padx=7)
         ttk.Label(row, text="Port").pack(side="left")
@@ -331,7 +341,8 @@ class RaceControlApp:
         self.relay_button = ttk.Button(self.relay_controls, text="Connecter le relais", command=self.toggle_hub)
         self.relay_button.pack(side="left", padx=7)
         invites = ttk.Frame(parent)
-        invites.pack(fill="x", pady=(0, 9))
+        self.invite_controls = invites
+        invites.pack(fill="x", pady=(0, 5))
         ttk.Label(invites, text="Invitation pour la voiture").pack(side="left")
         ttk.Combobox(invites, textvariable=self.slot, values=(1, 2, 3, 4), width=3,
                      state="readonly").pack(side="left", padx=7)
@@ -341,7 +352,8 @@ class RaceControlApp:
         self.network_hint.pack(side="left", padx=5)
         self.change_connection_mode(initial=True)
         circuit_row = ttk.Frame(parent)
-        circuit_row.pack(fill="x", pady=(0, 8))
+        self.circuit_controls = circuit_row
+        circuit_row.pack(fill="x", pady=(0, 5))
         ttk.Label(circuit_row, text="Circuit").pack(side="left")
         self.circuit_combo = ttk.Combobox(circuit_row, textvariable=self.circuit,
                                          values=self.library.noms, width=39, state="readonly")
@@ -354,7 +366,8 @@ class RaceControlApp:
         ttk.Button(circuit_row, text=f"Tracés détaillés ({count})", command=self.download_all_circuits).pack(side="left", padx=7)
         ttk.Label(circuit_row, textvariable=self.circuit_status, foreground=MUTED).pack(side="left", padx=10)
         recognition_row = ttk.Frame(parent)
-        recognition_row.pack(fill="x", pady=(0, 8))
+        self.recognition_controls = recognition_row
+        recognition_row.pack(fill="x", pady=(0, 6))
         ttk.Checkbutton(recognition_row, text="Reconnaître le circuit", variable=self.recognition,
                         command=self.toggle_matching).pack(side="left")
         self.suggestion_combo = ttk.Combobox(recognition_row, textvariable=self.suggested,
@@ -556,14 +569,34 @@ class RaceControlApp:
             messagebox.showinfo("Connexion", "Arrête la connexion en cours avant de changer de mode.", parent=self.root)
             return
         self._previous_mode = self.connection_mode.get()
-        if self.connection_mode.get() == "Relais hébergé":
+        if self.controls_collapsed:
             self.direct_controls.pack_forget()
-            self.relay_controls.pack(after=self.mode_controls, fill="x", pady=(0, 8))
+            self.relay_controls.pack_forget()
+        elif self.connection_mode.get() == "Relais hébergé":
+            self.direct_controls.pack_forget()
+            self.relay_controls.pack(after=self.mode_controls, fill="x", pady=(0, 5))
             self.network_hint.config(text="Relais à configurer · chaque poste s'y connecte depuis l'application.")
         else:
             self.relay_controls.pack_forget()
-            self.direct_controls.pack(after=self.mode_controls, fill="x", pady=(0, 8))
+            self.direct_controls.pack(after=self.mode_controls, fill="x", pady=(0, 5))
             self.network_hint.config(text="À distance : cette adresse et ce port doivent être accessibles depuis Internet.")
+
+    def toggle_engineer_controls(self):
+        """Give the pit wall the full height once the session is configured."""
+        self.controls_collapsed = not self.controls_collapsed
+        rows = (self.invite_controls, self.circuit_controls, self.recognition_controls)
+        if self.controls_collapsed:
+            for row in rows:
+                row.pack_forget()
+            self.change_connection_mode(initial=True)
+            self.collapse_button.config(text="Afficher les réglages ▼")
+        else:
+            self.change_connection_mode(initial=True)
+            previous = self.direct_controls if self.direct_controls.winfo_manager() else self.relay_controls
+            for row, pady in zip(rows, ((0, 5), (0, 5), (0, 6))):
+                row.pack(after=previous, fill="x", pady=pady)
+                previous = row
+            self.collapse_button.config(text="Réduire les réglages ▲")
 
     def relay_message(self, text):
         self.log(text)

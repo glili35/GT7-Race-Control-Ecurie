@@ -1,5 +1,14 @@
 # Historique
 
+## Prochaine version (en cours)
+
+- Corrige la fiche pilote dont la dernière ligne (statut de stratégie) était
+  coupée à la taille de fenêtre par défaut ; la fiche est plus compacte et la
+  ligne de statut reste visible même quand la place manque.
+- Le compteur de voitures connectées en bas de fenêtre n'est plus masqué.
+- Ajoute **Réduire les réglages** dans le poste ingénieur : une fois la séance
+  configurée, le mur des stands récupère toute la hauteur de l'écran.
+
 ## 0.9.0 Test
 
 - Embarque les repères de virage documentés avec le logiciel : ils s'affichent
