@@ -40,6 +40,12 @@ class CornerPoint:
     name: str
     x: float
     z: float
+    label: str = ""
+
+    @property
+    def text(self) -> str:
+        """Numéro affiché : « 8a » pour un repère intermédiaire, sinon ``n``."""
+        return self.label or str(self.n)
 
 
 @dataclass(frozen=True)
@@ -161,8 +167,11 @@ def _corner_points(corners: object) -> tuple[CornerPoint, ...]:
             if not math.isfinite(coordinate) or abs(coordinate) > 10_000_000:
                 raise CircuitLibraryError("Coordonnée de virage non finie ou hors limites.")
             coordinates.append(coordinate)
+        label = corner.get("label", "")
+        if not isinstance(label, str) or len(label) > 8 or (label and not re.fullmatch(r"\d{1,3}[a-zA-Z]?", label)):
+            raise CircuitLibraryError("Un numéro affiché de virage est incorrect.")
         numbers.add(number)
-        result.append(CornerPoint(number, name.strip(), coordinates[0], coordinates[1]))
+        result.append(CornerPoint(number, name.strip(), coordinates[0], coordinates[1], label))
     return tuple(sorted(result, key=lambda corner: corner.n))
 
 
@@ -172,6 +181,11 @@ class CircuitLibrary:
         self.cache_dir = Path(cache_dir) if cache_dir is not None else CACHE
         self.index_path = Path(index_path) if index_path is not None else INDEX
         self.overlay_path = Path(overlay_path) if overlay_path is not None else self.index_path.with_name("corners.json")
+        # Complément embarqué : repères relevés sur des plans publiés, utilisés
+        # seulement pour une configuration que l'overlay principal ne numérote pas.
+        self.supplement_path = self.overlay_path.with_name("corners_supplement.json")
+        self._corner_supplement: dict[str, object] = {}
+        self._supplement_revision = ""
         self.entrees: dict[str, dict] = {}
         self.noms: list[str] = []
         self.erreur_catalogue: str | None = None
@@ -203,6 +217,31 @@ class CircuitLibrary:
         except (OSError, ValueError, UnicodeError, TypeError) as exc:
             self.erreur_catalogue = f"Catalogue des circuits indisponible : {exc}"
         self._read_corner_overlay()
+        self._read_corner_supplement()
+
+    def _read_corner_supplement(self) -> None:
+        """Complément facultatif ; une erreur le désactive sans toucher au reste."""
+        try:
+            revision, entries = self._read_overlay_file(self.supplement_path)
+        except FileNotFoundError:
+            return
+        except (OSError, ValueError, UnicodeError, TypeError):
+            return
+        self._supplement_revision, self._corner_supplement = revision, entries
+
+    def _read_overlay_file(self, path: Path) -> tuple[str, dict]:
+        data = json.loads(_read_bounded(path, MAX_INDEX_BYTES))
+        if (not isinstance(data, dict) or type(data.get("schema_version")) is not int
+                or data["schema_version"] != 1):
+            raise CircuitLibraryError("Format des annotations embarquées incorrect.")
+        revision, entries = data.get("revision"), data.get("configurations")
+        if not isinstance(revision, str) or not revision.strip() or len(revision) > 128:
+            raise CircuitLibraryError("Révision des annotations embarquées incorrecte.")
+        if not isinstance(entries, dict) or len(entries) > 2048:
+            raise CircuitLibraryError("Liste des annotations embarquées incorrecte.")
+        if any(not isinstance(key, str) or not key or len(key) > 128 for key in entries):
+            raise CircuitLibraryError("Identifiant de configuration annotée incorrect.")
+        return revision, entries
 
     def _read_corner_overlay(self) -> None:
         """Lit une ressource facultative ; ne crée ni cache ni connexion."""
@@ -315,11 +354,24 @@ class CircuitLibrary:
             except (ValueError, TypeError) as exc:
                 self._remember_corner_error(nom, f"Annotations des virages indisponibles : {exc}")
                 return CornerSet((), "invalid", "", self._corner_revision)
+            if result.status == "missing":
+                result = self._supplement_corners(identifier) or result
             self._remember_corner_error(nom, None)
             return result
-        return self._cached_corners(nom, entry)
+        supplement = self._supplement_corners(identifier) if isinstance(identifier, str) else None
+        return supplement or self._cached_corners(nom, entry)
 
-    def _overlay_corners(self, item: object) -> CornerSet:
+    def _supplement_corners(self, identifier: str) -> CornerSet | None:
+        item = self._corner_supplement.get(identifier)
+        if item is None:
+            return None
+        try:
+            result = self._overlay_corners(item, self._supplement_revision)
+        except (ValueError, TypeError):
+            return None
+        return result if result.points else None
+
+    def _overlay_corners(self, item: object, revision: str | None = None) -> CornerSet:
         if not isinstance(item, dict):
             raise CircuitLibraryError("Jeu de virages incorrect.")
         status, source, raw_points = item.get("status"), item.get("source"), item.get("corners")
@@ -339,7 +391,8 @@ class CircuitLibrary:
         note = item.get("note", "")
         if not isinstance(note, str) or len(note) > 2000:
             raise CircuitLibraryError("Note sur les virages incorrecte.")
-        return CornerSet(points, status, source.strip(), self._corner_revision, note.strip())
+        return CornerSet(points, status, source.strip(),
+                         self._corner_revision if revision is None else revision, note.strip())
 
     def _cached_corners(self, nom: str, entry: dict) -> CornerSet:
         """Repli historique ; un retour n'hérite jamais des repères de l'aller."""

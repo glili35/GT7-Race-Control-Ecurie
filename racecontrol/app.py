@@ -17,9 +17,11 @@ from racecontrol import __version__, demo as demo_data
 from racecontrol.circuits import CircuitLibrary
 from racecontrol.fleet import FleetMonitor
 from racecontrol.race_plan import RaceClock
-from racecontrol.laps_view import LapsPanel, lap_text as short_lap
+from racecontrol.laps_view import LapsPanel, lap_text, live_split_text
 from racecontrol.telemetry_view import TelemetryPanel, engine_line
 from racecontrol.runtime import PilotSession
+from racecontrol import sectors as sector_data
+from racecontrol import map_style
 from racecontrol.transport import EngineerHub, check_invitation
 from racecontrol.local_trial import LocalTrial
 from racecontrol.track_matcher import TrackMatcher
@@ -201,7 +203,7 @@ class CarCard(tk.Frame):
         self.values["range"].config(text=number(s.remaining_laps, 1, " tours"))
         times = f"DERNIER {lap_time(s.last_lap_ms)}  ·  MEILLEUR {lap_time(s.best_lap_ms)}"
         if s.connected and s.average_lap_ms:
-            times += f"  ·  MOY {short_lap(s.average_lap_ms)}"
+            times += f"  ·  MOY {lap_text(s.average_lap_ms)}"
         self.times.config(text=times)
         alert = strategy_line(s)
         self.engine.config(text=engine_line(s) if s.connected else "")
@@ -245,7 +247,9 @@ class RaceControlApp:
         except (OSError, ValueError):
             self.settings = {}
         self.race_clock = RaceClock()
-        self.fleet = FleetMonitor(race_clock=self.race_clock)
+        self.sector_library = sector_data.load_library()
+        self.sector_layout = None
+        self.fleet = self._new_fleet()
         self.library = CircuitLibrary(cache_dir=self.data_dir / "circuits")
         if self.library.erreur_catalogue:
             raise RuntimeError(self.library.erreur_catalogue)
@@ -269,6 +273,7 @@ class RaceControlApp:
         self.actions = queue.SimpleQueue()
         self.points = []
         self.centerline = ()
+        self.reference_line = ()
         self.corners = ()
         self.corner_info = "Sélectionne un circuit pour afficher ses virages."
         self.transform = None
@@ -390,7 +395,9 @@ class RaceControlApp:
         self.tabs.pack(fill="both", expand=True, padx=16)
         engineer, pilot, settings, journal = (ttk.Frame(self.tabs, padding=12) for _ in range(4))
         self.pilot_tab = pilot
-        self.laps_panel = LapsPanel(self.tabs, sessions_dir=self.data_dir / "sessions", log=self.log)
+        self.laps_panel = LapsPanel(self.tabs, sessions_dir=self.data_dir / "sessions", log=self.log,
+                                    on_calibrate=self.open_sector_calibration)
+        self.sector_info = self.laps_panel.sector_info
         self.telemetry_panel = TelemetryPanel(self.tabs)
         for frame, title in ((engineer, "Poste ingénieur"), (self.laps_panel, "Tours et écarts"),
                               (self.telemetry_panel, "Télémétrie GT7"),
@@ -541,6 +548,9 @@ class RaceControlApp:
         self.pilot_circuit_combo.bind("<<ComboboxSelected>>", lambda _: self.select_circuit())
         tk.Label(map_frame, textvariable=self.pilot_corner, bg="#101d2b", fg="#fbbf24",
                  font=(FONT, 16, "bold"), anchor="w", padx=12).pack(fill="x")
+        self.pilot_sector = tk.StringVar(value="")
+        tk.Label(map_frame, textvariable=self.pilot_sector, bg="#101d2b", fg=FG,
+                 font=(FONT, 12, "bold"), anchor="w", padx=12).pack(fill="x")
         self.pilot_canvas = tk.Canvas(map_frame, bg="#101d2b", highlightthickness=0, width=420)
         self.pilot_canvas.pack(fill="both", expand=True)
         self.pilot_canvas.bind("<Configure>", lambda _: self.draw_track(self.pilot_canvas))
@@ -898,7 +908,7 @@ class RaceControlApp:
         invitation = self.invitation.get().strip() or None
         car = int(self.local_car.get())
         record = self.record.get()
-        self.fleet = FleetMonitor(race_clock=self.race_clock)
+        self.fleet = self._new_fleet()
         fleet = self.fleet
         self.reset_recognition_history()
         self.pilot_status.set("Connexion en cours…")
@@ -972,7 +982,7 @@ class RaceControlApp:
         except ValueError:
             messagebox.showerror("PS5", "Entre une adresse IPv4 valide, ou laisse le champ vide pour la recherche locale.", parent=self.root)
             return
-        self.fleet = FleetMonitor(race_clock=self.race_clock)
+        self.fleet = self._new_fleet()
         fleet, car, record = self.fleet, int(self.local_car.get()), self.record.get()
         relay_trial = self.trial_transport.get() == "Relais local"
         self.reset_recognition_history()
@@ -1001,24 +1011,150 @@ class RaceControlApp:
 
         self.work(start, started)
 
+    def _new_fleet(self):
+        fleet = FleetMonitor(race_clock=self.race_clock)
+        fleet.set_sector_layout(self.sector_layout)
+        return fleet
+
+    def circuit_identifier(self):
+        entry = self.library.entrees.get(self.circuit.get())
+        return entry.get("official_id") if entry else None
+
+    def apply_sector_layout(self):
+        """Secteurs du circuit choisi : calage GT7, bibliothèque ou tiers du tour."""
+        if self.demo:
+            layout = demo_data.sector_layout()
+        else:
+            identifier = self.circuit_identifier()
+            override = self.settings.get("sector_calibrations", {}).get(identifier) if identifier else None
+            layout = sector_data.layout_for(identifier, self.sector_library, self.reference_line, override)
+        self.sector_layout = layout
+        fleets = [self.fleet]
+        pilot_fleet = getattr(self.pilot, "fleet", None) if self.pilot else None
+        if pilot_fleet is not None and pilot_fleet is not self.fleet:
+            fleets.append(pilot_fleet)
+        trial_fleet = getattr(self.local_trial, "local_fleet", None) if self.local_trial else None
+        if trial_fleet is not None:
+            fleets.append(trial_fleet)
+        for fleet in fleets:
+            fleet.set_sector_layout(layout)
+        text = "Secteurs : aucun relevé pour ce circuit" if layout is None else \
+            f"{layout.count} secteurs · {layout.source}"
+        if hasattr(self, "sector_info"):
+            self.sector_info.set(text)
+
+    def sector_calibrations(self) -> dict:
+        stored = self.settings.get("sector_calibrations")
+        if not isinstance(stored, dict):
+            return {}
+        return {key: value for key, value in list(stored.items())[:300]
+                if isinstance(key, str) and len(key) <= 32 and isinstance(value, dict)}
+
+    def calibrate_sectors(self, car: int, text: str) -> str:
+        """Cale les limites sur les temps de secteur lus dans GT7 ; retourne un message."""
+        identifier = self.circuit_identifier()
+        if self.demo or not identifier:
+            raise ValueError("Sélectionne d'abord le circuit de la séance (hors démonstration).")
+        times = sector_data.parse_times(text)
+        trace, lap, lap_ms = self.fleet.last_lap_trace(car)
+        boundaries = sector_data.calibrate(trace, times, None if lap_ms is None else lap_ms / 1000)
+        calibrations = self.sector_calibrations()
+        calibrations[identifier] = {"boundaries": [list(p) for p in boundaries],
+                                    "times_s": [round(v, 3) for v in times], "lap": lap}
+        self.settings["sector_calibrations"] = calibrations
+        self.save_settings(quiet=True)
+        self.apply_sector_layout()
+        self.draw_track()
+        self.log(f"Secteurs calés sur GT7 pour {self.circuit.get()} : {len(times)} secteurs (tour {lap}, voiture {car}).")
+        return f"{len(times)} secteurs calés sur le tour {lap} de la voiture {car}."
+
+    def reset_sector_calibration(self) -> None:
+        identifier = self.circuit_identifier()
+        calibrations = self.sector_calibrations()
+        if identifier in calibrations:
+            del calibrations[identifier]
+            self.settings["sector_calibrations"] = calibrations
+            self.save_settings(quiet=True)
+        self.apply_sector_layout()
+        self.draw_track()
+
+    def open_sector_calibration(self):
+        window = tk.Toplevel(self.root)
+        window.title("Caler les secteurs sur GT7")
+        window.configure(bg=BG)
+        window.transient(self.root)
+        frame = ttk.Frame(window, padding=18)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text="CALER LES SECTEURS SUR CEUX DE GT7", font=(FONT, 14, "bold")).pack(anchor="w")
+        ttk.Label(frame, wraplength=560, foreground=MUTED, justify="left", text=(
+            "GT7 n'envoie pas ses secteurs dans la télémétrie, et leur nombre change selon le circuit "
+            "(deux à BB Raceway, par exemple). Après un tour complet, lis les temps de secteur de ce "
+            "tour dans le jeu : multi-affichage « Session Best » pendant la course, ou écran "
+            "« Driving Data » à la fin d'un contre-la-montre. Saisis-les tous, dans l'ordre. "
+            "Le logiciel place les limites là où se trouvait la voiture à ces instants.")).pack(anchor="w", pady=(6, 12))
+        row = ttk.Frame(frame)
+        row.pack(fill="x", pady=4)
+        ttk.Label(row, text="Voiture du tour", width=18).pack(side="left")
+        car = tk.StringVar(value=self.local_car.get() if self.pilot and self.pilot.running else "1")
+        ttk.Combobox(row, textvariable=car, values=["1", "2", "3", "4"], width=4, state="readonly").pack(side="left")
+        last = tk.StringVar()
+
+        def refresh(*_):
+            trace, lap, lap_ms = self.fleet.last_lap_trace(int(car.get()))
+            last.set("Aucun tour complet enregistré pour cette voiture." if not trace else
+                     f"Dernier tour enregistré : tour {lap}" + (f" en {lap_text(lap_ms)}" if lap_ms else ""))
+        car.trace_add("write", refresh)
+        refresh()
+        ttk.Label(frame, textvariable=last, foreground=MUTED).pack(anchor="w", pady=(2, 8))
+        row = ttk.Frame(frame)
+        row.pack(fill="x", pady=4)
+        ttk.Label(row, text="Temps de secteur GT7", width=18).pack(side="left")
+        times = tk.StringVar()
+        entry = ttk.Entry(row, textvariable=times, width=36)
+        entry.pack(side="left")
+        ttk.Label(frame, text="Exemple : 29.540 25.036   ou   0'31.204 ; 0'42.118 ; 0'28.930",
+                  foreground=MUTED).pack(anchor="w")
+        status = tk.StringVar(value=self.sector_info.get())
+        ttk.Label(frame, textvariable=status, wraplength=560).pack(anchor="w", pady=(10, 6))
+
+        def apply():
+            try:
+                status.set(self.calibrate_sectors(int(car.get()), times.get()))
+            except ValueError as exc:
+                status.set(str(exc))
+
+        def reset():
+            self.reset_sector_calibration()
+            status.set(self.sector_info.get())
+        buttons = ttk.Frame(frame)
+        buttons.pack(fill="x", pady=(8, 0))
+        ttk.Button(buttons, text="Caler", command=apply).pack(side="left")
+        ttk.Button(buttons, text="Revenir aux secteurs embarqués", command=reset).pack(side="left", padx=8)
+        ttk.Button(buttons, text="Fermer", command=window.destroy).pack(side="right")
+        entry.focus_set()
+        self.calibration_window = window
+        return window
+
     def toggle_demo(self):
         if self.busy or self.hub or self.relay_engineer or (self.pilot and self.pilot.running):
             messagebox.showinfo("Démonstration", "Arrête les connexions en cours avant de changer de mode.", parent=self.root)
             return
         self.demo = not self.demo
-        self.fleet = FleetMonitor(race_clock=self.race_clock)
+        self.fleet = self._new_fleet()
         self.reset_recognition_history()
         self.demo_start = time.monotonic()
         if self.demo:
             self.banner.config(text="DÉMONSTRATION · QUATRE VOITURES SIMULÉES · AUCUNE PS5 CONNECTÉE")
             self.banner.pack(before=self.tabs, fill="x", padx=16, pady=(0, 8))
             self.points = demo_data.circuit_points()
+            self.reference_line = tuple((x, z) for x, z, _ in self.points)
             self.centerline = ()
             self.corners = ()
             self.corner_info = "Démonstration · aucune numérotation de circuit réel."
             self.map_info.set(self.corner_info)
             self.pilot_map_info.set(self.corner_info)
             self.circuit_status.set("Circuit fictif de démonstration")
+            self.apply_sector_layout()
         else:
             self.banner.pack_forget()
             self.select_circuit()
@@ -1034,6 +1170,7 @@ class RaceControlApp:
         name = self.circuit.get()
         self.points = []
         self.centerline = ()
+        self.reference_line = ()
         self.corners = ()
         self.corner_info = "Sélectionne un circuit pour afficher ses virages."
         if name in self.library.entrees:
@@ -1048,8 +1185,9 @@ class RaceControlApp:
                 self.log("Annotations des virages : " + (self.library.erreur_cache(name) or name))
             else:
                 self.corner_info = "Virages non documentés pour cette configuration."
+            self.reference_line = tuple(self.track_paths.load(name) or ())
             if not self.points:
-                self.centerline = self.track_paths.load(name) or ()
+                self.centerline = self.reference_line
             if self.points:
                 self.circuit_status.set("Tracé détaillé installé")
             elif self.centerline:
@@ -1064,6 +1202,7 @@ class RaceControlApp:
         self.download_circuit_button.config(state="normal" if detailed else "disabled")
         self.map_info.set(self.corner_info)
         self.pilot_map_info.set(self.corner_info)
+        self.apply_sector_layout()
         self.draw_track()
 
     def download_circuit(self):
@@ -1181,9 +1320,8 @@ class RaceControlApp:
             if getattr(self, "pilot_canvas", None) is not None:
                 self.draw_track(self.pilot_canvas)
             return
-        canvas.delete("track")
-        canvas.delete("corners")
-        canvas.delete("cars")
+        for tag in ("track", "track-outline", "sector-line", "sector-mark", "finish", "legend", "corners", "cars"):
+            canvas.delete(tag)
         self._set_transform(canvas, None)
         w, h = canvas.winfo_width(), canvas.winfo_height()
         coordinates = ([(x, z) for x, z, _ in self.points] if self.points else self.centerline)
@@ -1209,12 +1347,113 @@ class RaceControlApp:
             pixels = [value for point in rotated for value in transform(*point)]
             # Les lignes embarquées sont ordonnées ; leurs extrémités ne sont
             # pas reliées si la source ne fournit pas un tour fermé.
-            canvas.create_line(*pixels, fill="#66869d", width=3, tags="track")
+            canvas.create_line(*pixels, fill="#0b1622", width=11, capstyle="round", joinstyle="round",
+                               tags="track-outline")
+            canvas.create_line(*pixels, fill=map_style.TRACK_COLOR, width=6, capstyle="round",
+                               joinstyle="round", tags="track")
+        self.draw_sectors(canvas, transform)
         self.draw_corners(w, h, canvas)
         # Un redimensionnement ne doit pas effacer les voitures jusqu'au tick suivant.
         last = getattr(self, "_drawn_cars", {}).get(str(canvas))
         if last is not None:
             self.draw_cars(last[0], canvas, highlight=last[1])
+
+    def _finish_heading(self):
+        if self.demo:
+            return (0.0, 1.0)
+        entry = self.sector_library.get(self.circuit_identifier() or "")
+        finish = entry.get("finish") if entry else None
+        return finish[2:4] if isinstance(finish, list) and len(finish) == 4 else None
+
+    def current_sector_runs(self):
+        layout = self.sector_layout
+        if not self.reference_line or layout is None or layout.finish is None:
+            return None
+        key = (id(self.reference_line), layout)
+        if getattr(self, "_runs_key", None) != key:
+            self._runs_key = key
+            self._runs = map_style.sector_runs(self.reference_line, layout.finish, layout.boundaries,
+                                               self._finish_heading())
+        return self._runs
+
+    def draw_sectors(self, canvas, transform):
+        """Tracé coloré par secteur, limites, ligne d'arrivée en damier et sens de course."""
+        layout = self.sector_layout
+        runs = self.current_sector_runs()
+        to_px = lambda p: transform(*self._rotate(p[0], p[1]))
+        marks = []
+        if not hasattr(self, "_sector_marks"):
+            self._sector_marks = {}
+        self._sector_marks[str(canvas)] = marks
+        if runs:
+            width = 3 if self.points else 6
+            for index, run in enumerate(runs):
+                pixels = [v for point in run for v in to_px(point)]
+                if len(pixels) >= 4:
+                    canvas.create_line(*pixels, fill=map_style.SECTOR_COLORS[index % len(map_style.SECTOR_COLORS)],
+                                       width=width, capstyle="round", joinstyle="round", tags="sector-line")
+            for number, run in enumerate(runs[1:], 2):
+                self._perpendicular_mark(canvas, to_px, run, 0, 9, "#f8fafc", 3, "sector-mark")
+                (x0, y0), (nx, ny) = self._mark_frame(to_px, run, 0)
+                marks.append((x0, y0))
+                # L'étiquette va du côté le moins encombré par les virages proches.
+                side = 1
+                near = [to_px((c.x, c.z)) for c in self.corners]
+                if near:
+                    score = lambda k: sum(max(0, 60 - math.hypot(x0 + nx * 20 * k - cx, y0 + ny * 20 * k - cy))
+                                          for cx, cy in near)
+                    side = 1 if score(1) <= score(-1) else -1
+                lx, ly = x0 + nx * 20 * side, y0 + ny * 20 * side
+                marks.append((lx, ly))
+                canvas.create_text(lx, ly, text=f"S{number}", fill="#f8fafc",
+                                   font=(FONT, 8, "bold"), tags="sector-mark")
+            (fx, fy), _ = self._mark_frame(to_px, runs[0], 0)
+            marks.append((fx, fy))
+            self._finish_marker(canvas, to_px, runs[0])
+        elif layout is not None and layout.finish is not None and transform is not None:
+            x, y = to_px(layout.finish)
+            canvas.create_rectangle(x - 4, y - 4, x + 4, y + 4, fill="#f8fafc", outline="#0b1622", tags="finish")
+        if layout is not None and runs:
+            x, y = 14, 14
+            canvas.create_text(x, y, text="SECTEURS", anchor="w", fill=MUTED, font=(FONT, 8, "bold"), tags="legend")
+            for index in range(layout.count):
+                cx = x + 66 + index * 34
+                canvas.create_line(cx, y, cx + 14, y, width=6, capstyle="round",
+                                   fill=map_style.SECTOR_COLORS[index % len(map_style.SECTOR_COLORS)], tags="legend")
+                canvas.create_text(cx + 18, y, text=str(index + 1), anchor="w", fill=FG, font=(FONT, 8, "bold"),
+                                   tags="legend")
+
+    @staticmethod
+    def _mark_frame(to_px, run, index):
+        a = to_px(run[index])
+        b = to_px(run[min(index + 2, len(run) - 1)])
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        norm = math.hypot(dx, dy) or 1.0
+        return a, (-dy / norm, dx / norm)
+
+    def _perpendicular_mark(self, canvas, to_px, run, index, half, color, width, tag):
+        (x, y), (nx, ny) = self._mark_frame(to_px, run, index)
+        canvas.create_line(x - nx * half, y - ny * half, x + nx * half, y + ny * half,
+                           fill=color, width=width, tags=tag)
+
+    def _finish_marker(self, canvas, to_px, run):
+        (x, y), (nx, ny) = self._mark_frame(to_px, run, 0)
+        dx, dy = ny, -nx  # Sens de course, perpendiculaire à la ligne d'arrivée.
+        size = 3.2
+        for row in range(2):
+            for col in range(-3, 3):
+                cx = x + nx * (col + .5) * size + dx * (row - .5) * size
+                cy = y + ny * (col + .5) * size + dy * (row - .5) * size
+                color = "#f8fafc" if (row + col) % 2 else "#0b1622"
+                canvas.create_polygon(cx - size / 2 * (nx + dx), cy - size / 2 * (ny + dy),
+                                      cx + size / 2 * (nx - dx), cy + size / 2 * (ny - dy),
+                                      cx + size / 2 * (nx + dx), cy + size / 2 * (ny + dy),
+                                      cx - size / 2 * (nx - dx), cy - size / 2 * (ny - dy),
+                                      fill=color, outline="", tags="finish")
+        # Flèche du sens de course, à côté de la ligne.
+        ax, ay = x - nx * 22 + dx * 6, y - ny * 22 + dy * 6
+        canvas.create_polygon(ax + dx * 12, ay + dy * 12, ax - dx * 4 + nx * 6, ay - dy * 4 + ny * 6,
+                              ax - dx * 4 - nx * 6, ay - dy * 4 - ny * 6, fill="#f87171", outline="", tags="finish")
 
     def _set_transform(self, canvas, transform):
         if canvas is self.canvas:
@@ -1231,33 +1470,52 @@ class RaceControlApp:
         info = self.map_info if canvas is self.canvas else self.pilot_map_info
         if not self.show_corners.get() or transform is None:
             return
-        placed = []
+        placed = list(getattr(self, "_sector_marks", {}).get(str(canvas), ()))
         radius = 10
+        runs = self.current_sector_runs()
+        line = self.reference_line
+        # Le tracé lui-même est un obstacle : un numéro ne doit pas le recouvrir.
+        track_px = []
+        if line:
+            step = max(1, len(line) // 400)
+            track_px = [transform(*self._rotate(x, z)) for x, z in line[::step]]
         for corner in self.corners:
             x, y = transform(*self._rotate(corner.x, corner.z))
             if not (0 <= x <= width and 0 <= y <= height):
                 continue
+            preferred = None
+            out = map_style.outward(line, (corner.x, corner.z)) if line else None
+            if out is not None:
+                ox, oy = transform(*self._rotate(corner.x + out[0] * 10, corner.z + out[1] * 10))
+                preferred = math.atan2(oy - y, ox - x)
             choices = []
-            for distance in (22, 36, 50):
-                for angle in (0, 45, 90, 135, 180, 225, 270, 315):
+            for distance in (22, 30, 40, 52):
+                for angle in range(0, 360, 30):
                     a = math.radians(angle)
                     lx, ly = x + distance * math.cos(a), y + distance * math.sin(a)
                     if radius + 3 <= lx <= width - radius - 3 and radius + 3 <= ly <= height - radius - 3:
                         overlap = sum(max(0, 25 - math.hypot(lx - px, ly - py)) for px, py in placed)
-                        choices.append((overlap * 100 + distance, lx, ly))
+                        crowd = sum(max(0, 14 - math.hypot(lx - px, ly - py)) for px, py in track_px)
+                        turn = 0 if preferred is None else abs(math.remainder(a - preferred, math.tau))
+                        choices.append((overlap * 100 + crowd * 6 + turn * 12 + distance * .6, lx, ly))
             if not choices:
                 continue
             _, lx, ly = min(choices)
             placed.append((lx, ly))
+            ring = "#152233"
+            if runs:
+                sector = min(range(len(runs)), key=lambda k: min(
+                    (p[0] - corner.x) ** 2 + (p[1] - corner.z) ** 2 for p in runs[k][::3] or runs[k]))
+                ring = map_style.SECTOR_COLORS[sector % len(map_style.SECTOR_COLORS)]
             canvas.create_line(x, y, lx, ly, fill="#9aaebe", width=1,
                                tags=("corners", f"turn-anchor-{corner.n}"))
             canvas.create_oval(lx - radius, ly - radius, lx + radius, ly + radius,
-                               fill="#e5edf4", outline="#152233", width=1,
+                               fill="#f1f5f9", outline=ring, width=2,
                                tags=("corners", f"turn-{corner.n}"))
-            canvas.create_text(lx, ly, text=str(corner.n), fill="#152233",
+            canvas.create_text(lx, ly, text=corner.text, fill="#152233",
                                font=(FONT, 9, "bold"),
                                tags=("corners", f"turn-label-{corner.n}"))
-            description = f"Virage {corner.n}" + (f" · {corner.name}" if corner.name else "")
+            description = f"Virage {corner.text}" + (f" · {corner.name}" if corner.name else "")
             for tag in (f"turn-{corner.n}", f"turn-label-{corner.n}"):
                 canvas.tag_bind(tag, "<Enter>", lambda _, text=description, v=info: v.set(text))
                 canvas.tag_bind(tag, "<Leave>", lambda _, v=info: v.set(self.corner_info))
@@ -1270,12 +1528,18 @@ class RaceControlApp:
         if self.tabs.select() == str(self.pilot_tab):
             self.draw_cars(cars, self.pilot_canvas, highlight=local)
         car = cars[local - 1]
+        state = getattr(car, "sectors", None)
+        if car.connected and state is not None and state.count and state.current:
+            split = live_split_text(state)
+            self.pilot_sector.set(f"SECTEUR {state.current} / {state.count}" + ("" if split == "—" else "   ·   " + split))
+        else:
+            self.pilot_sector.set("")
         corner = self.nearest_corner(car.position_x, car.position_z) if car.connected else None
         if corner is None:
             self.pilot_corner.set("")
         else:
-            self.pilot_corner.set(f"VIRAGE {corner.n}" + (f" · {corner.name}" if corner.name and
-                                                           corner.name != f"Turn {corner.n}" else ""))
+            self.pilot_corner.set(f"VIRAGE {corner.text}" + (f" · {corner.name}" if corner.name and
+                                                              corner.name != f"Turn {corner.n}" else ""))
 
     def nearest_corner(self, x, z, limit_m=CORNER_RADIUS_M):
         """Repère de virage documenté le plus proche d'une position, s'il est assez près."""
@@ -1434,7 +1698,8 @@ class RaceControlApp:
                   "auto_updates": self.auto_updates.get(),
                   "race_format": self.race_format.get(),
                   "race_duration": self.race_duration.get().strip()[:8],
-                  "invitation": self.invitation.get().strip()}
+                  "invitation": self.invitation.get().strip(),
+                  "sector_calibrations": self.sector_calibrations()}
         config.update({f"driver_{i}": name.get()[:32] for i, name in enumerate(self.names, 1)})
         try:
             path = self.config_file.with_suffix(".tmp")
