@@ -23,7 +23,7 @@ from qt_support import capture_errors, close_app, pump, qt_app, shown
 class FakeLocalTrial:
     """Deux flux distincts : recevoir une PS5 ne simule pas un envoi HTTPS."""
 
-    def __init__(self, engineer_fleet, data_dir, car_number=1, on_status=None):
+    def __init__(self, engineer_fleet, data_dir, car_number=1, on_status=None, on_note=None):
         from racecontrol.fleet import FleetMonitor
         from racecontrol.telemetry import TelemetryDiagnostics
 

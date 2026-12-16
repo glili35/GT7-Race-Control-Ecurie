@@ -312,3 +312,84 @@ def decrypt_sample(room: str, car: int, key: str, frame: dict) -> tuple[SimpleNa
         return SimpleNamespace(**_telemetry(data["telemetry"])), _age(data["age_ms"])
     except (ValueError, TypeError, KeyError, AttributeError, InvalidTag, UnicodeError, RecursionError, OverflowError):
         raise RelayProtocolError("Trame chiffrée invalide ou non authentifiée.") from None
+
+
+# --- Messages de l'ingénieur vers un pilote --------------------------------
+# Sous-clé distincte de celle des échantillons (autre « purpose ») : une même
+# session/séquence ne peut donc jamais réutiliser un nonce entre les deux sens.
+MAX_NOTE_CIPHERTEXT_BYTES = 2048
+
+
+def validate_note_frame(frame: dict, with_car: bool = False) -> dict:
+    expected = {"v", "op", "session", "sequence", "payload"}
+    if with_car:
+        expected.add("car")
+    if (not isinstance(frame, dict) or set(frame) != expected
+            or type(frame.get("v")) is not int or frame["v"] != PROTOCOL_VERSION
+            or frame.get("op") != "note"):
+        raise RelayProtocolError("Message relais invalide.")
+    validate_id(frame["session"])
+    _sequence(frame["sequence"])
+    if with_car:
+        validate_car(frame["car"])
+    _b64decode(frame["payload"], minimum=16, maximum=MAX_NOTE_CIPHERTEXT_BYTES)
+    return dict(frame)
+
+
+def validate_ack_frame(frame: dict, with_car: bool = False) -> dict:
+    expected = {"v", "op", "epoch", "id"}
+    if with_car:
+        expected.add("car")
+    if (not isinstance(frame, dict) or set(frame) != expected
+            or type(frame.get("v")) is not int or frame["v"] != PROTOCOL_VERSION
+            or frame.get("op") != "ack" or not isinstance(frame["epoch"], str)
+            or re.fullmatch(r"[0-9a-f]{16}", frame["epoch"]) is None
+            or type(frame["id"]) is not int or not 0 < frame["id"] < 2**53):
+        raise RelayProtocolError("Accusé de réception relais invalide.")
+    if with_car:
+        validate_car(frame["car"])
+    return dict(frame)
+
+
+def _note_context(room: str, car: int, key: str, session: str) -> bytes:
+    room, car, session = validate_id(room), validate_car(car), validate_id(session)
+    secret = _b64decode(validate_secret(key), minimum=32, maximum=32)
+    info = dumps_frame({"v": PROTOCOL_VERSION, "room": room, "car": car,
+                        "purpose": "GT7RC relay engineer notes"}).encode("utf-8")
+    return HKDF(algorithm=hashes.SHA256(), length=32, salt=bytes.fromhex(session), info=info).derive(secret)
+
+
+def _note_aad(room: str, car: int, session: str, sequence: int) -> bytes:
+    return dumps_frame({"v": PROTOCOL_VERSION, "room": room, "car": car, "op": "note",
+                        "session": session, "sequence": sequence}).encode("utf-8")
+
+
+def encrypt_note(room: str, car: int, key: str, session: str, sequence: int,
+                 epoch: str, notes: list) -> dict:
+    """Chiffre une livraison de messages ; une session/séquence ne sert qu'une fois."""
+    room, car, session = validate_id(room), validate_car(car), validate_id(session)
+    sequence = _sequence(sequence)
+    plaintext = dumps_frame({"epoch": epoch, "notes": notes}).encode("utf-8")
+    nonce = PROTOCOL_VERSION.to_bytes(4, "big") + sequence.to_bytes(8, "big")
+    encrypted = AESGCM(_note_context(room, car, key, session)).encrypt(
+        nonce, plaintext, _note_aad(room, car, session, sequence))
+    return validate_note_frame({"v": PROTOCOL_VERSION, "op": "note", "session": session,
+                                "sequence": sequence, "payload": _b64encode(encrypted)})
+
+
+def decrypt_note(room: str, car: int, key: str, frame: dict) -> tuple[str, list]:
+    """Authentifie et déchiffre ; retourne (époque, messages) à valider par NoteInbox."""
+    try:
+        room, car = validate_id(room), validate_car(car)
+        frame = validate_note_frame(frame)
+        sequence, session = frame["sequence"], frame["session"]
+        nonce = PROTOCOL_VERSION.to_bytes(4, "big") + sequence.to_bytes(8, "big")
+        raw = AESGCM(_note_context(room, car, key, session)).decrypt(
+            nonce, _b64decode(frame["payload"], minimum=16, maximum=MAX_NOTE_CIPHERTEXT_BYTES),
+            _note_aad(room, car, session, sequence))
+        data = loads_frame(raw.decode("utf-8"))
+        if not isinstance(data, dict) or set(data) != {"epoch", "notes"}:
+            raise RelayProtocolError("Contenu de message incorrect.")
+        return data["epoch"], data["notes"]
+    except (ValueError, TypeError, KeyError, AttributeError, InvalidTag, UnicodeError, RecursionError, OverflowError):
+        raise RelayProtocolError("Message chiffré invalide ou non authentifié.") from None

@@ -46,6 +46,10 @@ QLabel#version {{ color: {ACCENT}; font-weight: 700; padding: 3px 10px;
                   border: 1px solid #1f4d68; border-radius: 10px; background: #0f2a3b; }}
 QLabel#banner {{ background: #4a3511; color: #ffe2a3; font-weight: 700; padding: 8px;
                  border-radius: 8px; border: 1px solid #7a5a1d; }}
+QPushButton[quick="true"] {{ padding: 7px 9px; }}
+QFrame#pilotNote {{ background: #5a3a06; border: 2px solid #f59e0b; border-radius: 10px; }}
+QLabel#pilotNoteText {{ color: #fff3c4; font-size: 26pt; font-weight: 800; letter-spacing: 1px; }}
+QLabel#pilotNoteTime {{ color: #fcd34d; font-weight: 700; }}
 QFrame#updateBar {{ background: #103325; border: 1px solid #1d6a4c; border-radius: 8px; }}
 QLabel#updateMessage {{ color: #b9f6d6; font-weight: 700; }}
 QFrame#card {{ background: {PANEL}; border: 1px solid {BORDER}; border-radius: 12px; }}

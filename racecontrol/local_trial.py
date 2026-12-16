@@ -25,6 +25,7 @@ class LocalTrial:
         data_dir: Path,
         car_number: int = 1,
         on_status: Callable[[str], None] | None = None,
+        on_note: Callable[[str, float], None] | None = None,
     ) -> None:
         if type(car_number) is not int or not 1 <= car_number <= 4:
             raise ValueError("Le numéro de voiture doit être compris entre 1 et 4.")
@@ -32,6 +33,7 @@ class LocalTrial:
         self.data_dir = Path(data_dir)
         self.car_number = car_number
         self.on_status = on_status
+        self.on_note = on_note
         self.local_fleet = FleetMonitor(timeout_s=engineer_fleet.timeout_s,
                                         race_clock=getattr(engineer_fleet, "race_clock", None))
         self.local_fleet.set_sector_layout(getattr(engineer_fleet, "sector_layout", None))
@@ -79,6 +81,7 @@ class LocalTrial:
                     self.data_dir,
                     car_number=self.car_number,
                     on_status=self._emit,
+                    on_note=self.on_note,
                 )
                 self.pilot.start(ps5_ip, invitation=invitation, record=record)
                 self._running = True

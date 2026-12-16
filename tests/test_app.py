@@ -71,6 +71,39 @@ class AppIntegrationTests(unittest.TestCase):
         )
         return diagnostics
 
+    def test_engineer_note_buttons_target_cars_and_pilot_banner_shows_message(self):
+        from racecontrol.notes import NoteBoard
+        self.app.note_bar.show()
+        self.app.send_note("POUSSE")
+        self.assertIn("Ouvre la réception", self.app.note_status.text())
+        board = NoteBoard()
+        self.app.hub = SimpleNamespace(notes=board, send_note=board.send)
+        self.app.send_note("POUSSE")
+        self.assertEqual([len(board.pending(car)) for car in range(1, 5)], [1, 1, 1, 1])
+        self.app.note_target_combo.select_text(self.app.note_target_combo.values()[2])
+        self.app.names[1].set("ALICE")
+        self.assertEqual(self.app.note_target.get(), "Voiture 2 · ALICE")
+        self.app.note_entry.setText("  Rentre   au stand ")
+        self.app.send_note()
+        self.assertEqual(self.app.note_entry.text(), "")
+        self.assertEqual([n.text for n in board.pending(2)], ["POUSSE", "Rentre au stand"])
+        self.assertEqual(len(board.pending(1)), 1)
+        board.acknowledge(2, board.epoch, board.latest(2).id)
+        self.app.tick()
+        self.assertIn("V2 reçu ✓", self.app.note_status.text())
+        self.app.send_note("   ")
+        self.assertIn("vide", self.app.note_status.text())
+        self.app.hub = None
+        self.assertFalse(self.app.pilot_note.isVisible())
+        self.app.pilot_note_received("BOX CE TOUR", time.time())
+        self.app.tick()
+        pump()
+        self.assertTrue(shown(self.app.pilot_note))
+        self.assertEqual(self.app.pilot_note_text.text(), "BOX CE TOUR")
+        self.assertIn("Message de l'ingénieur : BOX CE TOUR", self.app.journal.toPlainText())
+        self.app.dismiss_pilot_note()
+        self.assertFalse(self.app.pilot_note.isVisible())
+
     def test_demo_populates_four_cards_without_starting_network_or_capture(self):
         with patch("racecontrol.app.EngineerHub") as hub, \
              patch("racecontrol.app.PilotSession") as pilot, \

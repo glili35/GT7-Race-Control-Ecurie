@@ -33,8 +33,11 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 
+from .notes import NoteBoard, NoteInbox
+
 PROTOCOL_VERSION = 1
 MAX_BODY = 16_384
+MAX_NOTES_BODY = 4_096
 SAMPLE_TTL_S = 1.0
 SEND_INTERVAL_S = 0.1
 NETWORK_TIMEOUT_S = 1.5
@@ -327,6 +330,14 @@ class _BoundedServer(http.server.ThreadingHTTPServer):
         pass
 
 
+def _notes_header(value):
+    """« époque:dernier_identifiant » envoyé par le pilote, ou None."""
+    if not isinstance(value, str):
+        return None
+    match = re.fullmatch(r'([0-9a-f]{16}):([0-9]{1,15})', value)
+    return None if match is None else (match.group(1), int(match.group(2)))
+
+
 class EngineerHub:
     """Récepteur HTTPS embarqué ; chaque invitation ne donne accès qu'à une voiture."""
     def __init__(self, callback: Callable[[int, SimpleNamespace], None], data_dir: Path,
@@ -343,6 +354,11 @@ class EngineerHub:
         self._running = False
         self._lock = threading.RLock()
         self._seen = {n: {} for n in range(1, 5)}
+        self.notes = NoteBoard()
+
+    def send_note(self, car_number: int, text: str):
+        """Message court pour un pilote, joint à la réponse de son prochain envoi."""
+        return self.notes.send(_car(car_number), text)
 
     def start(self):
         if self._server is not None:
@@ -362,6 +378,24 @@ class EngineerHub:
                 self.send_header('Content-Length', '0')
                 self.send_header('Connection', 'close')
                 self.end_headers()
+                self.close_connection = True
+
+            def _reply_notes(self, number, header):
+                """Réponse 200 : accusé du pilote pris en compte, messages encore en attente."""
+                epoch, last = header
+                if epoch == hub.notes.epoch:
+                    hub.notes.acknowledge(number, epoch, last)
+                else:
+                    last = 0
+                notes = [{'id': n.id, 'text': n.text} for n in hub.notes.pending(number, last)]
+                body = json.dumps({'epoch': hub.notes.epoch, 'notes': notes},
+                                  ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Content-Length', str(len(body)))
+                self.send_header('Connection', 'close')
+                self.end_headers()
+                self.wfile.write(body)
                 self.close_connection = True
 
             def do_POST(self):
@@ -445,7 +479,13 @@ class EngineerHub:
                     if session not in seen and len(seen) >= 16:
                         del seen[next(iter(seen))]
                     seen[session] = sequence
-                self._reply(204)
+                # Un pilote 0.15 ou ultérieur annonce son dernier message reçu ;
+                # les versions antérieures reçoivent la réponse habituelle.
+                notes_header = _notes_header(self.headers.get('X-GT7RC-Notes'))
+                if notes_header is None:
+                    self._reply(204)
+                else:
+                    self._reply_notes(number, notes_header)
 
         self._server = _BoundedServer((self._host, self.port), Handler, self._context)
         self.port = self._server.server_address[1]
@@ -601,8 +641,10 @@ def check_invitation(invitation: str) -> ConnectionCheck:
 
 class PilotLink:
     """Envoie le dernier échantillon à 10 Hz maximum, sans bloquer le thread UDP."""
-    def __init__(self, invitation: str, on_status: Callable[[str], None] | None = None):
+    def __init__(self, invitation: str, on_status: Callable[[str], None] | None = None,
+                 on_note: Callable[[str, float], None] | None = None):
         self._address = _parse_invitation(invitation)
+        self._inbox = NoteInbox(on_note)
         self.car_number = self._address['car']
         self._on_status = on_status
         self._status = None
@@ -667,11 +709,15 @@ class PilotLink:
             body = json.dumps(data, separators=(',', ':'), allow_nan=False).encode('utf-8')
             connection.request('POST', f'/v1/telemetry/{self.car_number}', body=body,
                                headers={'Content-Type': 'application/json',
-                                        'Authorization': 'Bearer ' + self._address['token']})
+                                        'Authorization': 'Bearer ' + self._address['token'],
+                                        'X-GT7RC-Notes': self._inbox.header()})
             response = connection.getresponse()
             status = response.status
-            response.read(1024)
+            answer = response.read(MAX_NOTES_BODY + 1)
             if status == 204:
+                return True
+            if status == 200:
+                self._receive_notes(answer)
                 return True
             if status == 401:
                 raise PermissionError('Invitation refusée')
@@ -684,6 +730,18 @@ class PilotLink:
         finally:
             connection.close()
             self._connection = None
+
+    def _receive_notes(self, raw):
+        """Messages de l'ingénieur joints à la réponse ; une réponse illisible est ignorée."""
+        try:
+            if len(raw) > MAX_NOTES_BODY:
+                raise ValueError('Réponse trop longue')
+            data = _load_json(raw)
+            if not isinstance(data, dict) or set(data) != {'epoch', 'notes'}:
+                raise ValueError('Réponse invalide')
+            self._inbox.receive(data['epoch'], data['notes'])
+        except (ValueError, TypeError, UnicodeError, RecursionError):
+            pass
 
     def _run(self):
         self._notify('En attente des données PS5')
