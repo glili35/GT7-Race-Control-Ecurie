@@ -14,8 +14,8 @@ import threading
 import time
 from types import SimpleNamespace
 
-from PySide6.QtCore import QRectF, Qt, QTimer
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtCore import QRectF, Qt, QTimer, QUrl
+from PySide6.QtGui import QColor, QDesktopServices, QPainter, QPen
 from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
                                QLineEdit, QMainWindow, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy,
                                QTabWidget, QVBoxLayout, QWidget)
@@ -26,7 +26,8 @@ from racecontrol.fleet import FleetMonitor
 from racecontrol.race_plan import RaceClock
 from racecontrol.laps_view import LapsPanel, lap_text, live_split_text
 from racecontrol.telemetry_view import TelemetryPanel, engine_line
-from racecontrol.session_view import CornersPanel, SessionPanel
+from racecontrol.session_view import CORNER_METRICS, CornersPanel, SessionPanel
+from racecontrol.report import build_report, save_report
 from racecontrol.runtime import PilotSession
 from racecontrol.notes import QUICK_MESSAGES, MAX_TEXT
 from racecontrol import sectors as sector_data
@@ -545,7 +546,8 @@ class RaceControlApp:
                                     on_calibrate=self.open_sector_calibration)
         self.sector_info = self.laps_panel.sector_info
         self.telemetry_panel = TelemetryPanel()
-        self.session_panel = SessionPanel(sessions_dir=self.data_dir / "sessions", log=self.log)
+        self.session_panel = SessionPanel(sessions_dir=self.data_dir / "sessions", log=self.log,
+                                          on_report=self.export_report)
         self.corners_panel = CornersPanel()
         self._event_log = None
         self.event_count = 0
@@ -1031,7 +1033,7 @@ class RaceControlApp:
 
     def _hub_stopped(self):
         self.hub = None
-        self.fleet.reset()
+        self.end_session()
         self.hub_button.setText("Ouvrir la réception")
         self.hub_status.set("Réception fermée")
 
@@ -1127,7 +1129,7 @@ class RaceControlApp:
         if not url:
             messagebox.showinfo("Relais", "Renseigne l'adresse du relais de l'équipe. Pour un essai sur ce PC, utilise Relais local dans Poste pilote.", parent=self.root)
             return
-        self.fleet.reset()
+        self.end_session()
         fleet = self.fleet
         self.hub_status.set("Connexion au relais…")
 
@@ -1154,7 +1156,7 @@ class RaceControlApp:
     def _relay_stopped(self):
         self.relay_engineer = None
         self.relay_button.setText("Connecter le relais")
-        self.fleet.reset()
+        self.end_session()
         self.hub_status.set("Relais déconnecté")
         self.network_hint.setText("Relais déconnecté")
 
@@ -1240,7 +1242,7 @@ class RaceControlApp:
         self.work(start, started)
 
     def _pilot_stopped(self):
-        self.fleet.reset()
+        self.end_session()
         self.pilot_button.setText("Connecter la PS5")
         self.pilot_status.set("Connexion arrêtée · session CSV fermée")
         self.link_status.set("Transmission ingénieur arrêtée")
@@ -2064,6 +2066,33 @@ class RaceControlApp:
                 elif local.has_data:
                     self.trial_status.set("Signal PS5 interrompu · aucune ancienne donnée présentée comme récente")
 
+    def build_report(self):
+        names = [n.get() for n in self.names]
+        tables = {key: self.fleet.corner_table(key) for key in CORNER_METRICS.values()}
+        circuit = "Démonstration" if self.demo else self.circuit.get()
+        return build_report(self.fleet.snapshots(), names, events=self.fleet.all_events(),
+                            corner_tables=tables, circuit=circuit)
+
+    def export_report(self, *, open_file=True):
+        """Rapport de fin de course en page HTML autonome, dans le dossier des sessions."""
+        try:
+            path = save_report(self.data_dir / "sessions", self.build_report())
+        except OSError as exc:
+            self.session_panel.report_status.set("Rapport impossible : " + str(exc))
+            self.log("Rapport de fin de course non enregistré : " + str(exc))
+            return None
+        self.session_panel.report_status.set(f"Rapport : {path.name}")
+        self.log("Rapport de fin de course : " + str(path))
+        if open_file:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
+        return path
+
+    def end_session(self):
+        """Fin de séance : rapport enregistré automatiquement s'il y a des tours, puis remise à zéro."""
+        if not self.demo and not self._closing and any(s.lap_history for s in self.fleet.snapshots()):
+            self.export_report(open_file=False)
+        self.fleet.reset()
+
     def refresh_session(self, cars, names):
         log = self.fleet.session_log
         if log is not self._event_log:
@@ -2213,6 +2242,8 @@ class RaceControlApp:
         if not self._closing and getattr(self.updates, "auto_ready", False):
             # Décidé avant la fermeture : une capture en cours empêche l'installation.
             self._install_on_exit = self.update_install_blocker() is None
+        if not self._closing and not self.demo and any(s.lap_history for s in self.fleet.snapshots()):
+            self.export_report(open_file=False)  # Fermeture en fin de course : rien n'est perdu.
         self._closing = True
         if self.updates is not None:
             self.updates.request_close()

@@ -6,7 +6,7 @@ from pathlib import Path
 import time
 
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QPushButton, QVBoxLayout, QWidget
 
 from .laps_view import fill_row, lap_text, make_table
 from .qtui import Combo, StringVar, bound_label, text_label
@@ -89,7 +89,7 @@ class SessionPanel(QWidget):
     EVENTS = (("time", "Heure", 80), ("car", "Voiture", 140), ("lap", "Tour", 60),
               ("kind", "Événement", 190), ("detail", "Détail", 300))
 
-    def __init__(self, parent=None, *, sessions_dir: Path, log=None):
+    def __init__(self, parent=None, *, sessions_dir: Path, log=None, on_report=None):
         super().__init__(parent)
         self.setObjectName("page")
         self.recorder = EventRecorder(sessions_dir, log)
@@ -101,6 +101,18 @@ class SessionPanel(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(14, 14, 14, 14)
         layout.setSpacing(8)
+        bar = QHBoxLayout()
+        bar.addWidget(text_label("Rapport de fin de course : tours, relais, consommation, secteurs, virages "
+                                 "et événements dans une page à ouvrir ou envoyer. Enregistré aussi "
+                                 "automatiquement à l'arrêt de la réception.", muted=True, wrap=True), 1)
+        self.report_status = StringVar("")
+        bar.addWidget(bound_label(self.report_status, muted=True))
+        self.report_button = QPushButton("Rapport de fin de course")
+        self.report_button.setProperty("primary", True)
+        if on_report is not None:
+            self.report_button.clicked.connect(lambda: on_report())
+        bar.addWidget(self.report_button)
+        layout.addLayout(bar)
         top = QHBoxLayout()
         top.setSpacing(16)
         left, right = QVBoxLayout(), QVBoxLayout()

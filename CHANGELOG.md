@@ -1,5 +1,28 @@
 # Historique
 
+## 0.15.0 Test
+
+- **Messages ingénieur → pilote** : boutons rapides et message libre, pour une
+  voiture ou toutes ; bandeau bien visible côté pilote, accusé de réception
+  côté ingénieur. En connexion directe, les messages repartent dans la réponse
+  HTTPS de la télémétrie ; par le relais, ils sont chiffrés de bout en bout
+  (AES-GCM, clé dérivée par voiture) et ne sont transmis qu'aux pilotes qui les
+  annoncent. Un pilote ou un ingénieur 0.14 continue de fonctionner sans eux.
+- **Arrêts au stand et relais** détectés : voiture immobile dont le carburant
+  remonte (pneus changés déduits du refroidissement), durée, carburant ajouté,
+  temps perdu estimé sur les tours autour de l'arrêt, relais avec tours,
+  meilleur tour, moyenne et carburant utilisé. Nouvel onglet **Séance**.
+- **Fil des événements par séance** : tête-à-queue (vitesse de lacet), sortie
+  de piste (écart à la trajectoire du circuit), blocage de roue, patinage,
+  arrêts, meilleurs tours ; filtre par type et enregistrement CSV.
+- **Analyse virage par virage** : vitesse d'entrée, mini, de sortie et début du
+  freinage pour chaque virage numéroté, dernier passage et meilleur de la
+  séance, meilleur pilote en vert. Nouvel onglet **Virages**.
+- **Rapport de fin de course** HTML autonome (aucune ressource externe),
+  enregistré dans le dossier des sessions, aussi à l'arrêt de la réception et à
+  la fermeture.
+- La vitesse angulaire GT7 est décodée et transmise à l'ingénieur.
+
 ## 0.14.0 Test
 
 - **Nouvelle interface Qt** : l'application passe de Tkinter à Qt (PySide6).

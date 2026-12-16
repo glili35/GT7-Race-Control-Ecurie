@@ -149,6 +149,30 @@ class AppIntegrationTests(unittest.TestCase):
         self.app.tick()
         self.assertEqual(self.app.session_panel.events, [])
 
+    def test_report_button_opens_page_and_stopping_saves_report_automatically(self):
+        fleet = self.app.fleet
+        t = 0.0
+        for lap, last in ((1, 0), (2, 0), (3, 91_000), (4, 90_500)):
+            for _ in range(5):
+                t += 0.5
+                fleet.ingest(1, SimpleNamespace(speed_kmh=150.0, current_lap=lap, last_lap_ms=last, flags=1,
+                                                fuel_level=50.0, fuel_capacity=100.0), now=t)
+        self.assertTrue(fleet.snapshots(now=t)[0].lap_history)
+        with patch("racecontrol.app.QDesktopServices.openUrl") as opened:
+            self.app.session_panel.report_button.click()
+        opened.assert_called_once()
+        reports = list((self.profile / "sessions").glob("rapport_*.html"))
+        self.assertEqual(len(reports), 1)
+        self.assertIn("Rapport de fin de course", reports[0].read_text(encoding="utf-8"))
+        self.assertIn(reports[0].name, self.app.session_panel.report_status.get())
+        for path in reports:
+            path.unlink()
+        with patch("racecontrol.app.QDesktopServices.openUrl") as opened:
+            self.app._hub_stopped()
+        opened.assert_not_called()
+        self.assertEqual(len(list((self.profile / "sessions").glob("rapport_*.html"))), 1)
+        self.assertFalse(fleet.snapshots()[0].lap_history)
+
     def test_demo_populates_four_cards_without_starting_network_or_capture(self):
         with patch("racecontrol.app.EngineerHub") as hub, \
              patch("racecontrol.app.PilotSession") as pilot, \

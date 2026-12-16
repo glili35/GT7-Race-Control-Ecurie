@@ -104,6 +104,19 @@ ancien cache, les identifiants de variantes distincts, les données invalides,
 la résolution des ressources dans un EXE gelé et l'affichage sous miroir et
 rotation. Les résultats du CI de 0.9 et l'essai utilisateur restent à confirmer.
 
+## Messages, séance et rapport — version 0.15.0 Test
+
+Contrôles automatisés : livraison des messages en connexion directe (quatre
+emplacements, accusé de réception, aucun doublon) et par un vrai relais local
+(chiffrement, message envoyé avant la connexion du pilote) ; arrêts, relais,
+temps perdu, tête-à-queue, blocage, patinage, sortie de piste et virages sur des
+mesures synthétiques ; rapport HTML sans ressource externe et noms échappés.
+
+Restent à valider avec une vraie PS5 : les seuils de détection (rotation
+2,2 rad/s, 20 m de la trajectoire, glissement de 25 %), la reconnaissance d'un
+vrai arrêt au stand GT7 (ravitaillement progressif, pneus seuls), et la lisibilité
+du bandeau de message pendant le pilotage.
+
 ## Contrôles automatisés
 
 Le workflow Windows construit le commit de la branche, démarre l'exécutable
