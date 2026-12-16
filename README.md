@@ -1,4 +1,4 @@
-# GT7 Race Control Écurie — 0.13.0 Test
+# GT7 Race Control Écurie — 0.14.0 Test
 
 Un mur des stands pour suivre **quatre pilotes GT7** en même temps, chacun avec
 sa PlayStation et son PC Windows : télémétrie en direct, stratégie carburant
@@ -10,7 +10,7 @@ pilote, un mur des stands et une démonstration clairement identifiée.
 
 ## Installer sur Windows
 
-1. Télécharger [l'installateur Windows 0.13.0 Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/download/test-v0.13.0/GT7-Race-Control-Ecurie-Setup-0.13.0-test.exe).
+1. Télécharger [l'installateur Windows 0.14.0 Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/download/test-v0.14.0/GT7-Race-Control-Ecurie-Setup-0.14.0-test.exe).
 2. Le lancer (Windows peut avertir que l'installateur n'est pas signé :
    **Informations complémentaires** puis **Exécuter quand même**).
 3. Ouvrir **GT7 Race Control Écurie (Test)** depuis le menu Démarrer.
@@ -18,7 +18,7 @@ pilote, un mur des stands et une démonstration clairement identifiée.
 Python et les bibliothèques sont inclus : aucune installation séparée n'est
 nécessaire. L'installation se fait dans le profil de l'utilisateur, sans droits
 administrateur. L'archive `Portable` de la
-[publication Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/tag/test-v0.13.0)
+[publication Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/tag/test-v0.14.0)
 permet aussi un lancement sans installation (extraire tout le ZIP).
 
 Depuis 0.10, la mise à jour est automatique. Depuis 0.8.1 ou 0.9, le bouton
@@ -41,6 +41,12 @@ L'option peut être désactivée dans l'onglet **Mises à jour**, qui permet
 toujours une recherche manuelle. Les sessions, circuits, invitations et
 réglages sont conservés. Une nouvelle version n'est publiée qu'après les tests
 automatiques, la construction et l'installation vérifiée sur Windows.
+
+## Nouveautés de 0.14
+
+- **Interface entièrement refaite avec Qt** : plus moderne et plus fluide,
+  carte lissée, fiches voiture plus lisibles. Rien ne change dans le
+  fonctionnement ni dans les réglages.
 
 ## Nouveautés de 0.13
 
@@ -269,7 +275,8 @@ L'ancienne interface V4 conserve son propre comportement de configuration.
 
 ## Développement
 
-Python 3.12 et Tkinter sont utilisés pour le développement et la compilation.
+Python 3.12 et Qt for Python (PySide6) sont utilisés pour le développement et la
+compilation. Les tests d'interface tournent sans écran (plateforme Qt « offscreen »).
 
 ```powershell
 py -3.12 -m venv .venv

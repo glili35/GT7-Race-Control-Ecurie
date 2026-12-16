@@ -1,4 +1,4 @@
-"""Cartes et repères embarqués dans une vraie fenêtre Tk, sans réseau ni PS5.
+"""Cartes et repères embarqués dans une vraie fenêtre Qt, sans réseau ni PS5.
 
 Les ressources du logiciel sont réelles ; le profil et l'ancien cache de bordures
 sont exclusivement temporaires. Ces contrôles ne certifient pas une numérotation
@@ -6,16 +6,16 @@ officielle des circuits et ne déduisent aucun virage de leur géométrie.
 """
 from __future__ import annotations
 
-import gc
 import json
 import os
 from pathlib import Path
 import tempfile
 import time
-import tkinter as tk
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+
+from qt_support import capture_errors, close_app, pump, qt_app, shown
 
 
 SPA = "Circuit de Spa-Francorchamps"
@@ -28,14 +28,7 @@ LAGO_FULL = "Autodrome Lago Maggiore - Full Course"
 class AppCircuitsV09Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        try:
-            probe = tk.Tk()
-            probe.withdraw()
-            probe.destroy()
-            del probe
-            gc.collect()
-        except tk.TclError as exc:
-            raise unittest.SkipTest("Affichage Tk indisponible : utiliser Xvfb ou un bureau Windows.") from exc
+        qt_app()
         from racecontrol.app import RaceControlApp
         from racecontrol.fleet import FleetMonitor
         cls.App, cls.Fleet = RaceControlApp, FleetMonitor
@@ -54,16 +47,15 @@ class AppCircuitsV09Tests(unittest.TestCase):
                                         side_effect=AssertionError("Aucun téléchargement attendu pour ces cartes")))
         for method in ("showerror", "showwarning", "showinfo"):
             self.boxes[method] = self.guard(patch("racecontrol.app.messagebox." + method))
-        self.root = tk.Tk()
-        self.root.withdraw()
-        self.root.report_callback_exception = lambda kind, value, trace: self.errors.append(value)
-        self.app = self.App(self.root)
+        self.errors = capture_errors(self)
+        self.app = self.App()
+        self.root = self.app.root
         self.app.fleet = self.Fleet(timeout_s=60)
-        self.root.geometry("1280x900")
-        self.root.deiconify()
-        self.wait_for(lambda: self.app.canvas.winfo_ismapped()
-                      and self.app.canvas.winfo_width() > 20
-                      and self.app.canvas.winfo_height() > 20)
+        self.root.resize(1280, 900)
+        self.root.show()
+        self.wait_for(lambda: shown(self.app.canvas)
+                      and self.app.canvas.width() > 20
+                      and self.app.canvas.height() > 20)
 
     def guard(self, patcher):
         value = patcher.start()
@@ -72,29 +64,19 @@ class AppCircuitsV09Tests(unittest.TestCase):
 
     def cleanup(self):
         try:
-            if self.root is not None:
-                for timer in self.root.tk.call("after", "info"):
-                    self.root.after_cancel(timer)
-                if self.app is not None and not self.app.closed:
-                    self.app.close()
-                elif self.root.winfo_exists():
-                    self.root.destroy()
-        except tk.TclError:
-            pass
+            close_app(self.app)
         finally:
             self.app = self.root = None
             for patcher in reversed(self.patchers):
                 patcher.stop()
             self.patchers.clear()
             self.boxes.clear()
-            self.errors.clear()
             self.directory.cleanup()
-            gc.collect()
 
     def wait_for(self, predicate, timeout=5):
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
-            self.root.update()
+            pump()
             self.assertFalse(self.errors, str(self.errors))
             if predicate():
                 return
@@ -102,10 +84,10 @@ class AppCircuitsV09Tests(unittest.TestCase):
         self.fail("La fenêtre de carte n'a pas atteint son état attendu")
 
     def render(self):
-        self.root.update()
+        pump()
         self.app.draw_track()
         self.app.draw_cars(self.app.fleet.snapshots())
-        self.root.update_idletasks()
+        pump()
         self.assertFalse(self.errors, str(self.errors))
 
     def select(self, name):
@@ -184,7 +166,7 @@ class AppCircuitsV09Tests(unittest.TestCase):
         self.assertTrue(self.app.centerline)
         self.assertEqual(self.labels(), list(range(1, 20)))
         self.assertIn("Carte embarquée", self.app.circuit_status.get())
-        self.assertEqual(str(self.app.download_circuit_button.cget("state")), "normal")
+        self.assertEqual(self.app.download_circuit_button.isEnabled(), True)
         lines = self.track_lines()
         self.assertEqual(len(lines), 1)
         pixels = self.app.canvas.coords(lines[0])
@@ -216,10 +198,10 @@ class AppCircuitsV09Tests(unittest.TestCase):
         self.render()
         original_line = self.app.canvas.coords(self.track_lines()[0])
         raw_before = self.app.fleet.snapshots(now=observed + 1)
-        width, height = self.app.canvas.winfo_width(), self.app.canvas.winfo_height()
+        width, height = self.app.canvas.width(), self.app.canvas.height()
         self.app.mirror_horizontal.set(True)
         self.render()
-        self.assertEqual((self.app.canvas.winfo_width(), self.app.canvas.winfo_height()),
+        self.assertEqual((self.app.canvas.width(), self.app.canvas.height()),
                          (width, height), "Comparer le miroir sur un canevas de taille identique")
         mirrored_line = self.app.canvas.coords(self.track_lines()[0])
         self.assertEqual(len(original_line), len(mirrored_line))
@@ -246,7 +228,7 @@ class AppCircuitsV09Tests(unittest.TestCase):
         self.assertIsNone(self.app.transform)
         self.assertIn("Carte non disponible", self.app.circuit_status.get())
         self.assertIn("Virages non documentés", self.app.map_info.get())
-        self.assertEqual(str(self.app.download_circuit_button.cget("state")), "disabled")
+        self.assertEqual(self.app.download_circuit_button.isEnabled(), False)
         self.download.assert_not_called()
 
     def test_reverse_configuration_renumbers_the_forward_corners_in_driving_order(self):
@@ -262,7 +244,7 @@ class AppCircuitsV09Tests(unittest.TestCase):
         self.assertEqual(sorted(reverse.values()), sorted(forward.values()))
         self.assertEqual(reverse[1], forward[17])
         self.assertIn("repris d'un autre tracé", self.app.map_info.get())
-        self.assertEqual(str(self.app.download_circuit_button.cget("state")), "disabled")
+        self.assertEqual(self.app.download_circuit_button.isEnabled(), False)
         self.download.assert_not_called()
 
     def test_sugo_keeps_fourteen_documented_anchors_and_displays_unconfirmed_coverage(self):
@@ -285,14 +267,14 @@ class AppCircuitsV09Tests(unittest.TestCase):
         self.assertFalse(self.labels())
         self.assertTrue(self.app.points)
         self.assertIn("aucune numérotation de circuit réel", self.app.map_info.get())
-        self.assertEqual(str(self.app.download_circuit_button.cget("state")), "disabled")
+        self.assertEqual(self.app.download_circuit_button.isEnabled(), False)
         self.app.toggle_demo()
         self.render()
         self.assertFalse(self.app.demo)
         self.assertEqual(self.app.centerline, original_line)
         self.assertEqual(self.app.corners, original_corners)
         self.assertEqual(self.labels(), list(range(1, 20)))
-        self.assertEqual(str(self.app.download_circuit_button.cget("state")), "normal")
+        self.assertEqual(self.app.download_circuit_button.isEnabled(), True)
         self.assertIsNone(self.app.pilot)
         self.assertIsNone(self.app.hub)
         self.download.assert_not_called()
@@ -304,12 +286,12 @@ class AppCircuitsV09Tests(unittest.TestCase):
         self.select(SPA)
         footer = self.app.map_info.get()
         x, y = self.app.canvas.coords("turn-label-1")
-        self.app.canvas.event_generate("<Motion>", x=0, y=0)
-        self.root.update()
-        self.app.canvas.event_generate("<Motion>", x=round(x), y=round(y))
+        self.app.canvas.hover_at(0, 0)
+        pump()
+        self.app.canvas.hover_at(round(x), round(y))
         self.wait_for(lambda: "La Source" in self.app.map_info.get())
         self.assertIn("Virage 1", self.app.map_info.get())
-        self.app.canvas.event_generate("<Motion>", x=0, y=0)
+        self.app.canvas.hover_at(0, 0)
         self.wait_for(lambda: self.app.map_info.get() == footer)
 
     def pilot_labels(self):
@@ -318,8 +300,8 @@ class AppCircuitsV09Tests(unittest.TestCase):
                       if canvas.type(item) == "text")
 
     def test_pilot_tab_shows_the_same_turn_numbers_and_the_corner_the_car_is_in(self):
-        self.app.tabs.select(self.app.pilot_tab)
-        self.wait_for(lambda: self.app.pilot_canvas.winfo_width() > 100)
+        self.app.select_tab(self.app.pilot_tab)
+        self.wait_for(lambda: self.app.pilot_canvas.width() > 100)
         self.select(SPA)
         self.wait_for(lambda: self.pilot_labels() == list(range(1, 20)))
         self.assertIsNotNone(self.app.pilot_transform)
@@ -331,7 +313,7 @@ class AppCircuitsV09Tests(unittest.TestCase):
             fuel_level=50., fuel_capacity=100., current_lap=2, flags=1,
         ), now=time.monotonic())
         self.app.tick()
-        self.root.update()
+        pump()
         self.assertIn("VIRAGE 1", self.app.pilot_corner.get())
         self.assertIn("La Source", self.app.pilot_corner.get())
         self.assertTrue(self.app.pilot_canvas.find_withtag("cars"))
@@ -344,8 +326,8 @@ class AppCircuitsV09Tests(unittest.TestCase):
         self.assertEqual(self.app.pilot_corner.get(), "")
 
     def test_pilot_circuit_choice_is_shared_with_the_engineer_map(self):
-        self.app.circuit.set(SUGO)
-        self.app.pilot_circuit_combo.event_generate("<<ComboboxSelected>>")
+        self.app.pilot_circuit_combo.select_text(SUGO)
+        self.assertEqual(self.app.circuit.get(), SUGO)
         self.render()
         self.assertEqual(len(self.app.corners), 14)
         self.assertEqual(self.labels(), list(range(1, 15)))

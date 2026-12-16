@@ -1,17 +1,17 @@
-"""Garde d'installation et fermeture au niveau de l'application Tk complète."""
+"""Garde d'installation et fermeture au niveau de l'application Qt complète."""
 from __future__ import annotations
 
 import csv
-import gc
 import os
 import tempfile
 import threading
 import time
-import tkinter as tk
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
+
+from qt_support import pump, qt_app
 
 
 class FakeUpdateLifecycle:
@@ -33,12 +33,7 @@ class FakeUpdateLifecycle:
 class UpdateAppTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        try:
-            probe = tk.Tk()
-            probe.withdraw()
-            probe.destroy()
-        except tk.TclError as exc:
-            raise unittest.SkipTest("Affichage Tk indisponible : lancer avec Xvfb ou sur un bureau Windows.") from exc
+        qt_app()
         from racecontrol.app import RaceControlApp
         from racecontrol.runtime import PilotSession
         from racecontrol.telemetry.csv_recorder import GT7CSVRecorder
@@ -59,10 +54,9 @@ class UpdateAppTests(unittest.TestCase):
         self.environment.start()
         self.errors = patch("racecontrol.app.messagebox.showerror")
         self.errors.start()
-        self.root = tk.Tk()
-        self.root.withdraw()
-        self.app = self.App(self.root)
-        self.root.update_idletasks()
+        self.app = self.App()
+        self.root = self.app.root
+        pump()
 
     def tearDown(self):
         try:
@@ -73,21 +67,18 @@ class UpdateAppTests(unittest.TestCase):
         finally:
             self.app = None
             self.root = None
-            # Les variables et widgets Tk doivent être libérés sur le thread
-            # principal, avant qu'un prochain worker réseau ne déclenche le GC.
-            gc.collect()
+            pump()
             self.errors.stop()
             self.environment.stop()
             self.temp.cleanup()
 
     def _cancel_timers(self):
-        for timer in self.root.tk.call("after", "info"):
-            self.root.after_cancel(timer)
+        """Les nouvelles tentatives de fermeture programmées sont sans effet une fois fermé."""
 
     def wait_for(self, predicate):
         deadline = time.monotonic() + 2
         while time.monotonic() < deadline:
-            self.root.update()
+            pump()
             if predicate():
                 return
             time.sleep(0.005)
@@ -176,7 +167,7 @@ class UpdateAppTests(unittest.TestCase):
         self.assertTrue(self.app._closing)
         self.assertTrue(updates.cancel_requested.is_set())
         self.assertFalse(self.app.closed)
-        self.assertTrue(self.root.winfo_exists())
+        self.assertFalse(self.root.allow_close)
         self.app.work(executed.set, lambda _: None)
         self.assertFalse(executed.is_set())
         self.assertFalse(self.app.busy)

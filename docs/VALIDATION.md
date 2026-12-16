@@ -47,7 +47,7 @@ autorité de test explicitement reconnue, avec vérification du nom du serveur.
 L'essai local vérifie la capture, le chiffrement, le relais puis l'ingénieur sans
 copie directe vers la flotte distante. Les tests utilisent une capture contrôlée
 et des profils temporaires ; ils ne constituent pas un essai avec une PS5 réelle.
-L'interface Tk couvre aussi le démarrage et l'arrêt du relais, la copie et la
+L'interface Qt couvre aussi le démarrage et l'arrêt du relais, la copie et la
 rotation des invitations, ainsi que les blocages pendant une mise à jour.
 
 Les tests de séance vérifient les pauses, chargements, retours hors piste,

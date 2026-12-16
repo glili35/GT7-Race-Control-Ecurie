@@ -5,13 +5,15 @@ import json
 import os
 import tempfile
 import time
-import tkinter as tk
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from racecontrol.fleet import CarSnapshot
+
+from qt_support import close_app, qt_app
+from racecontrol.laps_view import table_values
 
 
 class HelperTests(unittest.TestCase):
@@ -45,12 +47,7 @@ class HelperTests(unittest.TestCase):
 class RaceUiTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        try:
-            probe = tk.Tk()
-            probe.withdraw()
-            probe.destroy()
-        except tk.TclError as exc:
-            raise unittest.SkipTest("Affichage Tk indisponible : lancer avec Xvfb ou sur un bureau Windows.") from exc
+        qt_app()
         from racecontrol.app import RaceControlApp
         cls.App = RaceControlApp
 
@@ -65,16 +62,11 @@ class RaceUiTests(unittest.TestCase):
             guard = patch("racecontrol.app.messagebox." + target)
             self.addCleanup(guard.stop)
             setattr(self, target, guard.start())
-        self.root = tk.Tk()
-        self.root.withdraw()
-        self.app = self.App(self.root)
+        self.app = self.App()
         self.addCleanup(self._close)
 
     def _close(self):
-        for timer in self.root.tk.call("after", "info"):
-            self.root.after_cancel(timer)
-        if not self.app.closed:
-            self.app.close()
+        close_app(self.app)
 
     def test_timed_race_clock_start_resync_stop(self):
         self.app.race_duration.set("45")
@@ -109,9 +101,7 @@ class RaceUiTests(unittest.TestCase):
         saved = json.loads(self.app.config_file.read_text(encoding="utf-8"))
         self.assertEqual((saved["race_format"], saved["race_duration"]), ("Durée fixe", "90"))
         self._close()
-        self.root = tk.Tk()
-        self.root.withdraw()
-        self.app = self.App(self.root)
+        self.app = self.App()
         self.assertEqual(self.app.fleet.race_clock.duration_s, 5400)
 
     def test_laps_tab_lists_laps_and_exports_csv(self):
@@ -124,10 +114,10 @@ class RaceUiTests(unittest.TestCase):
         self.app.fleet.ingest(2, packet(3, 90_500), now=now - 1)
         self.app.tick()
         panel = self.app.laps_panel
-        rows = [panel.summary.item(i, "values") for i in panel.summary.get_children()]
+        rows = table_values(panel.summary)
         self.assertEqual(rows[1][2], "2")
         self.assertEqual(rows[1][4], "1:30.500")
-        history = [panel.history.item(i, "values") for i in panel.history.get_children()]
+        history = table_values(panel.history)
         self.assertEqual([r[0] for r in history], ["2", "1"])
         self.assertEqual(history[0][2], "★ 1:30.500")
         path = panel.export_csv()
@@ -146,19 +136,19 @@ class RaceUiTests(unittest.TestCase):
 
     def test_gt7_telemetry_tab_and_engine_line(self):
         self.app.toggle_demo()
-        self.app.tabs.select(self.app.telemetry_panel)
+        self.app.select_tab(self.app.telemetry_panel)
         self.app.tick()
         table = self.app.telemetry_panel.table
-        rows = {table.item(i, "values")[0]: table.item(i, "values") for i in table.get_children()}
+        rows = {values[0]: values for values in table_values(table)}
         self.assertIn("°C", rows["Température d'eau"][1])
         self.assertIn("bar", rows["Turbo"][2])
         self.assertIn("tr/min", rows["Témoin de passage"][3])
-        self.assertIn("EAU", self.app.cards[1].engine.cget("text"))
+        self.assertIn("EAU", self.app.cards[1].engine.text())
         self.app.toggle_demo()
         self.app.tick()
-        rows = {table.item(i, "values")[0]: table.item(i, "values") for i in table.get_children()}
+        rows = {values[0]: values for values in table_values(table)}
         self.assertEqual(rows["Turbo"][1], "hors ligne")
-        self.assertEqual(self.app.cards[1].engine.cget("text"), "")
+        self.assertEqual(self.app.cards[1].engine.text(), "")
 
     def test_export_without_laps_is_refused(self):
         self.app.tick()

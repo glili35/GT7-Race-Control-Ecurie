@@ -6,8 +6,10 @@ lisibles. Certaines voitures ou situations renvoient des valeurs constantes
 """
 from __future__ import annotations
 
-import tkinter as tk
-from tkinter import ttk
+from PySide6.QtWidgets import QVBoxLayout, QWidget
+
+from .laps_view import fill_row, make_table
+from .qtui import text_label
 
 MUTED = "#8fa3b8"
 WHEELS = ("AvG", "AvD", "ArG", "ArD")
@@ -106,43 +108,41 @@ ROWS = (
 )
 
 
-class TelemetryPanel(ttk.Frame):
-    def __init__(self, parent):
-        super().__init__(parent, padding=12)
-        ttk.Label(self, text="TÉLÉMÉTRIE GRAN TURISMO 7", font=("Segoe UI", 14, "bold")).pack(anchor="w")
-        ttk.Label(self, text="Toutes les informations envoyées par le jeu pour chaque voiture. "
-                             "Les postes pilotes doivent utiliser 0.11 ou ultérieure pour transmettre "
-                             "les données moteur et châssis. Certaines valeurs (températures d'eau et "
-                             "d'huile) peuvent rester constantes selon la voiture.",
-                  foreground=MUTED, wraplength=1150).pack(anchor="w", pady=(4, 10))
-        frame = ttk.Frame(self)
-        frame.pack(fill="both", expand=True)
-        self.table = ttk.Treeview(frame, columns=("label", "1", "2", "3", "4"), show="headings",
-                                  selectmode="none")
-        self.table.heading("label", text="Mesure")
-        self.table.column("label", width=330, anchor="w", stretch=False)
-        for n in range(1, 5):
-            self.table.heading(str(n), text=f"Voiture {n}")
-            self.table.column(str(n), width=200, anchor="center")
-        self.table.tag_configure("section", foreground="#7dd3fc", font=("Segoe UI", 10, "bold"))
-        scroll = ttk.Scrollbar(frame, orient="vertical", command=self.table.yview)
-        self.table.configure(yscrollcommand=scroll.set)
-        self.table.pack(side="left", fill="both", expand=True)
-        scroll.pack(side="right", fill="y")
-        self._items = []
+class TelemetryPanel(QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName("page")
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(14, 14, 14, 14)
+        layout.setSpacing(8)
+        layout.addWidget(text_label("TÉLÉMÉTRIE GRAN TURISMO 7", role="subheading"))
+        layout.addWidget(text_label("Toutes les informations envoyées par le jeu pour chaque voiture. "
+                                    "Les postes pilotes doivent utiliser 0.11 ou ultérieure pour transmettre "
+                                    "les données moteur et châssis. Certaines valeurs (températures d'eau et "
+                                    "d'huile) peuvent rester constantes selon la voiture.", muted=True, wrap=True))
+        columns = (("label", "Mesure", 330),) + tuple((str(n), f"Voiture {n}", 200) for n in range(1, 5))
+        self.table = make_table(columns, stretch_from=1)
+        self.table.setAlternatingRowColors(False)
+        layout.addWidget(self.table, 1)
+        self._rows = []   # Indice de ligne de chaque mesure.
         section = None
+        row = 0
         for row_section, label, _ in ROWS:
             if row_section != section:
                 section = row_section
-                self.table.insert("", "end", values=(section, "", "", "", ""), tags=("section",))
-            self._items.append(self.table.insert("", "end", values=(label, "—", "—", "—", "—")))
+                self.table.insertRow(row)
+                fill_row(self.table, row, (section, "", "", "", ""), color="#7dd3fc", bold=True)
+                row += 1
+            self.table.insertRow(row)
+            fill_row(self.table, row, (label, "—", "—", "—", "—"))
+            self._rows.append(row)
+            row += 1
         self._last = None
 
     def update_data(self, cars, names) -> None:
-        for n, name in enumerate(names, 1):
-            self.table.heading(str(n), text=f"{n:02d} · {name}")
+        self.table.setHorizontalHeaderLabels(["Mesure"] + [f"{n:02d} · {name}" for n, name in enumerate(names, 1)])
         rows = []
-        for (_, label, render), item in zip(ROWS, self._items):
+        for (_, label, render), row in zip(ROWS, self._rows):
             cells = []
             for car in cars:
                 if not car.connected or car.activity_state in ("loading", "inactive"):
@@ -152,12 +152,12 @@ class TelemetryPanel(ttk.Frame):
                     cells.append(render(car, car.gt7))
                 except (TypeError, ValueError, KeyError):
                     cells.append("—")
-            rows.append((item, (label, *cells)))
+            rows.append((row, (label, *cells)))
         if rows == self._last:
             return
         self._last = rows
-        for item, values in rows:
-            self.table.item(item, values=values)
+        for row, values in rows:
+            fill_row(self.table, row, values)
 
 
 def engine_line(snapshot) -> str:

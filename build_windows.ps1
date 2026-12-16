@@ -28,6 +28,11 @@ function Test-ApplicationStartup {
         }
     }
     Write-Host "Catalogue, virages, lignes de piste et notices de licence embarqués vérifiés."
+    $qtPlatform = Join-Path $runtimeDirectory "PySide6\plugins\platforms\qwindows.dll"
+    if (!(Test-Path -LiteralPath $qtPlatform -PathType Leaf)) {
+        throw "Le module d'affichage Qt pour Windows est absent : $qtPlatform"
+    }
+    Write-Host "Interface Qt embarquée vérifiée."
     if (!$SmokeDirectory) {
         $SmokeDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("gt7-smoke-" + [guid]::NewGuid().ToString("N"))
     }
@@ -64,8 +69,8 @@ function Test-ApplicationStartup {
             throw "Le test n'a pas produit son rapport : $reportPath"
         }
         $report = Get-Content -LiteralPath $reportPath -Raw -Encoding UTF8 | ConvertFrom-Json
-        if ($report.ok -ne $true -or $report.version -ne "0.13.0") {
-            throw "Le rapport ne confirme pas le démarrage de la version 0.13.0."
+        if ($report.ok -ne $true -or $report.version -ne "0.14.0") {
+            throw "Le rapport ne confirme pas le démarrage de la version 0.14.0."
         }
         Write-Host "Démarrage de l'interface vérifié : $ApplicationPath"
         Write-Host "Démarrage autonome vérifié avec PATH Windows système uniquement, sans Python dans PATH."
@@ -93,6 +98,7 @@ if (!$SkipDependencies) {
 python -m PyInstaller --noconfirm --clean --windowed --onedir `
     --name "GT7-Race-Control-Ecurie" --paths . `
     --hidden-import race_control_live_V4_INTERFACE `
+    --hidden-import tkinter `
     --hidden-import strategie_carburant_V2 `
     --collect-submodules racecontrol `
     --add-data "circuits_gt7;circuits_gt7" `

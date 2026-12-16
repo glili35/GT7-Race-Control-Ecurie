@@ -1,5 +1,5 @@
 """Mises à jour automatiques : recherche, téléchargement puis installation
-silencieuse au bon moment. Aucun réseau ni installateur réel (Xvfb sous Linux).
+silencieuse au bon moment. Aucun réseau ni installateur réel (Qt hors écran).
 """
 from __future__ import annotations
 
@@ -8,10 +8,11 @@ from pathlib import Path
 import tempfile
 import threading
 import time
-import tkinter as tk
 import unittest
 from unittest.mock import patch
 
+from qt_support import close_app, pump, qt_app, shown
+from racecontrol.qtui import BooleanVar
 from racecontrol.updates import UpdateInfo
 from test_update_ui import ControlledClient
 
@@ -26,12 +27,7 @@ INFO = UpdateInfo(
 
 
 def _require_display():
-    try:
-        probe = tk.Tk()
-        probe.withdraw()
-        probe.destroy()
-    except tk.TclError as exc:
-        raise unittest.SkipTest("Affichage Tk indisponible : lancer avec Xvfb ou sur un bureau Windows.") from exc
+    qt_app()
 
 
 class AutoUpdatePanelTests(unittest.TestCase):
@@ -55,10 +51,8 @@ class AutoUpdatePanelTests(unittest.TestCase):
             self.addCleanup(patcher.stop)
             if target == "launch_installer":
                 self.launch = mock
-        self.root = tk.Tk()
-        self.root.withdraw()
-        self.enabled = tk.BooleanVar(master=self.root, value=True)
-        self.panel = self.Panel(self.root, data_dir=self.profile, can_install=lambda: self.block_reason,
+        self.enabled = BooleanVar(True)
+        self.panel = self.Panel(data_dir=self.profile, can_install=lambda: self.block_reason,
                                 on_installed=lambda: self.installed.append(True), log=lambda _: None,
                                 auto_enabled=self.enabled, auto_supported=True)
         self.addCleanup(self._close)
@@ -69,9 +63,8 @@ class AutoUpdatePanelTests(unittest.TestCase):
         self.panel.request_close()
         if self.panel._worker is not None:
             self.panel._worker.join(timeout=4)
-        for timer in self.root.tk.call("after", "info"):
-            self.root.after_cancel(timer)
-        self.root.destroy()
+        self.panel.deleteLater()
+        pump()
 
     def wait_for(self, predicate, timeout=3):
         deadline = time.monotonic() + timeout
@@ -121,7 +114,7 @@ class AutoUpdatePanelTests(unittest.TestCase):
         self.panel.auto_supported = False
         self.assertFalse(self.panel.auto_check())
         self.panel.start_auto(0)
-        self.assertIsNone(self.panel._auto_timer)
+        self.assertFalse(self.panel._auto_timer.isActive())
 
     def test_install_on_exit_is_silent_without_relaunch(self):
         self.panel.auto_check()
@@ -153,9 +146,7 @@ class AutoUpdateAppTests(unittest.TestCase):
         env = patch.dict(os.environ, {"GT7RC_DATA_DIR": directory.name})
         env.start()
         self.addCleanup(env.stop)
-        self.root = tk.Tk()
-        self.root.withdraw()
-        self.app = self.App(self.root, auto_updates=False)
+        self.app = self.App(auto_updates=False)
         self.addCleanup(self._close)
         self.calls = []
         self.app.updates.auto_ready = True
@@ -164,16 +155,14 @@ class AutoUpdateAppTests(unittest.TestCase):
         self.app.updates.install_on_exit = lambda: self.calls.append("exit") or True
 
     def _close(self):
-        for timer in self.root.tk.call("after", "info"):
-            self.root.after_cancel(timer)
         if not self.app.closed:
             self.app.updates.auto_ready = False
-            self.app.close()
+        close_app(self.app)
 
     def test_countdown_then_install_and_relaunch(self):
         self.app.refresh_update_bar(now=100.0)
-        self.assertTrue(self.app.update_bar.winfo_manager())
-        self.assertIn(f"dans {self.countdown} s", self.app.update_message.cget("text"))
+        self.assertTrue(shown(self.app.update_bar))
+        self.assertIn(f"dans {self.countdown} s", self.app.update_message.text())
         self.app.refresh_update_bar(now=100.0 + self.countdown - 1)
         self.assertEqual(self.calls, [])
         self.app.refresh_update_bar(now=100.0 + self.countdown + .1)
@@ -184,16 +173,16 @@ class AutoUpdateAppTests(unittest.TestCase):
         self.app.refresh_update_bar(now=0.0)
         self.app.refresh_update_bar(now=10_000.0)
         self.assertEqual(self.calls, [])
-        self.assertIn("dès l'arrêt", self.app.update_message.cget("text"))
+        self.assertIn("dès l'arrêt", self.app.update_message.text())
         self.app.pilot = None
         self.app.refresh_update_bar(now=10_001.0)
-        self.assertIn("dans", self.app.update_message.cget("text"))
+        self.assertIn("dans", self.app.update_message.text())
 
     def test_deferred_update_installs_on_close(self):
         self.app.defer_update()
         self.app.refresh_update_bar(now=10_000.0)
         self.assertEqual(self.calls, [])
-        self.assertIn("fermeture", self.app.update_message.cget("text"))
+        self.assertIn("fermeture", self.app.update_message.text())
         self.app.close()
         self.assertEqual(self.calls, ["exit"])
 

@@ -1,22 +1,23 @@
-"""Intégration Tk de l'essai local, des téléchargements et des suggestions.
+"""Intégration Qt de l'essai local, des téléchargements et des suggestions.
 
 Les fenêtres sont réelles ; la console, la liaison et les téléchargements sont
-contrôlés par des doubles sans socket. Sans bureau, la classe est explicitement
-ignorée. Les tests Windows et les exécutions Xvfb l'exercent normalement.
+contrôlés par des doubles sans socket. Qt tourne hors écran, sans bureau.
 """
 from __future__ import annotations
 
-import gc
 import json
 import os
 from pathlib import Path
 import tempfile
 import threading
 import time
-import tkinter as tk
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+
+from PySide6.QtWidgets import QApplication
+
+from qt_support import capture_errors, close_app, pump, qt_app, shown
 
 
 class FakeLocalTrial:
@@ -60,16 +61,7 @@ class FakeLocalTrial:
 class AppV06IntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        try:
-            probe = tk.Tk()
-            probe.withdraw()
-            probe.destroy()
-            del probe
-            gc.collect()
-        except tk.TclError as exc:
-            raise unittest.SkipTest(
-                "Affichage Tk indisponible : lancer sous Xvfb ou sur un bureau Windows."
-            ) from exc
+        qt_app()
         from racecontrol.app import RaceControlApp
         from racecontrol.demo import sample
         from racecontrol.circuits import BulkInstallResult
@@ -89,7 +81,7 @@ class AppV06IntegrationTests(unittest.TestCase):
         self.profile = Path(self.temp.name)
         self.patches = []
         self.releases = []
-        self.callback_errors = []
+        self.callback_errors = capture_errors(self)
         self.root = self.app = None
         self._patch(patch.dict(os.environ, {"GT7RC_DATA_DIR": str(self.profile)}))
         self._patch(patch("racecontrol.app.local_address", return_value="127.0.0.1"))
@@ -97,13 +89,11 @@ class AppV06IntegrationTests(unittest.TestCase):
         for name in ("showerror", "showinfo", "showwarning"):
             self._patch(patch("racecontrol.app.messagebox." + name))
         # Toute activation d'un vrai service par erreur fait échouer le test.
-        self._patch(patch("racecontrol.app.EngineerHub", side_effect=AssertionError("Réseau interdit dans le test Tk")))
-        self._patch(patch("racecontrol.app.PilotSession", side_effect=AssertionError("UDP interdit dans le test Tk")))
-        self.root = tk.Tk()
-        self.root.withdraw()
-        self.root.report_callback_exception = lambda kind, value, trace: self.callback_errors.append(value)
-        self.app = self.App(self.root)
-        self.root.update_idletasks()
+        self._patch(patch("racecontrol.app.EngineerHub", side_effect=AssertionError("Réseau interdit dans le test d'interface")))
+        self._patch(patch("racecontrol.app.PilotSession", side_effect=AssertionError("UDP interdit dans le test d'interface")))
+        self.app = self.App()
+        self.root = self.app.root
+        pump()
 
     def _patch(self, guard):
         result = guard.start()
@@ -111,46 +101,32 @@ class AppV06IntegrationTests(unittest.TestCase):
         return result
 
     def tearDown(self):
-        # Terminer les workers avant de libérer les cycles Python/Tcl. Un
-        # worker qui abandonne la dernière référence à Tk provoquerait sinon
-        # Tcl_AsyncDelete dans un test réseau ultérieur.
+        # Terminer les workers avant de fermer la fenêtre.
         for release in self.releases:
             release.set()
         if self.root is not None:
             deadline = time.monotonic() + 4
             while self.app is not None and (self.app.busy or self.app.catalog_busy) and time.monotonic() < deadline:
-                self.root.update()
+                pump()
                 time.sleep(0.005)
         workers = [worker for worker in threading.enumerate()
                    if worker not in self.initial_threads and worker.name == "GT7-Action"]
         for worker in workers:
             worker.join(timeout=4)
-        if self.root is not None:
-            try:
-                for timer in self.root.tk.call("after", "info"):
-                    self.root.after_cancel(timer)
-                if self.app is not None and not self.app.closed:
-                    self.app.busy = self.app.catalog_busy = False
-                    self.app.close()
-                elif self.root.winfo_exists():
-                    self.root.destroy()
-            except tk.TclError:
-                pass
+        close_app(self.app)
         self.app = self.root = None
         for guard in reversed(self.patches):
             guard.stop()
         self.patches.clear()
-        self.callback_errors.clear()
         self.releases.clear()
         self.temp.cleanup()
-        gc.collect()
 
     def _until(self, predicate, message="L'action graphique ne s'est pas terminée"):
         deadline = time.monotonic() + 3
         while not predicate() and time.monotonic() < deadline:
-            self.root.update()
+            pump()
             time.sleep(0.005)
-        self.root.update_idletasks()
+        pump()
         self.assertFalse(self.callback_errors, str(self.callback_errors))
         self.assertTrue(predicate(), message)
 
@@ -158,13 +134,13 @@ class AppV06IntegrationTests(unittest.TestCase):
         self.app.ps5_ip.set("192.0.2.44")
         self.app.local_car.set(str(car))
         self.app.record.set(False)
-        self.app.trial_button.invoke()
+        self.app.trial_button.click()
         self._until(lambda: self.app.local_trial is not None and not self.app.busy)
         return self.app.local_trial
 
     def _refresh(self):
         self.app.tick()
-        self.root.update_idletasks()
+        pump()
         self.assertFalse(self.callback_errors, str(self.callback_errors))
 
     def test_trial_button_preserves_team_invitation_and_separates_capture_from_engineer(self):
@@ -180,9 +156,9 @@ class AppV06IntegrationTests(unittest.TestCase):
         self.assertEqual(self.app.invitation.get(), invitation)
         saved = json.loads(self.app.config_file.read_text(encoding="utf-8"))
         self.assertEqual(saved["invitation"], invitation)
-        self.assertEqual(self.app.banner.winfo_manager(), "pack")
-        self.assertIn("VRAIE PS5", self.app.banner.cget("text"))
-        self.assertIn("Arrêter", self.app.trial_button.cget("text"))
+        self.assertTrue(shown(self.app.banner))
+        self.assertIn("VRAIE PS5", self.app.banner.text())
+        self.assertIn("Arrêter", self.app.trial_button.text())
 
     def test_local_ps5_data_does_not_claim_engineer_transport_is_valid(self):
         trial = self._start_trial()
@@ -193,13 +169,13 @@ class AppV06IntegrationTests(unittest.TestCase):
         self.assertIn("en attente de la transmission", self.app.trial_status.get())
         self.assertIn("0 / 4", self.app.summary.get())
         self.assertFalse(self.app.fleet.snapshots()[1].connected)
-        self.assertEqual(self.app.cards[2].speed.cget("text"), "—")
+        self.assertEqual(self.app.cards[2].speed.text(), "—")
 
         trial.engineer_fleet.ingest(2, self.sample(2, 4))
         self._refresh()
         self.assertIn("Chaîne locale complète en direct", self.app.trial_status.get())
         self.assertIn("1 / 4", self.app.summary.get())
-        self.assertEqual(self.app.cards[2].status.cget("text"), "EN DIRECT")
+        self.assertEqual(self.app.cards[2].status.text(), "EN DIRECT")
 
     def _assert_trial_stop_from(self, button_name):
         trial = self._start_trial()
@@ -207,7 +183,7 @@ class AppV06IntegrationTests(unittest.TestCase):
         trial.local_fleet.ingest(2, self.sample(2, 3))
         trial.engineer_fleet.ingest(2, self.sample(2, 3))
         self._refresh()
-        getattr(self.app, button_name).invoke()
+        getattr(self.app, button_name).click()
         self._until(lambda: self.app.local_trial is None and not self.app.busy)
         self.assertFalse(trial.running)
         self.assertTrue(pilot.stopped)
@@ -216,10 +192,10 @@ class AppV06IntegrationTests(unittest.TestCase):
         self.assertIsNone(self.app.hub)
         self.assertFalse(any(snapshot.has_data for snapshot in self.app.fleet.snapshots()))
         self.assertFalse(any(snapshot.has_data for snapshot in trial.local_fleet.snapshots()))
-        self.assertEqual(self.app.banner.winfo_manager(), "")
+        self.assertFalse(shown(self.app.banner))
         self.assertEqual(self.app.hub_status.get(), "Réception fermée")
         self.assertIn("arrêtée", self.app.pilot_status.get())
-        self.assertEqual(self.app.trial_button.cget("text"), "Démarrer l'essai complet")
+        self.assertEqual(self.app.trial_button.text(), "Démarrer l'essai complet")
 
     def test_pilot_stop_button_closes_both_sides_of_local_trial(self):
         self._assert_trial_stop_from("pilot_button")
@@ -306,11 +282,11 @@ class AppV06IntegrationTests(unittest.TestCase):
         with patch.object(self.app.library, "installer_tous", side_effect=install_all):
             self.app.download_all_circuits()
             self.assertTrue(self.app.catalog_busy)
-            self.app.pilot_button.invoke()
+            self.app.pilot_button.click()
             self._until(lambda: self.app.local_trial is None and not self.app.busy)
             self.assertFalse(trial.running)
             self.assertTrue(self.app.catalog_busy, "L'arrêt de capture doit aboutir avant le téléchargement.")
-            self.assertEqual(self.app.banner.winfo_manager(), "")
+            self.assertFalse(shown(self.app.banner))
             release.set()
             self._until(lambda: not self.app.catalog_busy)
 
@@ -325,7 +301,7 @@ class AppV06IntegrationTests(unittest.TestCase):
                 "ambiguous", candidates=(first, second), message="Deux configurations possibles"),
         )
         self.app.update_recognition(self.app.fleet.snapshots())
-        self.assertEqual(tuple(self.app.suggestion_combo.cget("values")), (first, second))
+        self.assertEqual(tuple(self.app.suggestion_combo.values()), (first, second))
         self.assertEqual(self.app.suggested.get(), "")
         self.assertEqual(self.app.circuit.get(), current)
         self.app.apply_suggestion()
@@ -350,7 +326,7 @@ class AppV06IntegrationTests(unittest.TestCase):
         self.app.matcher.observe = lambda x, z: self.MatchResult("unavailable", message="Aucun tracé installé")
         self.app.update_recognition(self.app.fleet.snapshots())
         self.assertEqual(self.app.suggested.get(), "")
-        self.assertEqual(tuple(self.app.suggestion_combo.cget("values")), ())
+        self.assertEqual(tuple(self.app.suggestion_combo.values()), ())
         self.assertEqual(self.app.circuit.get(), current)
 
     def test_window_is_destroyed_even_when_trial_stop_raises(self):
@@ -365,12 +341,12 @@ class AppV06IntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Échec de fermeture contrôlé"):
             self.app.close()
         self.assertTrue(self.app.closed)
-        with self.assertRaises(tk.TclError):
-            self.root.winfo_exists()
+        self.assertTrue(self.root.allow_close)
+        self.assertFalse(self.root.isVisible())
 
     def test_legacy_window_is_not_opened_while_an_action_is_in_progress(self):
         for flag in ("busy", "catalog_busy"):
-            with self.subTest(action=flag), patch("racecontrol.app.tk.Toplevel", side_effect=AssertionError("Fenêtre interdite pendant une action")):
+            with self.subTest(action=flag), patch("racecontrol.app.subprocess.Popen", side_effect=AssertionError("Fenêtre interdite pendant une action")):
                 setattr(self.app, flag, True)
                 try:
                     self.app.open_legacy()

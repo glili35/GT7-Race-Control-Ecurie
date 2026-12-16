@@ -4,8 +4,13 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 import time
-import tkinter as tk
-from tkinter import ttk
+
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor
+from PySide6.QtWidgets import (QAbstractItemView, QHBoxLayout, QHeaderView, QPushButton,
+                               QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+
+from .qtui import StringVar, bound_label, text_label
 
 MUTED = "#8fa3b8"
 
@@ -52,75 +57,110 @@ def gap_text(snapshot) -> str:
     return "En tête" if snapshot.gap_s < 0.05 else f"+{snapshot.gap_s:.1f} s"
 
 
-class LapsPanel(ttk.Frame):
-    SUMMARY = (("car", "Voiture", 70), ("driver", "Pilote", 170), ("laps", "Tours", 60),
-               ("last", "Dernier", 100), ("best", "Meilleur", 100), ("avg", "Moyenne 5 tours", 130),
-               ("spread", "Régularité ±", 100), ("gap", "Écart équipe", 110))
+def make_table(columns, *, rows=0, stretch_from=0) -> QTableWidget:
+    """Tableau en lecture seule, au style de l'application."""
+    table = QTableWidget(rows, len(columns))
+    table.setHorizontalHeaderLabels([title for _, title, _ in columns])
+    table.verticalHeader().setVisible(False)
+    table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+    table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+    table.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+    table.setAlternatingRowColors(True)
+    table.setShowGrid(False)
+    table.setWordWrap(False)
+    table.verticalHeader().setDefaultSectionSize(28)
+    header = table.horizontalHeader()
+    for index, (_, _, width) in enumerate(columns):
+        table.setColumnWidth(index, width)
+        if index >= stretch_from:
+            header.setSectionResizeMode(index, QHeaderView.ResizeMode.Stretch)
+    return table
 
-    SECTORS = (("car", "Voiture", 70), ("current", "En cours", 80), ("live", "Dernier secteur", 160),
+
+def table_values(table: QTableWidget) -> list[tuple[str, ...]]:
+    """Contenu affiché, ligne par ligne (utilisé par les tests et l'export)."""
+    return [tuple(table.item(r, c).text() if table.item(r, c) else "" for c in range(table.columnCount()))
+            for r in range(table.rowCount())]
+
+
+def fill_row(table: QTableWidget, row: int, values, *, color=None, bold=False, left=(0,)) -> None:
+    for column, value in enumerate(values):
+        item = table.item(row, column)
+        if item is None:
+            item = QTableWidgetItem()
+            table.setItem(row, column, item)
+        item.setText(str(value))
+        item.setTextAlignment((Qt.AlignmentFlag.AlignLeft if column in left else Qt.AlignmentFlag.AlignCenter)
+                              | Qt.AlignmentFlag.AlignVCenter)
+        item.setForeground(QColor(color) if color else QColor("#ecf3fa"))
+        font = item.font()
+        font.setBold(bold)
+        item.setFont(font)
+
+
+class LapsPanel(QWidget):
+    SUMMARY = (("car", "Voiture", 80), ("driver", "Pilote", 170), ("laps", "Tours", 70),
+               ("last", "Dernier", 100), ("best", "Meilleur", 100), ("avg", "Moyenne 5 tours", 130),
+               ("spread", "Régularité ±", 110), ("gap", "Écart équipe", 110))
+
+    SECTORS = (("car", "Voiture", 80), ("current", "En cours", 90), ("live", "Dernier secteur", 160),
                ("last", "Secteurs du dernier tour", 250), ("best", "Meilleurs secteurs", 250),
                ("optimal", "Tour optimal", 110))
 
-    def __init__(self, parent, *, sessions_dir: Path, log=None, on_calibrate=None):
-        super().__init__(parent, padding=12)
+    def __init__(self, parent=None, *, sessions_dir: Path, log=None, on_calibrate=None):
+        super().__init__(parent)
+        self.setObjectName("page")
         self.on_calibrate = on_calibrate
         self.sessions_dir = sessions_dir
         self.log = log or (lambda _: None)
         self._signature = None
+        self._sector_signature = None
         self._cars = ()
         self._names = ()
-        head = ttk.Frame(self)
-        head.pack(fill="x", pady=(0, 8))
-        ttk.Label(head, text="RYTHME DES PILOTES", font=("Segoe UI", 14, "bold")).pack(side="left")
-        ttk.Button(head, text="Exporter les tours (CSV)", command=self.export_csv).pack(side="right")
-        self.export_status = tk.StringVar(value="")
-        ttk.Label(head, textvariable=self.export_status, foreground=MUTED).pack(side="right", padx=10)
-        self.summary = ttk.Treeview(self, columns=[c for c, _, _ in self.SUMMARY], show="headings",
-                                    height=4, selectmode="none")
-        for key, title, width in self.SUMMARY:
-            self.summary.heading(key, text=title)
-            self.summary.column(key, width=width, anchor="w" if key == "driver" else "center", stretch=True)
-        self.summary.pack(fill="x")
-        ttk.Label(self, text="Moyenne et régularité sur les 5 derniers tours représentatifs : les tours "
-                             "d'arrêt ou d'incident (plus de 12 % au-dessus de la médiane) sont exclus. "
-                             "L'écart compare les passages sur la ligne reçus par ce poste.",
-                  foreground=MUTED, wraplength=1100).pack(anchor="w", pady=(6, 12))
-        head = ttk.Frame(self)
-        head.pack(fill="x")
-        ttk.Label(head, text="TEMPS PAR SECTEUR", font=("Segoe UI", 12, "bold")).pack(side="left")
-        self.sector_info = tk.StringVar(value="Secteurs : sélectionne un circuit")
-        ttk.Label(head, textvariable=self.sector_info, foreground=MUTED).pack(side="left", padx=12)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(14, 14, 14, 14)
+        layout.setSpacing(8)
+        head = QHBoxLayout()
+        head.addWidget(text_label("RYTHME DES PILOTES", role="subheading"))
+        head.addStretch(1)
+        self.export_status = StringVar("")
+        head.addWidget(bound_label(self.export_status, muted=True))
+        export = QPushButton("Exporter les tours (CSV)")
+        export.clicked.connect(self.export_csv)
+        head.addWidget(export)
+        layout.addLayout(head)
+        self.summary = make_table(self.SUMMARY, rows=4, stretch_from=1)
+        self.summary.setFixedHeight(4 * 28 + 40)
+        layout.addWidget(self.summary)
+        layout.addWidget(text_label("Moyenne et régularité sur les 5 derniers tours représentatifs : les tours "
+                                    "d'arrêt ou d'incident (plus de 12 % au-dessus de la médiane) sont exclus. "
+                                    "L'écart compare les passages sur la ligne reçus par ce poste.",
+                                    muted=True, wrap=True))
+        head = QHBoxLayout()
+        head.addWidget(text_label("TEMPS PAR SECTEUR", role="subheading"))
+        self.sector_info = StringVar("Secteurs : sélectionne un circuit")
+        head.addWidget(bound_label(self.sector_info, muted=True))
+        head.addStretch(1)
         if self.on_calibrate is not None:
-            ttk.Button(head, text="Caler sur les secteurs GT7…", command=self.on_calibrate).pack(side="right")
-        self.sectors = ttk.Treeview(self, columns=[c for c, _, _ in self.SECTORS], show="headings",
-                                    height=4, selectmode="none")
-        for key, title, width in self.SECTORS:
-            self.sectors.heading(key, text=title)
-            self.sectors.column(key, width=width, anchor="center", stretch=True)
-        self.sectors.tag_configure("faster", foreground="#a78bfa")
-        self.sectors.tag_configure("slower", foreground="#fbbf24")
-        self.sectors.pack(fill="x", pady=(6, 0))
-        ttk.Label(self, text="Temps chronométrés par ce poste au passage des limites de secteur, avec "
-                             "l'horloge du jeu ; le dernier secteur est ajusté sur le temps du tour "
-                             "donné par GT7. Tour optimal : somme des meilleurs secteurs (« OPT. » dans GT7).",
-                  foreground=MUTED, wraplength=1100).pack(anchor="w", pady=(6, 12))
-        ttk.Label(self, text="HISTORIQUE DES TOURS", font=("Segoe UI", 12, "bold")).pack(anchor="w")
-        frame = ttk.Frame(self)
-        frame.pack(fill="both", expand=True, pady=(6, 0))
-        self.history = ttk.Treeview(frame, columns=("lap", "1", "2", "3", "4"), show="headings",
-                                    selectmode="none")
-        self.history.heading("lap", text="Tour")
-        self.history.column("lap", width=70, anchor="center", stretch=False)
-        for n in range(1, 5):
-            self.history.heading(str(n), text=f"Voiture {n}")
-            self.history.column(str(n), width=180, anchor="center")
-        self.history.tag_configure("odd", background="#1b2e43")
-        scroll = ttk.Scrollbar(frame, orient="vertical", command=self.history.yview)
-        self.history.configure(yscrollcommand=scroll.set)
-        self.history.pack(side="left", fill="both", expand=True)
-        scroll.pack(side="right", fill="y")
-        ttk.Label(self, text="★ meilleur tour du pilote · (S) tour exclu du rythme (arrêt ou incident)",
-                  foreground=MUTED).pack(anchor="w", pady=(6, 0))
+            calibrate = QPushButton("Caler sur les secteurs GT7…")
+            calibrate.clicked.connect(self.on_calibrate)
+            head.addWidget(calibrate)
+        layout.addSpacing(6)
+        layout.addLayout(head)
+        self.sectors = make_table(self.SECTORS, rows=4, stretch_from=2)
+        self.sectors.setFixedHeight(4 * 28 + 40)
+        layout.addWidget(self.sectors)
+        layout.addWidget(text_label("Temps chronométrés par ce poste au passage des limites de secteur, avec "
+                                    "l'horloge du jeu ; le dernier secteur est ajusté sur le temps du tour "
+                                    "donné par GT7. Tour optimal : somme des meilleurs secteurs (« OPT. » dans GT7).",
+                                    muted=True, wrap=True))
+        layout.addSpacing(6)
+        layout.addWidget(text_label("HISTORIQUE DES TOURS", role="subheading"))
+        columns = (("lap", "Tour", 80),) + tuple((str(n), f"Voiture {n}", 180) for n in range(1, 5))
+        self.history = make_table(columns, stretch_from=1)
+        layout.addWidget(self.history, 1)
+        layout.addWidget(text_label("★ meilleur tour du pilote · (S) tour exclu du rythme (arrêt ou incident)",
+                                    muted=True))
 
     def update_data(self, cars, names) -> None:
         self._update_sectors(cars)
@@ -131,17 +171,16 @@ class LapsPanel(ttk.Frame):
             return
         self._signature = signature
         self._cars, self._names = tuple(cars), tuple(names)
-        self.summary.delete(*self.summary.get_children())
-        for s, name in zip(cars, names):
-            self.summary.insert("", "end", values=(
+        self.summary.setRowCount(len(cars))
+        for row, (s, name) in enumerate(zip(cars, names)):
+            fill_row(self.summary, row, (
                 f"{s.number:02d}", name, len(s.lap_history),
                 lap_text(s.lap_history[-1].time_ms if s.lap_history else None),
                 lap_text(min((r.time_ms for r in s.lap_history), default=None)),
                 lap_text(s.average_lap_ms),
                 "—" if s.consistency_ms is None else f"{s.consistency_ms / 1000:.2f} s",
-                gap_text(s)))
-        for n, name in enumerate(names, 1):
-            self.history.heading(str(n), text=f"{n:02d} · {name}")
+                gap_text(s)), left=(1,))
+        self.history.setHorizontalHeaderLabels(["Tour"] + [f"{n:02d} · {name}" for n, name in enumerate(names, 1)])
         rows: dict[int, list[str]] = {}
         for s in cars:
             best = min((r.time_ms for r in s.lap_history), default=None)
@@ -153,9 +192,10 @@ class LapsPanel(ttk.Frame):
                 elif record.outlier:
                     text += " (S)"
                 cells[s.number - 1] = text
-        self.history.delete(*self.history.get_children())
-        for i, lap in enumerate(sorted(rows, reverse=True)):
-            self.history.insert("", "end", values=(lap, *rows[lap]), tags=("odd",) if i % 2 else ())
+        laps = sorted(rows, reverse=True)
+        self.history.setRowCount(len(laps))
+        for row, lap in enumerate(laps):
+            fill_row(self.history, row, (lap, *rows[lap]), left=())
 
     def _update_sectors(self, cars) -> None:
         rows = []
@@ -169,15 +209,15 @@ class LapsPanel(ttk.Frame):
                          live_split_text(state), sectors_line(last), sectors_line(state.best_ms),
                          lap_text(state.optimal_ms)))
         signature = tuple(rows)
-        if signature == getattr(self, "_sector_signature", None):
+        if signature == self._sector_signature:
             return
         self._sector_signature = signature
-        self.sectors.delete(*self.sectors.get_children())
-        for s, row in zip(cars, rows):
+        self.sectors.setRowCount(len(rows))
+        for index, (s, row) in enumerate(zip(cars, rows)):
             state = getattr(s, "sectors", None)
             delta = state.last_split[2] if state is not None and state.last_split else None
-            tag = () if delta is None else ("faster",) if delta <= 0 else ("slower",)
-            self.sectors.insert("", "end", values=row, tags=tag)
+            color = None if delta is None else "#a78bfa" if delta <= 0 else "#fbbf24"
+            fill_row(self.sectors, index, row, color=color, left=())
 
     def export_csv(self) -> Path | None:
         if not any(s.lap_history for s in self._cars):
