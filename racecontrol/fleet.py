@@ -7,6 +7,7 @@ from time import monotonic
 from typing import Any
 
 from .laps import LapHistory, LapRecord, gaps_to_leader
+from .race_log import CarAnalysis, PitStop, RaceEvent, SessionLog, Stint, TrackReference, corner_rows
 from .race_plan import RaceClock, fuel_plan, timed_laps_needed
 from .sectors import SectorLayout, SectorState, SectorTimer
 from .telemetry.decoder import FLAG_NAMES, flag
@@ -55,6 +56,10 @@ class CarSnapshot:
     gt7: dict = field(default_factory=dict, compare=False)
     # Temps par secteur (0.12) : secteur en cours, tours, meilleurs secteurs.
     sectors: SectorState = field(default_factory=SectorState, compare=False)
+    # Arrêts au stand et relais détectés (0.15) ; le dernier relais peut être en cours.
+    pit_stops: tuple[PitStop, ...] = field(default=(), compare=False)
+    stints: tuple[Stint, ...] = field(default=(), compare=False)
+    stationary: bool = False
 
     @property
     def current_lap(self) -> int | None:
@@ -69,6 +74,7 @@ class _CarState:
     estimate: FuelEstimate = field(default_factory=FuelEstimate)
     history: LapHistory = field(default_factory=LapHistory)
     sectors: SectorTimer = field(default_factory=SectorTimer)
+    analysis: CarAnalysis | None = None
 
 
 def _field(t: Any, name: str, minimum: float | None = None, maximum: float | None = None) -> float | None:
@@ -126,8 +132,10 @@ class FleetMonitor:
             raise ValueError("timeout_s doit être positif et fini")
         self.timeout_s = timeout
         self.sector_layout = None
-        self._cars = {number: _CarState() for number in range(1, 5)}
+        self._cars = {number: _CarState(analysis=CarAnalysis(number)) for number in range(1, 5)}
         self._lock = RLock()
+        self.session_log = SessionLog()
+        self.track_reference: TrackReference | None = None
         self.race_clock = race_clock if race_clock is not None else RaceClock()
         # Départ du chrono (course à durée fixe) au premier passage 0 → 1.
         self.auto_start_clock = True
@@ -139,6 +147,24 @@ class FleetMonitor:
             self.sector_layout = layout
             for state in self._cars.values():
                 state.sectors.set_layout(layout)
+
+    def set_track_reference(self, line=(), corners=()) -> None:
+        """Trajectoire et virages du circuit (coordonnées GT7) pour l'analyse de séance."""
+        reference = TrackReference(line, corners)
+        with self._lock:
+            self.track_reference = reference if reference.line or reference.corners else None
+
+    def events_since(self, count: int) -> tuple[list[RaceEvent], int]:
+        with self._lock:
+            return self.session_log.since(count), self.session_log.count
+
+    def all_events(self) -> list[RaceEvent]:
+        with self._lock:
+            return list(self.session_log.events)
+
+    def corner_table(self, metric: str = "min"):
+        with self._lock:
+            return corner_rows({n: s.analysis for n, s in self._cars.items()}, metric)
 
     def last_lap_trace(self, number: int) -> tuple[tuple, int | None, int | None]:
         """Trajectoire horodatée du dernier tour bouclé, son numéro et son temps GT7."""
@@ -172,6 +198,9 @@ class FleetMonitor:
             record = state.history.update(telemetry, timestamp)
             if record is not None:
                 state.sectors.align_with_lap_time(record.lap, record.time_ms)
+                self.session_log.lap_completed(number, record)
+            for event in state.analysis.update(telemetry, timestamp, state.history.laps, self.track_reference):
+                self.session_log.add(event)
             state.telemetry = telemetry
             state.last_seen = timestamp
 
@@ -181,7 +210,10 @@ class FleetMonitor:
             raise ValueError("Numéro de voiture attendu : 1 à 4")
         with self._lock:
             for target in self._cars if number is None else (number,):
-                self._cars[target] = _CarState(sectors=SectorTimer(self.sector_layout))
+                self._cars[target] = _CarState(sectors=SectorTimer(self.sector_layout),
+                                               analysis=CarAnalysis(target))
+            if number is None:
+                self.session_log = SessionLog()
 
     @staticmethod
     def _fuel_percent(t: Any) -> float | None:
@@ -292,5 +324,9 @@ class FleetMonitor:
                     last_lap_before_stop=None if plan is None else plan.last_lap_before_stop,
                     gt7=gt7_details(t),
                     sectors=state.sectors.state(),
+                    pit_stops=tuple(state.analysis.pit_stops),
+                    stints=tuple(state.analysis.stints) + tuple(
+                        s for s in (state.analysis.current_stint(timestamp, state.history.laps),) if s),
+                    stationary=visible and state.analysis.stationary,
                 ))
             return tuple(result)

@@ -26,6 +26,7 @@ from racecontrol.fleet import FleetMonitor
 from racecontrol.race_plan import RaceClock
 from racecontrol.laps_view import LapsPanel, lap_text, live_split_text
 from racecontrol.telemetry_view import TelemetryPanel, engine_line
+from racecontrol.session_view import CornersPanel, SessionPanel
 from racecontrol.runtime import PilotSession
 from racecontrol.notes import QUICK_MESSAGES, MAX_TEXT
 from racecontrol import sectors as sector_data
@@ -544,6 +545,10 @@ class RaceControlApp:
                                     on_calibrate=self.open_sector_calibration)
         self.sector_info = self.laps_panel.sector_info
         self.telemetry_panel = TelemetryPanel()
+        self.session_panel = SessionPanel(sessions_dir=self.data_dir / "sessions", log=self.log)
+        self.corners_panel = CornersPanel()
+        self._event_log = None
+        self.event_count = 0
         self._engineer_controls(engineer)
         self._pilot_controls(pilot)
         self._settings_controls(settings)
@@ -554,6 +559,7 @@ class RaceControlApp:
         self.journal.setMaximumBlockCount(350)
         journal_layout.addWidget(self.journal)
         for page, title in ((engineer, "Poste ingénieur"), (self.laps_panel, "Tours et écarts"),
+                            (self.session_panel, "Séance"), (self.corners_panel, "Virages"),
                             (self.telemetry_panel, "Télémétrie GT7"),
                             (self._scrolled(pilot), "Poste pilote"), (self._scrolled(settings), "Équipe et affichage"),
                             (journal, "Diagnostic")):
@@ -1320,7 +1326,26 @@ class RaceControlApp:
     def _new_fleet(self):
         fleet = FleetMonitor(race_clock=self.race_clock)
         fleet.set_sector_layout(self.sector_layout)
+        fleet.set_track_reference(*self._track_reference())
         return fleet
+
+    def _track_reference(self):
+        """Trajectoire (coordonnées GT7) et virages pour l'analyse de séance."""
+        if getattr(self, "demo", False):
+            return (), ()
+        points = getattr(self, "points", None)
+        line = [(p[0], p[1]) for p in points] if points else (getattr(self, "reference_line", ()) or
+                                                               getattr(self, "centerline", ()))
+        return line, getattr(self, "corners", ())
+
+    def apply_track_reference(self):
+        line, corners = self._track_reference()
+        fleets = [self.fleet]
+        pilot_fleet = getattr(self.pilot, "fleet", None) if self.pilot else None
+        if pilot_fleet is not None and pilot_fleet is not self.fleet:
+            fleets.append(pilot_fleet)
+        for fleet in fleets:
+            fleet.set_track_reference(line, corners)
 
     def circuit_identifier(self):
         entry = self.library.entrees.get(self.circuit.get())
@@ -1344,6 +1369,7 @@ class RaceControlApp:
             fleets.append(trial_fleet)
         for fleet in fleets:
             fleet.set_sector_layout(layout)
+        self.apply_track_reference()
         text = "Secteurs : aucun relevé pour ce circuit" if layout is None else \
             f"{layout.count} secteurs · {layout.source}"
         if hasattr(self, "sector_info"):
@@ -2002,6 +2028,7 @@ class RaceControlApp:
         self.update_layout(cars)
         names = [n.get() for n in self.names]
         self.laps_panel.update_data(cars, names)
+        self.refresh_session(cars, names)
         if self._current_tab() is self.telemetry_panel:
             self.telemetry_panel.update_data(cars, names)
         self.refresh_race_clock()
@@ -2036,6 +2063,20 @@ class RaceControlApp:
                     self.trial_status.set("PS5 reçue · en attente de la transmission chiffrée")
                 elif local.has_data:
                     self.trial_status.set("Signal PS5 interrompu · aucune ancienne donnée présentée comme récente")
+
+    def refresh_session(self, cars, names):
+        log = self.fleet.session_log
+        if log is not self._event_log:
+            self._event_log, self.event_count = log, 0
+            self.session_panel.new_session()
+        events, self.event_count = self.fleet.events_since(self.event_count)
+        self.session_panel.record = not self.demo
+        self.session_panel.add_events(events, names)
+        current = self._current_tab()
+        if current is self.session_panel:
+            self.session_panel.update_data(cars, names)
+        elif current is self.corners_panel:
+            self.corners_panel.update_data(self.fleet, names, corners_known=bool(self.corners))
 
     def save_settings(self, quiet=False):
         config = {"ps5_ip": self.ps5_ip.get().strip(), "host": self.host.get().strip(),

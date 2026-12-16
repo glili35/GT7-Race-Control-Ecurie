@@ -122,6 +122,16 @@ class TestGT7Decoder(unittest.TestCase):
         self.assertEqual(telemetry.car_id, 12345)
 
     @patch("racecontrol.telemetry.decoder.decrypt_packet")
+    def test_decode_angular_velocity(self, mocked_decrypt):
+        data = bytearray(self.plaintext)
+        struct.pack_into("<fff", data, 0x2C, 0.1, -2.5, 0.3)
+        mocked_decrypt.return_value = DecryptionResult(plaintext=bytes(data), packet_format=GT7PacketFormat.A,
+                                                       nonce=bytes(8), constant=0xDEADBEAF)
+        telemetry = decode_packet(bytes(296))
+        self.assertAlmostEqual(telemetry.angular_velocity[1], -2.5)
+        self.assertAlmostEqual(telemetry.angular_velocity[2], 0.3, places=5)
+
+    @patch("racecontrol.telemetry.decoder.decrypt_packet")
     def test_decode_gear_and_pedals(self, mocked_decrypt):
         mocked_decrypt.return_value = self.decryption_result
 

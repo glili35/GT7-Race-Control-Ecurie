@@ -75,6 +75,8 @@ _ARRAYS = {
     'tyre_temperatures': (4, -100, 300), 'suspension_heights': (4, -100, 100),
     'wheel_angular_speeds': (4, -10_000, 10_000), 'tyre_radii': (4, 0, 10),
     'gear_ratios': (8, -1_000, 1_000),
+    # Vitesse angulaire (0.15) : têtes-à-queue détectés par l'ingénieur.
+    'angular_velocity': (3, -100, 100),
 }
 TELEMETRY_NAMES = (*_FIELDS, *_ARRAYS)
 MAX_TELEMETRY_KEYS = 64
@@ -203,6 +205,10 @@ def telemetry_payload(telemetry, *, legacy=False):
         if value is None:
             continue
         if name in _ARRAYS and name != 'tyre_temperatures':
+            _, lower, upper = _ARRAYS[name]
+            # Une mesure complémentaire aberrante devient inconnue sans bloquer l'envoi.
+            value = tuple(v if type(v) in (int, float) and math.isfinite(v) and lower <= v <= upper
+                          else None for v in value)
             if all(v is None for v in value):
                 continue
         payload[name] = value
