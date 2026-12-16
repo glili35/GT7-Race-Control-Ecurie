@@ -31,7 +31,7 @@ from .strategy import activity_state, finite_number, integer
 
 SECTORS = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent)) / "circuits_gt7" / "sectors.json"
 MAX_SECTORS_BYTES = 2_000_000
-MAX_BOUNDARIES = 8
+MAX_BOUNDARIES = 20  # Nürburgring 24h : 16 secteurs dans GT7.
 GATE_RADIUS_M = 35.0
 MAX_SAMPLE_STEP_M = 150.0
 PACKETS_PER_SECOND = 60.0
@@ -41,8 +41,10 @@ MAX_SECTOR_LAPS = 500
 CALIBRATION_TOLERANCE_S = 0.5
 
 SOURCE_CALIBRATED = "calé sur GT7"
-SOURCE_LIBRARY = "bibliothèque communautaire, à vérifier"
-SOURCE_THIRDS = "tiers du tour (secteurs GT7 non relevés)"
+SOURCE_INGAME = "secteurs GT7 relevés en jeu"
+SOURCE_LIBRARY = "bibliothèque communautaire · secteurs GT7 non vérifiés, à caler sur le jeu"
+SOURCE_COUNT = "nombre de secteurs GT7 · limites approchées, à caler sur le jeu"
+SOURCE_THIRDS = "tiers du tour · secteurs GT7 pas encore relevés, à caler sur le jeu"
 
 
 @dataclass(frozen=True)
@@ -101,6 +103,47 @@ def load_library(path: Path | str | None = None) -> dict[str, dict]:
     entries = data.get("configurations") if isinstance(data, dict) else None
     if not isinstance(entries, dict):
         return {}
+    result = {key: dict(value) for key, value in entries.items() if isinstance(key, str) and isinstance(value, dict)}
+    # Découpage relevé dans GT7 (temps de secteur affichés par le jeu), prioritaire.
+    ingame_path = target.with_name("sectors_ingame.json")
+    for key, count in _read_counts(ingame_path).items():
+        result.setdefault(key, {"boundaries": []})["ingame_count"] = count
+    for key, value in _read_entries(ingame_path).items():
+        bounds, finish = value.get("boundaries"), value.get("finish")
+        if (not isinstance(bounds, list) or not 1 <= len(bounds) <= MAX_BOUNDARIES
+                or value.get("count") != len(bounds) + 1):
+            continue
+        entry = result.setdefault(key, {"boundaries": []})
+        entry["ingame_boundaries"] = bounds
+        if not (isinstance(entry.get("finish"), list) and len(entry["finish"]) == 4):
+            entry["finish"] = finish
+    return result
+
+
+def _read_counts(path: Path) -> dict[str, int]:
+    try:
+        if path.stat().st_size > MAX_SECTORS_BYTES:
+            return {}
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    counts = data.get("counts") if isinstance(data, dict) else None
+    if not isinstance(counts, dict):
+        return {}
+    return {key: value for key, value in counts.items()
+            if isinstance(key, str) and type(value) is int and 2 <= value <= MAX_BOUNDARIES + 1}
+
+
+def _read_entries(path: Path) -> dict[str, dict]:
+    try:
+        if path.stat().st_size > MAX_SECTORS_BYTES:
+            return {}
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    entries = data.get("configurations") if isinstance(data, dict) else None
+    if not isinstance(entries, dict):
+        return {}
     return {key: value for key, value in entries.items() if isinstance(key, str) and isinstance(value, dict)}
 
 
@@ -112,8 +155,9 @@ def _cumulative(points: Sequence[tuple[float, float]]) -> list[float]:
     return result
 
 
-def thirds_layout(centerline: Sequence[Sequence[float]], finish: Sequence[float]) -> SectorLayout | None:
-    """Trois secteurs de longueur égale, à partir de la ligne d'arrivée relevée."""
+def thirds_layout(centerline: Sequence[Sequence[float]], finish: Sequence[float],
+                  count: int = 3, source: str = SOURCE_THIRDS) -> SectorLayout | None:
+    """Secteurs de longueur égale (trois par défaut), depuis la ligne d'arrivée."""
     points = [p for p in (_finite_point(v) for v in centerline) if p is not None]
     if len(points) < 10 or finish is None or len(finish) < 4:
         return None
@@ -131,16 +175,16 @@ def thirds_layout(centerline: Sequence[Sequence[float]], finish: Sequence[float]
     if total < 300:
         return None
     boundaries = []
-    for fraction in (1 / 3, 2 / 3):
-        target = total * fraction
+    for n in range(1, count):
+        target = total * n / count
         i = next(k for k, s in enumerate(lengths) if s >= target)
         boundaries.append(ordered[i])
-    return SectorLayout(tuple(boundaries), (fx, fz), SOURCE_THIRDS)
+    return SectorLayout(tuple(boundaries), (fx, fz), source)
 
 
 def layout_for(identifier: str | None, library: dict[str, dict], centerline=(),
                override: dict | None = None) -> SectorLayout | None:
-    """Choisit le calage utilisateur, puis la bibliothèque, puis les tiers."""
+    """Choisit le calage utilisateur, le relevé en jeu, la bibliothèque, puis les tiers."""
     entry = library.get(identifier) if identifier else None
     finish = None
     if entry is not None and isinstance(entry.get("finish"), list) and len(entry["finish"]) == 4:
@@ -151,14 +195,29 @@ def layout_for(identifier: str | None, library: dict[str, dict], centerline=(),
         if bounds and all(bounds) and len(bounds) <= MAX_BOUNDARIES:
             return SectorLayout(tuple(bounds), None if finish is None else (finish[0], finish[1]), SOURCE_CALIBRATED)
     if entry is not None:
-        bounds = [_finite_point(p) for p in entry.get("boundaries", [])]
+        bounds = [_finite_point(p) for p in entry.get("ingame_boundaries", [])]
         if bounds and all(bounds) and len(bounds) <= MAX_BOUNDARIES:
+            return SectorLayout(tuple(bounds), None if finish is None else (finish[0], finish[1]), SOURCE_INGAME)
+        bounds = [_finite_point(p) for p in entry.get("boundaries", [])]
+        known = entry.get("ingame_count")
+        # Une bibliothèque qui contredit le nombre de secteurs du jeu est écartée.
+        if bounds and all(bounds) and len(bounds) <= MAX_BOUNDARIES and known in (None, len(bounds) + 1):
             return SectorLayout(tuple(bounds), None if finish is None else (finish[0], finish[1]), SOURCE_LIBRARY)
+    known = entry.get("ingame_count") if entry is not None else None
     if finish is None and centerline:
         finish = _line_start(centerline)
     if finish is not None and centerline:
+        if type(known) is int and 2 <= known <= MAX_BOUNDARIES + 1:
+            return thirds_layout(centerline, finish, known, SOURCE_COUNT)
         return thirds_layout(centerline, finish)
     return None
+
+
+def expected_count(identifier: str | None, library: dict[str, dict]) -> int | None:
+    """Nombre de secteurs affichés par GT7 pour ce tracé, s'il est connu."""
+    entry = library.get(identifier) if identifier else None
+    count = entry.get("ingame_count") if entry else None
+    return count if type(count) is int else None
 
 
 def _line_start(centerline) -> list[float] | None:

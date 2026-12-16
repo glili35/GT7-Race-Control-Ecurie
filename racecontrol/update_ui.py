@@ -12,11 +12,14 @@ import queue
 import sys
 import threading
 import time
-from tkinter import ttk
-import tkinter as tk
 from typing import Callable
 
 from . import __version__
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import (QHBoxLayout, QPlainTextEdit, QProgressBar, QPushButton,
+                               QVBoxLayout, QWidget)
+
+from .qtui import BooleanVar, StringVar, Var, bound_check, bound_label, text_label
 from .update_install import InstallerFileError, launch_installer
 from .updates import UpdateCancelled, UpdateClient
 
@@ -30,18 +33,21 @@ def auto_updates_supported() -> bool:
     return sys.platform == "win32" and bool(getattr(sys, "frozen", False))
 
 
-class UpdatePanel(ttk.Frame):
-    def __init__(self, parent, *, data_dir: Path,
+class UpdatePanel(QWidget):
+    def __init__(self, parent=None, *, data_dir: Path,
                  can_install: Callable[[], str | None],
                  on_installed: Callable[[], None], log: Callable[[str], None],
-                 auto_enabled: tk.BooleanVar | None = None,
+                 auto_enabled: BooleanVar | None = None,
                  auto_supported: bool | None = None):
-        super().__init__(parent, padding=20)
-        self.auto_enabled = auto_enabled if auto_enabled is not None else tk.BooleanVar(value=False)
+        super().__init__(parent)
+        self.setObjectName("page")
+        self.auto_enabled = auto_enabled if auto_enabled is not None else BooleanVar(False)
         self.auto_supported = auto_updates_supported() if auto_supported is None else auto_supported
         self.auto_mode = False      # Opération en cours lancée par le mode automatique.
         self.auto_ready = False     # Installateur vérifié, en attente d'installation.
-        self._auto_timer = None
+        self._auto_timer = QTimer(self)
+        self._auto_timer.setSingleShot(True)
+        self._auto_timer.timeout.connect(self._auto_tick)
         self.client = UpdateClient(current_version=__version__, data_dir=data_dir)
         self.can_install = can_install
         self.on_installed = on_installed
@@ -55,46 +61,59 @@ class UpdatePanel(ttk.Frame):
         self._cancel = threading.Event()
         self._close_requested = False
         self._last_progress = 0.0
-        self.status = tk.StringVar(value=("Recherche automatique au démarrage puis toutes les 30 minutes"
-                                          if self.auto_supported and self.auto_enabled.get()
-                                          else "Recherche à la demande"))
-        self.release = tk.StringVar(value="")
-        self.progress = tk.DoubleVar(value=0)
-        ttk.Label(self, text="MISES À JOUR", font=("Segoe UI", 18, "bold")).pack(anchor="w", pady=(0, 12))
-        ttk.Label(self, text=f"Version installée : {__version__} · Canal Test").pack(anchor="w", pady=5)
-        ttk.Label(self, text="Les prochaines versions se téléchargent ici, sans compte GitHub ni recherche de fichiers.",
-                  wraplength=1000).pack(anchor="w", pady=6)
-        ttk.Checkbutton(self, text="Télécharger et installer automatiquement les nouvelles versions "
-                                   "(jamais pendant une capture ou une réception)",
-                        variable=self.auto_enabled,
-                        command=self._auto_setting_changed).pack(anchor="w", pady=(8, 0))
+        self.status = StringVar("Recherche automatique au démarrage puis toutes les 30 minutes"
+                                if self.auto_supported and self.auto_enabled.get()
+                                else "Recherche à la demande")
+        self.release = StringVar("")
+        self.progress = Var(0.0)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(22, 20, 22, 20)
+        layout.setSpacing(8)
+        layout.addWidget(text_label("MISES À JOUR", role="heading"))
+        layout.addWidget(text_label(f"Version installée : {__version__} · Canal Test"))
+        layout.addWidget(text_label("Les prochaines versions se téléchargent ici, sans compte GitHub ni "
+                                    "recherche de fichiers.", wrap=True))
+        layout.addWidget(bound_check("Télécharger et installer automatiquement les nouvelles versions "
+                                     "(jamais pendant une capture ou une réception)",
+                                     self.auto_enabled, self._auto_setting_changed))
         if not self.auto_supported:
-            ttk.Label(self, text="Mode automatique actif uniquement dans l'application Windows installée.",
-                      foreground="#8fa3b8").pack(anchor="w")
-        row = ttk.Frame(self)
-        row.pack(fill="x", pady=18)
-        self.check_button = ttk.Button(row, text="Vérifier les mises à jour", command=self.check)
-        self.check_button.pack(side="left")
-        self.install_button = ttk.Button(row, text="Télécharger et installer", command=self.update, state="disabled")
-        self.install_button.pack(side="left", padx=12)
-        self.cancel_button = ttk.Button(row, text="Annuler le téléchargement", command=self.cancel, state="disabled")
-        self.cancel_button.pack(side="left")
-        ttk.Label(self, textvariable=self.status, wraplength=1050).pack(anchor="w", pady=8)
-        ttk.Progressbar(self, variable=self.progress, maximum=100).pack(fill="x", pady=9)
-        ttk.Label(self, textvariable=self.release, wraplength=1050).pack(anchor="w", pady=(12, 5))
-        self.notes = tk.Text(self, height=10, bg="#152233", fg="#ecf3fa", relief="flat",
-                             wrap="word", state="disabled", font=("Segoe UI", 10))
-        self.notes.pack(fill="both", expand=True, pady=8)
-        ttk.Label(self, text="Arrête la réception et la capture avant l'installation. Tes réglages, sessions et circuits sont conservés.",
-                  wraplength=1050).pack(anchor="w", pady=10)
+            layout.addWidget(text_label("Mode automatique actif uniquement dans l'application Windows installée.",
+                                        muted=True))
+        row = QHBoxLayout()
+        self.check_button = QPushButton("Vérifier les mises à jour")
+        self.check_button.setProperty("primary", True)
+        self.check_button.clicked.connect(self.check)
+        self.install_button = QPushButton("Télécharger et installer")
+        self.install_button.clicked.connect(self.update)
+        self.install_button.setEnabled(False)
+        self.cancel_button = QPushButton("Annuler le téléchargement")
+        self.cancel_button.clicked.connect(self.cancel)
+        self.cancel_button.setEnabled(False)
+        for button in (self.check_button, self.install_button, self.cancel_button):
+            row.addWidget(button)
+        row.addStretch(1)
+        layout.addSpacing(8)
+        layout.addLayout(row)
+        layout.addWidget(bound_label(self.status, wrap=True))
+        self.progress_bar = QProgressBar()
+        self.progress_bar.setRange(0, 1000)
+        self.progress_bar.setTextVisible(False)
+        self.progress.watch(lambda value: self.progress_bar.setValue(int(float(value) * 10)))
+        layout.addWidget(self.progress_bar)
+        layout.addWidget(bound_label(self.release, wrap=True, bold=True))
+        self.notes = QPlainTextEdit()
+        self.notes.setReadOnly(True)
+        layout.addWidget(self.notes, 1)
+        layout.addWidget(text_label("Arrête la réception et la capture avant l'installation. Tes réglages, "
+                                    "sessions et circuits sont conservés.", muted=True, wrap=True))
 
     def _spawn(self, action, kind):
         if self.busy or self._close_requested:
             return
         self.busy = True
         self._cancel.clear()
-        self.check_button.config(state="disabled")
-        self.install_button.config(state="disabled")
+        self.check_button.setEnabled(False)
+        self.install_button.setEnabled(False)
 
         def run():
             try:
@@ -114,21 +133,20 @@ class UpdatePanel(ttk.Frame):
             self._worker = None
             self.busy = False
             self.installing = False
-            self.check_button.config(state="normal")
+            self.check_button.setEnabled(True)
             self.status.set("Impossible de démarrer la mise à jour. Réessaie après avoir fermé les tâches en cours.")
 
     # --- Mode automatique -------------------------------------------------
     def start_auto(self, first_delay_ms: int = AUTO_FIRST_CHECK_MS):
         """Programme les recherches automatiques (sans effet hors Windows installé)."""
-        if self.auto_supported and self._auto_timer is None and not self._close_requested:
-            self._auto_timer = self.after(first_delay_ms, self._auto_tick)
+        if self.auto_supported and not self._auto_timer.isActive() and not self._close_requested:
+            self._auto_timer.start(first_delay_ms)
 
     def _auto_tick(self):
-        self._auto_timer = None
         if self._close_requested:
             return
         self.auto_check()
-        self._auto_timer = self.after(AUTO_INTERVAL_MS, self._auto_tick)
+        self._auto_timer.start(AUTO_INTERVAL_MS)
 
     def _auto_setting_changed(self):
         if self.auto_enabled.get():
@@ -172,11 +190,15 @@ class UpdatePanel(ttk.Frame):
         self.auto_ready = False
         return True
 
+    def _enable_install(self, text):
+        self.install_button.setText(text)
+        self.install_button.setEnabled(True)
+
     def _download(self, info):
         self.status.set(f"Téléchargement de la version {info.version}…")
         self.progress.set(0)
         self._last_progress = 0
-        self.cancel_button.config(state="normal")
+        self.cancel_button.setEnabled(True)
         self._spawn(lambda: self.client.download(info, on_progress=self._progress, cancel=self._cancel), "downloaded")
 
     def check(self):
@@ -192,10 +214,7 @@ class UpdatePanel(ttk.Frame):
         self._spawn(self.client.check, "checked")
 
     def _set_notes(self, text):
-        self.notes.config(state="normal")
-        self.notes.delete("1.0", "end")
-        self.notes.insert("1.0", text[:12000])
-        self.notes.config(state="disabled")
+        self.notes.setPlainText(text[:12000])
 
     def _progress(self, downloaded, total):
         now = time.monotonic()
@@ -226,7 +245,7 @@ class UpdatePanel(ttk.Frame):
         reason = self.can_install()
         if reason:
             self.status.set("Fichier prêt. " + reason)
-            self.install_button.config(text="Installer maintenant", state="normal")
+            self._enable_install("Installer maintenant")
             return
         self.installing = True
         self.status.set("Fichier vérifié · ouverture de l'installateur Windows…")
@@ -242,15 +261,10 @@ class UpdatePanel(ttk.Frame):
     def request_close(self):
         self._close_requested = True
         self._cancel.set()
-        if self._auto_timer is not None:
-            try:
-                self.after_cancel(self._auto_timer)
-            except tk.TclError:
-                pass
-            self._auto_timer = None
+        self._auto_timer.stop()
 
     def poll(self):
-        """Appelé uniquement depuis la boucle Tk principale."""
+        """Appelé uniquement depuis la boucle Qt principale."""
         for _ in range(40):
             try:
                 kind, result = self._events.get_nowait()
@@ -270,12 +284,12 @@ class UpdatePanel(ttk.Frame):
                 self._worker = None
             self.busy = False
             self.installing = False
-            self.cancel_button.config(state="disabled")
+            self.cancel_button.setEnabled(False)
             if self._close_requested:
                 continue
             if kind == "downloaded" and self._cancel.is_set():
                 kind, result = "cancelled", None
-            self.check_button.config(state="normal")
+            self.check_button.setEnabled(True)
             auto = self.auto_mode
             if kind not in ("checked",):
                 self.auto_mode = False
@@ -293,7 +307,7 @@ class UpdatePanel(ttk.Frame):
                     self.status.set(f"Nouvelle version disponible : {result.version}")
                     self.release.set("Évolutions de cette version")
                     self._set_notes(result.release_notes)
-                    self.install_button.config(text="Télécharger et installer", state="normal")
+                    self._enable_install("Télécharger et installer")
             elif kind == "downloaded":
                 self.downloaded = result
                 self.progress.set(100)
@@ -301,7 +315,7 @@ class UpdatePanel(ttk.Frame):
                     self.auto_ready = True
                     self.status.set(f"Version {self.info.version} prête · installation automatique "
                                     "dès que le logiciel est libre")
-                    self.install_button.config(text="Installer maintenant", state="normal")
+                    self._enable_install("Installer maintenant")
                 else:
                     self.status.set("Téléchargement terminé · fichier vérifié")
                     self._install()
@@ -313,7 +327,7 @@ class UpdatePanel(ttk.Frame):
             elif kind == "cancelled":
                 self.status.set("Téléchargement annulé. La version actuelle reste disponible.")
                 if self.info is not None:
-                    self.install_button.config(state="normal")
+                    self.install_button.setEnabled(True)
             elif kind == "invalid_installer":
                 self.auto_ready = False
                 self.downloaded = None
@@ -321,11 +335,11 @@ class UpdatePanel(ttk.Frame):
                 self.status.set(result)
                 self.log("Mise à jour : " + result)
                 if self.info is not None:
-                    self.install_button.config(text="Télécharger à nouveau", state="normal")
+                    self._enable_install("Télécharger à nouveau")
             elif kind == "error":
                 # Pas de nouvel essai automatique en boucle : le bouton reste disponible.
                 self.auto_ready = False
                 self.status.set(result)
                 self.log("Mise à jour : " + result)
                 if self.info is not None:
-                    self.install_button.config(text="Réessayer l'installation" if self.downloaded else "Réessayer le téléchargement", state="normal")
+                    self._enable_install("Réessayer l'installation" if self.downloaded else "Réessayer le téléchargement")

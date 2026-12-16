@@ -1,0 +1,1525 @@
+{
+ "schema_version": 1,
+ "revisions": {
+  "https://github.com/eincode/gt7-telemetry-server": "973912d7a35f92cbdf4416c797f9cf287849b542",
+  "https://github.com/Nikhil-1421/gt7-endurance-dashboard": "5c1da2b10e4d07de09cf26df50d909302e2f9cea"
+ },
+ "sources": [
+  "https://github.com/eincode/gt7-telemetry-server",
+  "https://github.com/Nikhil-1421/gt7-endurance-dashboard"
+ ],
+ "counts": {
+  "02e205": 2,
+  "041ba3": 6,
+  "0457d4": 3,
+  "092b5e": 2,
+  "101516": 3,
+  "12ceac": 12,
+  "131d9e": 2,
+  "14872f": 3,
+  "19fb71": 3,
+  "1d0c5e": 3,
+  "1d6a80": 4,
+  "1fb373": 2,
+  "2066d9": 4,
+  "24f937": 4,
+  "26514b": 3,
+  "26e1df": 2,
+  "2c2c67": 3,
+  "31acde": 15,
+  "341218": 7,
+  "36a3db": 3,
+  "381321": 3,
+  "38d7ae": 2,
+  "3a0fe1": 2,
+  "3bee8b": 2,
+  "3f4c16": 5,
+  "40e254": 3,
+  "42ea84": 2,
+  "4414cb": 3,
+  "44b0a2": 3,
+  "45e222": 5,
+  "46b3d9": 2,
+  "46d3f1": 3,
+  "4bf61b": 4,
+  "4ff578": 3,
+  "53f1ef": 3,
+  "592211": 15,
+  "59f32b": 3,
+  "5aeb53": 4,
+  "5ba087": 4,
+  "5c21c8": 6,
+  "5f2207": 2,
+  "60d74b": 4,
+  "65e108": 3,
+  "6bf104": 2,
+  "6cdd45": 3,
+  "6d5688": 7,
+  "6dfca5": 4,
+  "6e378b": 4,
+  "6e659a": 2,
+  "71b4d8": 4,
+  "779efe": 5,
+  "795ed4": 5,
+  "802508": 3,
+  "80ef82": 3,
+  "890aef": 3,
+  "893d93": 5,
+  "89bb71": 4,
+  "8d429d": 4,
+  "8dd16b": 12,
+  "940193": 3,
+  "954433": 6,
+  "96dc0c": 2,
+  "97aa3b": 3,
+  "98a1b3": 4,
+  "9caea1": 4,
+  "9f7218": 6,
+  "a2910f": 2,
+  "a8725d": 3,
+  "ab5c32": 2,
+  "b34920": 3,
+  "bccdd8": 2,
+  "bcfdfc": 2,
+  "c272b2": 7,
+  "c2fd94": 3,
+  "c42430": 2,
+  "c4a6df": 2,
+  "c58e28": 5,
+  "c7e77c": 2,
+  "c81c02": 5,
+  "cdd5eb": 2,
+  "d066e4": 3,
+  "d60ebc": 3,
+  "d83aeb": 4,
+  "d84128": 2,
+  "d93f3a": 3,
+  "da093f": 3,
+  "dcdc93": 4,
+  "e86599": 3,
+  "ec1eb6": 4,
+  "edfde6": 2,
+  "ef3232": 6,
+  "f18da2": 3,
+  "f3f7f9": 3,
+  "fbd5bc": 7,
+  "fd4818": 16,
+  "fd9a21": 5
+ },
+ "configurations": {
+  "1d0c5e": {
+   "count": 3,
+   "finish": [
+    -89.8,
+    -13.8,
+    0.8353,
+    0.5498
+   ],
+   "boundaries": [
+    [
+     210.2,
+     597.2
+    ],
+    [
+     -340.6,
+     -73.2
+    ]
+   ],
+   "fractions": [
+    0.2345,
+    0.5491
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/autopolis/track.json"
+  },
+  "2c2c67": {
+   "count": 3,
+   "finish": [
+    -89.6,
+    -13.8,
+    0.8269,
+    0.5623
+   ],
+   "boundaries": [
+    [
+     210.2,
+     597.4
+    ],
+    [
+     -349.6,
+     -70.4
+    ]
+   ],
+   "fractions": [
+    0.3607,
+    0.8477
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/autopolis-short/track.json"
+  },
+  "ec1eb6": {
+   "count": 4,
+   "finish": [
+    357.4,
+    -1047.8,
+    -0.9855,
+    -0.1696
+   ],
+   "boundaries": [
+    [
+     1.6,
+     -370.6
+    ],
+    [
+     -276.0,
+     777.7
+    ],
+    [
+     446.8,
+     193.8
+    ]
+   ],
+   "fractions": [
+    0.1543,
+    0.507,
+    0.7555
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/bathurst/track.json"
+  },
+  "1fb373": {
+   "count": 2,
+   "finish": [
+    0.2,
+    198.6,
+    0.9996,
+    0.0294
+   ],
+   "boundaries": [
+    [
+     1.4,
+     -130.6
+    ]
+   ],
+   "fractions": [
+    0.503
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/bb-raceway/track.json"
+  },
+  "3f4c16": {
+   "count": 5,
+   "finish": [
+    -141.2,
+    -400.9,
+    0.9068,
+    -0.4215
+   ],
+   "boundaries": [
+    [
+     77.2,
+     -243.2
+    ],
+    [
+     -272.9,
+     -179.6
+    ],
+    [
+     296.2,
+     62.2
+    ],
+    [
+     3.6,
+     174.5
+    ]
+   ],
+   "fractions": [
+    0.1864,
+    0.3226,
+    0.485,
+    0.7435
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/brands-hatch-gp/track.json"
+  },
+  "4ff578": {
+   "count": 3,
+   "finish": [
+    -140.9,
+    -401.0,
+    0.9095,
+    -0.4158
+   ],
+   "boundaries": [
+    [
+     77.6,
+     -243.2
+    ],
+    [
+     -281.1,
+     -177.9
+    ]
+   ],
+   "fractions": [
+    0.3788,
+    0.6533
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/brands-hatch-indy/track.json"
+  },
+  "c58e28": {
+   "count": 5,
+   "finish": [
+    -397.9,
+    -287.7,
+    -0.5902,
+    0.8072
+   ],
+   "boundaries": [
+    [
+     -240.0,
+     140.8
+    ],
+    [
+     -582.1,
+     288.1
+    ],
+    [
+     -44.5,
+     581.3
+    ],
+    [
+     534.1,
+     -204.9
+    ]
+   ],
+   "fractions": [
+    0.2244,
+    0.4028,
+    0.5591,
+    0.7335
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/daytona-road-course/track.json",
+   "confirmed_by": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "0457d4": {
+   "count": 3,
+   "finish": [
+    -52.3,
+    -258.0,
+    -1.0,
+    0.0
+   ],
+   "boundaries": [
+    [
+     113.4,
+     -50.6
+    ],
+    [
+     220.4,
+     191.2
+    ]
+   ],
+   "fractions": [
+    0.2685,
+    0.5792
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/deep-forest/track.json"
+  },
+  "36a3db": {
+   "count": 3,
+   "finish": [
+    -310.8,
+    242.0,
+    0.2493,
+    -0.9684
+   ],
+   "boundaries": [
+    [
+     438.0,
+     -658.4
+    ],
+    [
+     766.3,
+     563.4
+    ]
+   ],
+   "fractions": [
+    0.3226,
+    0.6413
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/dragon-trail-seaside/track.json"
+  },
+  "d066e4": {
+   "count": 3,
+   "finish": [
+    -1.1,
+    -184.6,
+    0.7894,
+    -0.6139
+   ],
+   "boundaries": [
+    [
+     444.7,
+     -316.3
+    ],
+    [
+     -157.8,
+     562.6
+    ]
+   ],
+   "fractions": [
+    0.2565,
+    0.5952
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/fuji/track.json"
+  },
+  "c2fd94": {
+   "count": 3,
+   "finish": [
+    100.1,
+    959.1,
+    -0.1277,
+    0.9918
+   ],
+   "boundaries": [
+    [
+     -475.8,
+     792.9
+    ],
+    [
+     -424.2,
+     125.5
+    ]
+   ],
+   "fractions": [
+    0.3347,
+    0.6072
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/grand-valley-highway/track.json",
+   "confirmed_by": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "65e108": {
+   "count": 3,
+   "finish": [
+    75.4,
+    -381.3,
+    -1.0,
+    0.0
+   ],
+   "boundaries": [
+    [
+     -331.5,
+     352.2
+    ],
+    [
+     292.9,
+     40.3
+    ]
+   ],
+   "fractions": [
+    0.4689,
+    0.7014
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/high-speed-ring/track.json"
+  },
+  "53f1ef": {
+   "count": 3,
+   "finish": [
+    -166.5,
+    657.4,
+    0.8619,
+    0.507
+   ],
+   "boundaries": [
+    [
+     -185.9,
+     919.4
+    ],
+    [
+     -563.8,
+     636.9
+    ]
+   ],
+   "fractions": [
+    0.3387,
+    0.5972
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/kyoto-miyabi/track.json"
+  },
+  "6dfca5": {
+   "count": 4,
+   "finish": [
+    30.6,
+    0.3,
+    0.9999,
+    0.0101
+   ],
+   "boundaries": [
+    [
+     -459.5,
+     -192.8
+    ],
+    [
+     -610.1,
+     244.8
+    ],
+    [
+     139.2,
+     315.2
+    ]
+   ],
+   "fractions": [
+    0.2846,
+    0.489,
+    0.7315
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/kyoto-yamagiwa/track.json"
+  },
+  "6d5688": {
+   "count": 7,
+   "finish": [
+    30.6,
+    0.2,
+    1.0,
+    0.0073
+   ],
+   "boundaries": [
+    [
+     -459.3,
+     -193.8
+    ],
+    [
+     -607.8,
+     243.0
+    ],
+    [
+     -564.9,
+     637.0
+    ],
+    [
+     -188.6,
+     917.6
+    ],
+    [
+     -159.1,
+     659.3
+    ],
+    [
+     138.8,
+     315.1
+    ]
+   ],
+   "fractions": [
+    0.2044,
+    0.3507,
+    0.4529,
+    0.5251,
+    0.6232,
+    0.8076
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/kyoto-yamagiwa-miyabi/track.json"
+  },
+  "6cdd45": {
+   "count": 3,
+   "finish": [
+    -278.5,
+    -243.9,
+    -0.5865,
+    0.8099
+   ],
+   "boundaries": [
+    [
+     -156.8,
+     -58.7
+    ],
+    [
+     349.7,
+     -176.0
+    ]
+   ],
+   "fractions": [
+    0.2565,
+    0.7234
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/laguna-seca/track.json",
+   "confirmed_by": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "2066d9": {
+   "count": 4,
+   "finish": [
+    -1078.0,
+    1878.6,
+    -0.6974,
+    0.7167
+   ],
+   "boundaries": [
+    [
+     -1672.7,
+     2488.9
+    ],
+    [
+     -1983.8,
+     3049.9
+    ],
+    [
+     -1832.8,
+     2109.1
+    ]
+   ],
+   "fractions": [
+    0.2886,
+    0.503,
+    0.7275
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/nurburgring-gp/track.json"
+  },
+  "f3f7f9": {
+   "count": 3,
+   "finish": [
+    563.7,
+    270.2,
+    -0.9637,
+    0.267
+   ],
+   "boundaries": [
+    [
+     -288.8,
+     -259.9
+    ],
+    [
+     22.2,
+     32.8
+    ]
+   ],
+   "fractions": [
+    0.2866,
+    0.6854
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/red-bull-ring/track.json",
+   "confirmed_by": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "d60ebc": {
+   "count": 3,
+   "finish": [
+    -310.4,
+    -590.9,
+    -0.5061,
+    -0.8625
+   ],
+   "boundaries": [
+    [
+     466.2,
+     533.2
+    ],
+    [
+     -707.1,
+     947.0
+    ]
+   ],
+   "fractions": [
+    0.3206,
+    0.7275
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/spa-24h/track.json"
+  },
+  "4bf61b": {
+   "count": 4,
+   "finish": [
+    95.3,
+    -211.2,
+    0.9921,
+    0.1258
+   ],
+   "boundaries": [
+    [
+     185.6,
+     130.6
+    ],
+    [
+     49.2,
+     227.2
+    ],
+    [
+     -291.0,
+     -60.8
+    ]
+   ],
+   "fractions": [
+    0.2305,
+    0.515,
+    0.7154
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/sugo/track.json"
+  },
+  "6e378b": {
+   "count": 4,
+   "finish": [
+    543.0,
+    -149.6,
+    0.6351,
+    0.7724
+   ],
+   "boundaries": [
+    [
+     409.3,
+     29.5
+    ],
+    [
+     -202.9,
+     -94.4
+    ],
+    [
+     -379.8,
+     -100.3
+    ]
+   ],
+   "fractions": [
+    0.2846,
+    0.4509,
+    0.8136
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/suzuka/track.json"
+  },
+  "4414cb": {
+   "count": 3,
+   "finish": [
+    543.2,
+    -150.0,
+    0.6357,
+    0.7719
+   ],
+   "boundaries": [
+    [
+     802.3,
+     399.2
+    ],
+    [
+     407.6,
+     29.2
+    ]
+   ],
+   "fractions": [
+    0.4669,
+    0.7415
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/suzuka-east/track.json"
+  },
+  "5aeb53": {
+   "count": 4,
+   "finish": [
+    -45.3,
+    822.9,
+    -0.9935,
+    -0.1142
+   ],
+   "boundaries": [
+    [
+     -477.4,
+     191.0
+    ],
+    [
+     150.2,
+     -508.3
+    ],
+    [
+     565.1,
+     52.2
+    ]
+   ],
+   "fractions": [
+    0.2505,
+    0.485,
+    0.7275
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/tokyo-central-clockwise/track.json"
+  },
+  "779efe": {
+   "count": 5,
+   "finish": [
+    -100.3,
+    -116.8,
+    0.9972,
+    -0.0751
+   ],
+   "boundaries": [
+    [
+     1377.1,
+     -332.3
+    ],
+    [
+     1050.9,
+     81.7
+    ],
+    [
+     -189.8,
+     176.5
+    ],
+    [
+     -1325.2,
+     -74.4
+    ]
+   ],
+   "fractions": [
+    0.2064,
+    0.4028,
+    0.6132,
+    0.8317
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/tokyo-east-clockwise/track.json"
+  },
+  "80ef82": {
+   "count": 3,
+   "finish": [
+    -287.5,
+    19.0,
+    -0.4654,
+    0.8851
+   ],
+   "boundaries": [
+    [
+     354.6,
+     444.2
+    ],
+    [
+     723.7,
+     -600.8
+    ]
+   ],
+   "fractions": [
+    0.4649,
+    0.7876
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/tokyo-south-counter-clockwise/track.json"
+  },
+  "802508": {
+   "count": 3,
+   "finish": [
+    144.3,
+    308.2,
+    0.9973,
+    0.0739
+   ],
+   "boundaries": [
+    [
+     606.1,
+     38.7
+    ],
+    [
+     -848.0,
+     -245.1
+    ]
+   ],
+   "fractions": [
+    0.2906,
+    0.6733
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/trial-mountain/track.json",
+   "confirmed_by": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "f18da2": {
+   "count": 3,
+   "finish": [
+    -151.3,
+    -172.2,
+    1.0,
+    0.0
+   ],
+   "boundaries": [
+    [
+     -184.2,
+     -49.9
+    ],
+    [
+     -214.8,
+     37.4
+    ]
+   ],
+   "fractions": [
+    0.3527,
+    0.8076
+   ],
+   "source": "https://github.com/eincode/gt7-telemetry-server/blob/973912d7a35f92cbdf4416c797f9cf287849b542/tracks/tsukuba/track.json"
+  },
+  "101516": {
+   "count": 3,
+   "finish": [
+    -375.5,
+    199.0,
+    0.2379,
+    0.9713
+   ],
+   "boundaries": [
+    [
+     195.9,
+     -36.7
+    ],
+    [
+     -54.2,
+     -318.2
+    ]
+   ],
+   "fractions": [
+    0.2842,
+    0.715
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "6bf104": {
+   "count": 2,
+   "finish": [
+    -10.8,
+    368.4,
+    1.0,
+    0.0
+   ],
+   "boundaries": [
+    [
+     -121.3,
+     -201.1
+    ]
+   ],
+   "fractions": [
+    0.4853
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "890aef": {
+   "count": 3,
+   "finish": [
+    -10.7,
+    368.6,
+    1.0,
+    0.0
+   ],
+   "boundaries": [
+    [
+     136.6,
+     41.7
+    ],
+    [
+     -442.8,
+     49.5
+    ]
+   ],
+   "fractions": [
+    0.3175,
+    0.6457
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "940193": {
+   "count": 3,
+   "finish": [
+    -11.4,
+    369.5,
+    -1.0,
+    0.0
+   ],
+   "boundaries": [
+    [
+     -442.6,
+     48.0
+    ],
+    [
+     136.7,
+     41.9
+    ]
+   ],
+   "fractions": [
+    0.3545,
+    0.6818
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "02e205": {
+   "count": 2,
+   "finish": [
+    -11.2,
+    368.8,
+    1.0,
+    0.0
+   ],
+   "boundaries": [
+    [
+     -176.2,
+     -0.3
+    ]
+   ],
+   "fractions": [
+    0.4802
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "c42430": {
+   "count": 2,
+   "finish": [
+    -12.0,
+    369.8,
+    -1.0,
+    0.0
+   ],
+   "boundaries": [
+    [
+     -176.3,
+     -0.9
+    ]
+   ],
+   "fractions": [
+    0.5188
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "edfde6": {
+   "count": 2,
+   "finish": [
+    -12.1,
+    369.8,
+    -1.0,
+    0.0
+   ],
+   "boundaries": [
+    [
+     -122.4,
+     -199.4
+    ]
+   ],
+   "fractions": [
+    0.5154
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "e86599": {
+   "count": 3,
+   "finish": [
+    249.3,
+    619.2,
+    0.1807,
+    0.9835
+   ],
+   "boundaries": [
+    [
+     -164.5,
+     521.7
+    ],
+    [
+     -106.4,
+     -749.6
+    ]
+   ],
+   "fractions": [
+    0.2416,
+    0.569
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "14872f": {
+   "count": 3,
+   "finish": [
+    -248.2,
+    -534.9,
+    0.7828,
+    0.6222
+   ],
+   "boundaries": [
+    [
+     288.4,
+     10.3
+    ],
+    [
+     -544.6,
+     -262.4
+    ]
+   ],
+   "fractions": [
+    0.337,
+    0.8081
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "46d3f1": {
+   "count": 3,
+   "finish": [
+    -248.5,
+    -528.6,
+    -0.8,
+    -0.6
+   ],
+   "boundaries": [
+    [
+     -547.6,
+     -263.2
+    ],
+    [
+     285.3,
+     7.6
+    ]
+   ],
+   "fractions": [
+    0.1938,
+    0.6638
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "d93f3a": {
+   "count": 3,
+   "finish": [
+    -397.8,
+    -286.6,
+    -0.5905,
+    0.807
+   ],
+   "boundaries": [
+    [
+     -45.6,
+     580.4
+    ],
+    [
+     532.8,
+     -205.7
+    ]
+   ],
+   "fractions": [
+    0.3764,
+    0.62
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "19fb71": {
+   "count": 3,
+   "finish": [
+    132.6,
+    728.8,
+    0.1414,
+    -0.9899
+   ],
+   "boundaries": [
+    [
+     -421.8,
+     125.2
+    ],
+    [
+     -476.3,
+     793.5
+    ]
+   ],
+   "fractions": [
+    0.3446,
+    0.6187
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "a8725d": {
+   "count": 3,
+   "finish": [
+    97.4,
+    958.5,
+    -0.1191,
+    0.9929
+   ],
+   "boundaries": [
+    [
+     -202.5,
+     1023.7
+    ],
+    [
+     -142.8,
+     487.3
+    ]
+   ],
+   "fractions": [
+    0.3183,
+    0.5568
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "b34920": {
+   "count": 3,
+   "finish": [
+    131.1,
+    728.5,
+    0.1191,
+    -0.9929
+   ],
+   "boundaries": [
+    [
+     -141.1,
+     487.1
+    ],
+    [
+     -201.8,
+     1021.8
+    ]
+   ],
+   "fractions": [
+    0.3735,
+    0.6088
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "40e254": {
+   "count": 3,
+   "finish": [
+    153.4,
+    172.4,
+    -0.4229,
+    0.9062
+   ],
+   "boundaries": [
+    [
+     -168.9,
+     -68.4
+    ],
+    [
+     302.9,
+     -637.5
+    ]
+   ],
+   "fractions": [
+    0.3486,
+    0.6443
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "26e1df": {
+   "count": 2,
+   "finish": [
+    154.0,
+    172.5,
+    -0.4153,
+    0.9097
+   ],
+   "boundaries": [
+    [
+     20.8,
+     -143.9
+    ]
+   ],
+   "fractions": [
+    0.538
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "97aa3b": {
+   "count": 3,
+   "finish": [
+    151.9,
+    172.2,
+    -0.4229,
+    0.9062
+   ],
+   "boundaries": [
+    [
+     -188.1,
+     -64.1
+    ],
+    [
+     301.3,
+     -637.9
+    ]
+   ],
+   "fractions": [
+    0.3992,
+    0.6673
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "44b0a2": {
+   "count": 3,
+   "finish": [
+    152.9,
+    171.7,
+    0.3987,
+    -0.9171
+   ],
+   "boundaries": [
+    [
+     299.2,
+     -642.0
+    ],
+    [
+     -189.0,
+     -64.2
+    ]
+   ],
+   "fractions": [
+    0.3286,
+    0.5978
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "da093f": {
+   "count": 3,
+   "finish": [
+    33.1,
+    -768.6,
+    0.8469,
+    0.5318
+   ],
+   "boundaries": [
+    [
+     -185.8,
+     370.8
+    ],
+    [
+     -391.2,
+     -90.7
+    ]
+   ],
+   "fractions": [
+    0.384,
+    0.7491
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "6e659a": {
+   "count": 2,
+   "finish": [
+    0.4,
+    97.7,
+    0.9998,
+    0.02
+   ],
+   "boundaries": [
+    [
+     50.4,
+     -95.1
+    ]
+   ],
+   "fractions": [
+    0.4459
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "ef3232": {
+   "count": 6,
+   "finish": [
+    -2813.4,
+    -4256.5,
+    0.6971,
+    0.717
+   ],
+   "boundaries": [
+    [
+     719.4,
+     -719.4
+    ],
+    [
+     4257.1,
+     2814.0
+    ],
+    [
+     2812.2,
+     4258.9
+    ],
+    [
+     -720.3,
+     720.3
+    ],
+    [
+     -4257.1,
+     -2813.9
+    ]
+   ],
+   "fractions": [
+    0.1644,
+    0.3289,
+    0.5001,
+    0.6645,
+    0.8289
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "26514b": {
+   "count": 3,
+   "finish": [
+    143.1,
+    313.1,
+    -0.995,
+    -0.0995
+   ],
+   "boundaries": [
+    [
+     -848.1,
+     -244.8
+    ],
+    [
+     607.9,
+     35.8
+    ]
+   ],
+   "fractions": [
+    0.3261,
+    0.7076
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "60d74b": {
+   "count": 4,
+   "finish": [
+    -343.5,
+    -517.5,
+    0.0599,
+    -0.9982
+   ],
+   "boundaries": [
+    [
+     347.3,
+     69.8
+    ],
+    [
+     -266.3,
+     729.3
+    ],
+    [
+     39.0,
+     184.8
+    ]
+   ],
+   "fractions": [
+    0.3069,
+    0.6421,
+    0.8209
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "59f32b": {
+   "count": 3,
+   "finish": [
+    -344.3,
+    -517.9,
+    0.0797,
+    -0.9968
+   ],
+   "boundaries": [
+    [
+     347.8,
+     69.7
+    ],
+    [
+     39.0,
+     184.8
+    ]
+   ],
+   "fractions": [
+    0.4273,
+    0.7506
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "381321": {
+   "count": 3,
+   "finish": [
+    84.4,
+    375.4,
+    -0.8258,
+    -0.564
+   ],
+   "boundaries": [
+    [
+     -472.8,
+     164.2
+    ],
+    [
+     264.2,
+     68.9
+    ]
+   ],
+   "fractions": [
+    0.3198,
+    0.6108
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "38d7ae": {
+   "count": 2,
+   "finish": [
+    137.6,
+    -346.1,
+    -0.1772,
+    0.9842
+   ],
+   "boundaries": [
+    [
+     -1.7,
+     -407.7
+    ]
+   ],
+   "fractions": [
+    0.6084
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "bcfdfc": {
+   "count": 2,
+   "finish": [
+    140.4,
+    -346.2,
+    0.0814,
+    -0.9967
+   ],
+   "boundaries": [
+    [
+     -1.9,
+     -407.2
+    ]
+   ],
+   "fractions": [
+    0.3881
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "1d6a80": {
+   "count": 4,
+   "finish": [
+    536.3,
+    18.1,
+    -0.9487,
+    -0.3162
+   ],
+   "boundaries": [
+    [
+     310.4,
+     -168.2
+    ],
+    [
+     472.1,
+     -507.2
+    ],
+    [
+     490.7,
+     -192.9
+    ]
+   ],
+   "fractions": [
+    0.2298,
+    0.4492,
+    0.7918
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  },
+  "9caea1": {
+   "count": 4,
+   "finish": [
+    536.5,
+    18.3,
+    0.9487,
+    0.3162
+   ],
+   "boundaries": [
+    [
+     488.9,
+     -192.6
+    ],
+    [
+     472.0,
+     -507.4
+    ],
+    [
+     311.2,
+     -169.0
+    ]
+   ],
+   "fractions": [
+    0.2037,
+    0.5575,
+    0.7739
+   ],
+   "source": "https://github.com/Nikhil-1421/gt7-endurance-dashboard/blob/5c1da2b10e4d07de09cf26df50d909302e2f9cea/src/gt7endurance/sectors/sector_map.json"
+  }
+ }
+}

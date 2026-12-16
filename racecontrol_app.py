@@ -12,46 +12,65 @@ import traceback
 from racecontrol import __version__
 
 
+def run_legacy() -> int:
+    """Ancienne interface V4 (Tk), lancée dans son propre processus."""
+    from race_control_live_V4_INTERFACE import main as legacy_main
+    legacy_main()
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="GT7 Race Control Écurie")
     parser.add_argument("--demo", action="store_true", help="Afficher quatre voitures simulées")
+    parser.add_argument("--legacy", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--smoke-test", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--smoke-report", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    if args.legacy:
+        return run_legacy()
     temporary = None
-    root = None
+    qt_app = None
+    app = None
     report = {"ok": False, "version": __version__}
     code = 1
+    previous_hook = sys.excepthook
     try:
         if args.smoke_test and not os.environ.get("GT7RC_DATA_DIR"):
             temporary = tempfile.TemporaryDirectory(prefix="gt7rc-smoke-")
             os.environ["GT7RC_DATA_DIR"] = temporary.name
-        import tkinter as tk
+        from PySide6.QtCore import QTimer
+        from racecontrol.qtui import ensure_app, messagebox
+        qt_app = ensure_app()
         from racecontrol.app import RaceControlApp
-        root = tk.Tk()
-        app = RaceControlApp(root, demo=args.demo or args.smoke_test)
-        if os.name == "nt" and not args.smoke_test:
-            # Le mur des stands profite de tout l'écran ; l'utilisateur peut
-            # toujours restaurer la fenêtre à sa taille par défaut.
-            try:
-                root.state("zoomed")
-            except tk.TclError:
-                pass
+        app = RaceControlApp(demo=args.demo or args.smoke_test)
         callback_errors = []
 
         def callback_error(exc_type, exc, tb):
+            # Une erreur dans un rappel Qt ne doit ni tuer l'application ni passer inaperçue.
+            traceback.print_exception(exc_type, exc, tb)
             callback_errors.append(str(exc))
             app.log("Erreur d'interface : " + exc_type.__name__)
-            if not args.smoke_test:
-                from tkinter import messagebox
-                messagebox.showerror("Erreur d'interface", str(exc), parent=root)
+            if args.smoke_test:
+                QTimer.singleShot(0, qt_app.quit)
             else:
-                root.after_idle(root.destroy)
+                messagebox.showerror("Erreur d'interface", str(exc), parent=app.root)
 
-        root.report_callback_exception = callback_error
+        sys.excepthook = callback_error
+        if os.name == "nt" and not args.smoke_test:
+            # Le mur des stands profite de tout l'écran ; l'utilisateur peut
+            # toujours restaurer la fenêtre à sa taille par défaut.
+            app.root.showMaximized()
+        else:
+            app.root.show()
         if args.smoke_test:
-            root.after(1200, app.close)
-        root.mainloop()
+            def exercise_views():
+                # Les vues pilote, tours et télémétrie sont dessinées au moins une fois.
+                for page in (app.pilot_tab, app.laps_panel, app.telemetry_panel, app.engineer_tab):
+                    app.select_tab(page)
+                    app.tick()
+            QTimer.singleShot(500, exercise_views)
+            QTimer.singleShot(1200, app.close)
+        qt_app.exec()
         if callback_errors:
             raise RuntimeError("Échec d'un événement graphique : " + callback_errors[0])
         report["ok"] = True
@@ -60,19 +79,18 @@ def main(argv=None):
         report["error"] = str(exc)
         if not args.smoke_test:
             try:
-                import tkinter as tk
-                from tkinter import messagebox
-                if root is None:
-                    root = tk.Tk()
-                    root.withdraw()
-                messagebox.showerror("Démarrage impossible", str(exc), parent=root)
+                from racecontrol.qtui import ensure_app, messagebox
+                ensure_app()
+                messagebox.showerror("Démarrage impossible", str(exc))
             except Exception:
                 pass
         traceback.print_exc()
     finally:
-        if root is not None:
+        sys.excepthook = previous_hook
+        if app is not None and not app.closed:
             try:
-                root.destroy()
+                app.busy = app.catalog_busy = False
+                app.close()
             except Exception:
                 pass
         if args.smoke_report:

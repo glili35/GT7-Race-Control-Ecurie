@@ -1,32 +1,26 @@
-"""Régressions d'intégration de l'interface Tk, sans PS5 ni serveur extérieur.
+"""Régressions d'intégration de l'interface Qt, sans PS5 ni serveur extérieur.
 
-Sous Linux ces tests utilisent un affichage X11, par exemple Xvfb. Sans
-affichage utilisable la classe entière est ignorée avec un motif explicite.
+Les tests utilisent la plateforme Qt hors écran : aucune fenêtre n'apparaît.
 Les profils et secrets éventuels sont exclusivement dans un dossier temporaire.
 """
 from __future__ import annotations
 
 import json
-import gc
 import os
 import tempfile
 import time
-import tkinter as tk
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from qt_support import close_app, pump, qt_app, shown
+
 
 class AppIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        try:
-            probe = tk.Tk()
-            probe.withdraw()
-            probe.destroy()
-        except tk.TclError as exc:
-            raise unittest.SkipTest("Affichage Tk indisponible : lancer avec Xvfb ou sur un bureau Windows.") from exc
+        qt_app()
         from racecontrol.app import RaceControlApp
         from racecontrol.demo import sample
         from racecontrol.telemetry import TelemetryDiagnostics
@@ -51,39 +45,20 @@ class AppIntegrationTests(unittest.TestCase):
         self.root, self.app = self._new_app()
 
     def _new_app(self):
-        root = tk.Tk()
-        root.withdraw()
-        self.windows.append((root, None))
-        app = self.App(root)
-        self.windows[-1] = (root, app)
-        root.update_idletasks()
-        return root, app
+        app = self.App()
+        self.windows.append(app)
+        pump()
+        return app.root, app
 
     @staticmethod
     def _close_window(root, app):
-        try:
-            # Ne pas laisser un ancien after() se déclencher dans un autre
-            # interpréteur Tk créé par le test suivant.
-            for timer in root.tk.call("after", "info"):
-                root.after_cancel(timer)
-            if app is not None and not app.closed:
-                app.busy = False
-                app.close()
-            elif root.winfo_exists():
-                root.destroy()
-        except tk.TclError:
-            pass
+        close_app(app)
 
     def _close_windows(self):
         while self.windows:
-            window = self.windows.pop()
-            self._close_window(*window)
-            del window
+            close_app(self.windows.pop())
         self.root = None
         self.app = None
-        # Les objets Tcl/Tk doivent être libérés sur le thread graphique,
-        # avant qu'un test réseau déclenche le GC depuis un worker TLS.
-        gc.collect()
 
     def _attach_local_pilot(self):
         diagnostics = self.Diagnostics()
@@ -102,16 +77,16 @@ class AppIntegrationTests(unittest.TestCase):
              patch("socket.socket") as socket_factory:
             self.app.toggle_demo()
             self.app.tick()
-            self.root.update_idletasks()
+            pump()
         self.assertTrue(self.app.demo)
         self.assertEqual(sum(car.connected for car in self.app.fleet.snapshots()), 4)
         self.assertIn("4 / 4", self.app.summary.get())
         self.assertIn("simulées", self.app.summary.get())
-        self.assertIn("SIMULÉES", self.app.banner.cget("text"))
-        self.assertEqual(self.app.banner.winfo_manager(), "pack")
+        self.assertIn("SIMULÉES", self.app.banner.text())
+        self.assertTrue(shown(self.app.banner))
         for card in self.app.cards.values():
-            self.assertNotEqual(card.speed.cget("text"), "—")
-            self.assertTrue(card.grid_info())
+            self.assertNotEqual(card.speed.text(), "—")
+            self.assertTrue(shown(card))
         hub.assert_not_called()
         pilot.assert_not_called()
         socket_factory.assert_not_called()
@@ -127,12 +102,12 @@ class AppIntegrationTests(unittest.TestCase):
         self.app.toggle_demo()
         self.app.tick()
         self.assertFalse(self.app.demo)
-        self.assertEqual(self.app.banner.winfo_manager(), "")
+        self.assertFalse(shown(self.app.banner))
         self.assertTrue(all(not car.has_data for car in self.app.fleet.snapshots()))
         self.assertIn("0 / 4 voitures connectées", self.app.summary.get())
         for card in self.app.cards.values():
-            self.assertEqual(card.speed.cget("text"), "—")
-            self.assertEqual(card.status.cget("text"), "EN ATTENTE")
+            self.assertEqual(card.speed.text(), "—")
+            self.assertEqual(card.status.text(), "EN ATTENTE")
 
     def test_preferences_are_written_and_reloaded_by_a_new_window(self):
         self.app.names[0].set("Écurie bleue / Léa")
@@ -184,14 +159,14 @@ class AppIntegrationTests(unittest.TestCase):
         self.app.tick()
         self.assertLess(diagnostics.snapshot().last_packet_age_seconds, 1)
         self.assertIn("Signal PS5 interrompu", self.app.pilot_status.get())
-        self.assertEqual(self.app.cards[1].status.cget("text"), "SIGNAL PERDU")
-        self.assertEqual(self.app.cards[1].speed.cget("text"), "—")
+        self.assertEqual(self.app.cards[1].status.text(), "SIGNAL PERDU")
+        self.assertEqual(self.app.cards[1].speed.text(), "—")
         self.assertIn("1 erreurs", self.app.diagnostic.get())
         self.app.fleet.ingest(1, self.sample(1, 6))
         diagnostics.record_decoded()
         self.app.tick()
         self.assertEqual(self.app.pilot_status.get(), "PS5 en direct")
-        self.assertEqual(self.app.cards[1].status.cget("text"), "EN DIRECT")
+        self.assertEqual(self.app.cards[1].status.text(), "EN DIRECT")
 
     def test_engineer_link_status_is_separate_from_ps5_and_general_logs(self):
         self._attach_local_pilot()
@@ -206,7 +181,7 @@ class AppIntegrationTests(unittest.TestCase):
         self.app.tick()
         self.assertEqual(self.app.pilot_status.get(), "PS5 en direct")
         self.assertEqual(self.app.link_status.get(), "Ingénieur injoignable · nouvelle tentative")
-        journal = self.app.journal.get("1.0", "end")
+        journal = self.app.journal.toPlainText()
         self.assertIn("Récepteur GT7 démarré", journal)
         self.assertIn("Enregistrement CSV poursuivi", journal)
 

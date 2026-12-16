@@ -1,5 +1,34 @@
 # Historique
 
+## 0.14.0 Test
+
+- **Nouvelle interface Qt** : l'application passe de Tkinter à Qt (PySide6).
+  Thème sombre unifié, coins arrondis, fiches voiture plus lisibles (pastille
+  de statut, barres d'accélérateur et de frein arrondies, pneus sur une
+  silhouette de voiture), onglets épurés et tableaux alternés.
+- **Carte lissée et plus fluide** : tracé, secteurs et numéros de virage sont
+  dessinés avec anticrénelage et mis en cache ; seules les voitures sont
+  redessinées à chaque rafraîchissement.
+- Les fonctions, réglages, fichiers et invitations sont inchangés : le profil
+  existant est repris tel quel.
+- L'ancienne interface V4 (Tk) s'ouvre désormais dans une fenêtre séparée ; le
+  mur des stands réapparaît à sa fermeture.
+
+## 0.13.0 Test
+
+- **Secteurs identiques à GT7 sur 56 circuits** : limites relevées dans le jeu
+  à partir des temps de secteur affichés par GT7, par deux projets
+  indépendants qui concordent à moins de 5 m là où ils se recoupent. Le nombre
+  de secteurs est celui du jeu : 2 à BB Raceway, 4 à Suzuka, SUGO, Bathurst ou
+  Watkins Glen, 5 à Brands Hatch GP, Daytona et Tokyo Est, 6 à Special Stage
+  Route X, 7 à Kyoto Yamagiwa+Miyabi…
+- **Bon nombre de secteurs sur 30 autres circuits** (7 au Mans, 12 sur la
+  Nordschleife, 16 sur Nürburgring 24h…) : limites approchées en attendant un
+  calage, et la fenêtre **Caler sur les secteurs GT7…** indique combien de
+  temps saisir.
+- La bibliothèque communautaire n'est plus utilisée quand elle contredit le
+  nombre de secteurs du jeu.
+
 ## 0.12.0 Test
 
 - **Temps par secteur** : nouveau tableau « TEMPS PAR SECTEUR » dans l'onglet

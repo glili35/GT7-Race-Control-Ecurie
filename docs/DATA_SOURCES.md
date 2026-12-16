@@ -137,14 +137,47 @@ limites saisies à la main dans les bundles de la même source communautaire
 secteur. Elles sont marquées « bibliothèque communautaire, à vérifier » ; elles
 peuvent différer du jeu (la bibliothèque donne 3 secteurs à BB Raceway).
 
+`sectors_ingame.json` contient les secteurs **relevés dans GT7**, produits par
+`scripts/build_ingame_sectors.py` à partir de deux dépôts indépendants :
+
+- [eincode/gt7-telemetry-server](https://github.com/eincode/gt7-telemetry-server)
+  au commit `973912d7a35f92cbdf4416c797f9cf287849b542` (27 tracés) ;
+- [Nikhil-1421/gt7-endurance-dashboard](https://github.com/Nikhil-1421/gt7-endurance-dashboard)
+  au commit `5c1da2b10e4d07de09cf26df50d909302e2f9cea` (34 tracés).
+
+Dans les deux cas, l'auteur a roulé un tour par tracé en notant les temps de
+secteur affichés par le jeu, puis placé chaque limite là où se trouvait la
+voiture à ce temps. **56 configurations** ont ainsi leurs limites exactes. Sur
+les cinq tracés relevés par les deux dépôts, les limites concordent à moins de
+5 m ; le générateur refuse tout écart supérieur à 15 m. Toutes les limites
+tombent à moins de 11 m des lignes GT7 embarquées.
+
+Le second dépôt publie aussi le **nombre de secteurs affichés par GT7** pour
+chaque tracé qui n'en compte pas trois (tableau fourni à son auteur, corrigé
+par ses propres sessions dans le jeu) : 7 au Mans, 12 sur la Nordschleife, 15
+sur les deux Nürburgring Endurance, 16 sur Nürburgring 24h, 6 à Sainte-Croix A
+et C, 2 sur les petits tracés de Lago Maggiore… Un relevé en jeu prime sur ce
+tableau (SUGO : 4 secteurs relevés, absent du tableau). Le nombre est connu pour
+96 configurations.
+
+Seuls ces faits mesurés sont repris (nombre de secteurs, position des limites,
+départ du tour). Aucun code des dépôts n'est exécuté : le tableau est lu comme
+un littéral. Ces dépôts ne publient pas de licence ; leurs fichiers ne sont pas
+redistribués.
+
 Ordre de priorité dans le logiciel :
 
 1. **Calage sur GT7** : l'utilisateur saisit les temps de secteur lus dans le
    jeu pour un tour ; les limites sont placées sur la trajectoire enregistrée de
    ce tour (la somme doit correspondre au temps du tour à 0,5 s près). Le
    calage est enregistré par circuit.
-2. Limites de la bibliothèque communautaire.
-3. À défaut, trois tiers de tour, signalés comme tels.
+2. **Secteurs relevés en jeu** (`sectors_ingame.json`) : 56 configurations.
+3. Limites de la bibliothèque communautaire, si leur nombre ne contredit pas
+   celui du jeu.
+4. Nombre de secteurs du jeu connu (30 configurations, dont Le Mans) : secteurs
+   de longueur égale, signalés comme approchés. La fenêtre de calage indique ce
+   nombre et refuse une saisie incomplète.
+5. À défaut, trois tiers de tour, signalés comme tels.
 
 Chronométrage : une limite est le plan perpendiculaire au déplacement passant
 par son point (rayon 35 m). Le passage est interpolé entre deux paquets, sur

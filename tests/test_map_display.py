@@ -1,16 +1,16 @@
-"""Carte Tk : mêmes coordonnées pour tracé, voitures et ancres de virage."""
+"""Carte Qt : mêmes coordonnées pour tracé, voitures et ancres de virage."""
 from __future__ import annotations
 
-import gc
 import json
 import os
 from pathlib import Path
 import tempfile
 import time
-import tkinter as tk
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+
+from qt_support import capture_errors, close_app, pump, qt_app
 
 
 class FakeMapLibrary:
@@ -46,14 +46,7 @@ class FakeMapLibrary:
 class MapDisplayIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        try:
-            probe = tk.Tk()
-            probe.withdraw()
-            probe.destroy()
-            del probe
-            gc.collect()
-        except tk.TclError as exc:
-            raise unittest.SkipTest("Affichage Tk indisponible : utiliser Xvfb ou un bureau Windows.") from exc
+        qt_app()
         from racecontrol.app import RaceControlApp
         from racecontrol.fleet import FleetMonitor
 
@@ -65,7 +58,7 @@ class MapDisplayIntegrationTests(unittest.TestCase):
         self.profile = Path(self.temp.name)
         self.windows = []
         self.patches = []
-        self.callback_errors = []
+        self.callback_errors = capture_errors(self)
         self.app = self.root = None
         self.addCleanup(self._cleanup)
         self._patch(patch.dict(os.environ, {"GT7RC_DATA_DIR": str(self.profile)}))
@@ -84,6 +77,8 @@ class MapDisplayIntegrationTests(unittest.TestCase):
                 position_x=corner.x, position_z=corner.z, speed_kmh=100 + corner.n,
                 fuel_level=50, fuel_capacity=100, current_lap=1,
             ), now=self.sample_time)
+        # Appliquer la disposition des fiches (deux voitures) avant toute mesure.
+        self.app.tick()
         self._render()
 
     def _patch(self, guard):
@@ -92,28 +87,17 @@ class MapDisplayIntegrationTests(unittest.TestCase):
         return result
 
     def _new_window(self):
-        root = tk.Tk()
-        root.withdraw()
-        self.windows.append((root, None))
-        root.report_callback_exception = lambda kind, value, trace: self.callback_errors.append(value)
-        app = self.App(root)
-        self.windows[-1] = (root, app)
-        root.geometry("1280x900")
-        root.deiconify()
-        root.update()
+        app = self.App()
+        root = app.root
+        self.windows.append((root, app))
+        root.resize(1280, 900)
+        root.show()
+        pump(0.05)
         return root, app
 
     @staticmethod
     def _close_window(root, app):
-        try:
-            for timer in root.tk.call("after", "info"):
-                root.after_cancel(timer)
-            if app is not None and not app.closed:
-                app.close()
-            elif root.winfo_exists():
-                root.destroy()
-        except tk.TclError:
-            pass
+        close_app(app)
 
     def _cleanup(self):
         for root, app in reversed(self.windows):
@@ -123,16 +107,14 @@ class MapDisplayIntegrationTests(unittest.TestCase):
         for guard in reversed(self.patches):
             guard.stop()
         self.patches.clear()
-        self.callback_errors.clear()
         self.library = None
         self.temp.cleanup()
-        gc.collect()
 
     def _render(self):
-        self.root.update_idletasks()
+        pump()
         self.app.draw_track()
         self.app.draw_cars(self.app.fleet.snapshots())
-        self.root.update_idletasks()
+        pump()
         self.assertFalse(self.callback_errors, str(self.callback_errors))
         self.assertIsNotNone(self.app.transform, "Le canevas doit afficher une vraie géométrie de test.")
 
@@ -180,7 +162,7 @@ class MapDisplayIntegrationTests(unittest.TestCase):
         before = {number: self._car_center(number) for number in (1, 2)}
         track_before = self._track_centers()
         raw_before = self.app.fleet.snapshots(now=self.sample_time + 1)
-        width = self.app.canvas.winfo_width()
+        width = self.app.canvas.width()
 
         self.app.mirror_horizontal.set(True)
         self._render()
@@ -195,26 +177,21 @@ class MapDisplayIntegrationTests(unittest.TestCase):
         self.assertEqual(self.app.fleet.snapshots(now=self.sample_time + 1), raw_before)
 
     def test_hiding_corner_numbers_preserves_track_and_cars(self):
-        def descendants(widget):
-            for child in widget.winfo_children():
-                yield child
-                yield from descendants(child)
-
-        toggle = next(widget for widget in descendants(self.root)
-                      if isinstance(widget, tk.Checkbutton) and widget.cget("text") == "Virages")
+        toggle = self.app.corner_toggle
+        self.assertEqual(toggle.text(), "Virages")
         self.assertTrue(self.app.show_corners.get())
         track_before = self._track_centers()
         cars_before = {number: self._car_center(number) for number in (1, 2)}
         self.assertTrue(self.app.canvas.find_withtag("corners"))
 
-        toggle.invoke()
+        toggle.click()
         self._render()
         self.assertFalse(self.app.show_corners.get())
         self.assertFalse(self.app.canvas.find_withtag("corners"))
         self.assertEqual(self._track_centers(), track_before)
         self.assertEqual({number: self._car_center(number) for number in (1, 2)}, cars_before)
 
-        toggle.invoke()
+        toggle.click()
         self._render()
         self.assertTrue(self.app.show_corners.get())
         self.assertTrue(self.app.canvas.find_withtag("turn-label-1"))

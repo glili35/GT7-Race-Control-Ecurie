@@ -1,19 +1,18 @@
-"""Parcours réels Tk des mises à jour, avec I/O et installation contrôlées.
+"""Parcours réels Qt des mises à jour, avec I/O et installation contrôlées.
 
 Aucun réseau ni installateur n'est exécuté. Les workers et événements restent
-réels ; sous Linux, exécuter ces tests sur un affichage X11 tel que Xvfb.
+réels ; Qt tourne hors écran, sans affichage nécessaire.
 """
 from __future__ import annotations
 
-import gc
 from pathlib import Path
 import tempfile
 import threading
 import time
-import tkinter as tk
 import unittest
 from unittest.mock import patch
 
+from qt_support import pump, qt_app
 from racecontrol.update_install import InstallerError, InstallerFileError
 from racecontrol.updates import UpdateCancelled, UpdateInfo
 
@@ -80,12 +79,7 @@ class ControlledClient:
 class UpdatePanelTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        try:
-            probe = tk.Tk()
-            probe.withdraw()
-            probe.destroy()
-        except tk.TclError as exc:
-            raise unittest.SkipTest("Affichage Tk indisponible : lancer avec Xvfb ou sur un bureau Windows.") from exc
+        qt_app()
         from racecontrol.update_ui import UpdatePanel
         cls.Panel = UpdatePanel
 
@@ -114,14 +108,12 @@ class UpdatePanelTests(unittest.TestCase):
         launch = patch("racecontrol.update_ui.launch_installer", return_value=object())
         self.patchers.append(launch)
         self.launch = launch.start()
-        self.root = tk.Tk()
-        self.root.withdraw()
-        self.panel = self.Panel(self.root, data_dir=self.profile,
+        self.panel = self.Panel(data_dir=self.profile,
                                 can_install=self.can_install,
                                 on_installed=self.on_installed,
                                 log=self.log)
-        self.panel.pack()
-        self.root.update_idletasks()
+        self.root = self.panel
+        pump()
 
     def can_install(self):
         self.guards.append(threading.get_ident())
@@ -143,13 +135,9 @@ class UpdatePanelTests(unittest.TestCase):
         worker = self.panel._worker
         if worker is not None:
             worker.join(timeout=4)
-        try:
-            self.panel.poll()
-            for timer in self.root.tk.call("after", "info"):
-                self.root.after_cancel(timer)
-            self.root.destroy()
-        except tk.TclError:
-            pass
+        self.panel.poll()
+        self.panel.deleteLater()
+        pump()
         self.panel = None
         self.root = None
         self.fake = None
@@ -159,13 +147,12 @@ class UpdatePanelTests(unittest.TestCase):
         self.launch = None
         self.patchers.clear()
         self.directory.cleanup()
-        gc.collect()  # Les objets Tcl/Tk sont détruits sur le thread principal.
 
     def wait_for(self, predicate, timeout=3):
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             self.panel.poll()
-            self.root.update_idletasks()
+            pump()
             if predicate():
                 return
             time.sleep(0.005)
@@ -193,7 +180,7 @@ class UpdatePanelTests(unittest.TestCase):
         self.launch.assert_not_called()
         self.assertFalse(self.panel.busy)
         self.assertIsNone(self.panel.info)
-        self.assertEqual(str(self.panel.install_button.cget("state")), "disabled")
+        self.assertEqual(self.panel.install_button.isEnabled(), False)
         self.assertFalse(self.installed)
 
     def test_check_current_version_does_not_download_or_install(self):
@@ -205,13 +192,13 @@ class UpdatePanelTests(unittest.TestCase):
         self.assertNotEqual(self.fake.check_threads[0], self.main_thread)
         self.assertEqual(self.fake.download_calls, 0)
         self.launch.assert_not_called()
-        self.assertEqual(str(self.panel.install_button.cget("state")), "disabled")
+        self.assertEqual(self.panel.install_button.isEnabled(), False)
 
     def test_check_new_version_displays_notes_without_downloading_or_installing(self):
         self.offer_update()
         self.assertIn("9.0.0", self.panel.status.get())
-        self.assertIn(self.info.release_notes, self.panel.notes.get("1.0", "end"))
-        self.assertEqual(str(self.panel.install_button.cget("state")), "normal")
+        self.assertIn(self.info.release_notes, self.panel.notes.toPlainText())
+        self.assertEqual(self.panel.install_button.isEnabled(), True)
         self.assertEqual(self.fake.download_calls, 0)
         self.launch.assert_not_called()
         self.assertFalse(self.installed)
@@ -249,7 +236,7 @@ class UpdatePanelTests(unittest.TestCase):
         self.assertIn(self.block_reason, self.panel.status.get())
         self.launch.assert_not_called()
         self.assertFalse(self.installed)
-        self.assertTrue(self.root.winfo_exists())
+        self.assertIsNotNone(self.panel.window())
         self.assertEqual(set(self.guards), {self.main_thread})
         # Un second clic après arrêt de la capture réutilise le fichier vérifié.
         self.block_reason = None
@@ -286,7 +273,7 @@ class UpdatePanelTests(unittest.TestCase):
         self.assertIsNone(self.panel.downloaded)
         self.launch.assert_not_called()
         self.assertFalse(self.installed)
-        self.assertEqual(str(self.panel.install_button.cget("state")), "normal")
+        self.assertEqual(self.panel.install_button.isEnabled(), True)
 
     def test_cancel_after_io_completes_but_before_poll_still_prevents_install(self):
         self.offer_update()
@@ -323,13 +310,13 @@ class UpdatePanelTests(unittest.TestCase):
         self.idle()
         self.assertIn("Windows n'a pas pu ouvrir", self.panel.status.get())
         self.assertFalse(self.installed)
-        self.assertTrue(self.root.winfo_exists())
+        self.assertIsNotNone(self.panel.window())
         self.assertFalse(self.panel.installing)
         self.assertEqual(self.panel.downloaded, self.installer_path)
-        self.assertEqual(str(self.panel.install_button.cget("state")), "normal")
+        self.assertEqual(self.panel.install_button.isEnabled(), True)
         self.assertEqual(len(self.logs), 1)
         self.assertEqual(self.logs[0][0], self.main_thread)
-        self.assertEqual(self.panel.install_button.cget("text"), "Réessayer l'installation")
+        self.assertEqual(self.panel.install_button.text(), "Réessayer l'installation")
         self.launch.side_effect = None
         self.click_update()
         self.idle()
@@ -346,12 +333,12 @@ class UpdatePanelTests(unittest.TestCase):
         self.launch.assert_called_once_with(self.fake, self.info, self.installer_path)
         self.assertIsNone(self.panel.downloaded)
         self.assertEqual(self.panel.progress.get(), 0)
-        self.assertEqual(self.panel.install_button.cget("text"), "Télécharger à nouveau")
-        self.assertEqual(str(self.panel.install_button.cget("state")), "normal")
+        self.assertEqual(self.panel.install_button.text(), "Télécharger à nouveau")
+        self.assertEqual(self.panel.install_button.isEnabled(), True)
         self.assertIn("Télécharge-le à nouveau", self.panel.status.get())
         self.assertFalse(self.installed)
         self.assertFalse(self.panel.installing)
-        self.assertTrue(self.root.winfo_exists())
+        self.assertIsNotNone(self.panel.window())
         self.assertIs(self.panel.info, self.info)
         self.assertEqual(len(self.logs), 1)
         self.assertEqual(self.logs[0][0], self.main_thread)
