@@ -1,4 +1,4 @@
-# GT7 Race Control Écurie — 0.17.0 Test
+# GT7 Race Control Écurie — 0.18.0 Test
 
 Un mur des stands pour suivre **quatre pilotes GT7** en même temps, chacun avec
 sa PlayStation et son PC Windows : télémétrie en direct, stratégie carburant
@@ -10,7 +10,7 @@ pilote, un mur des stands et une démonstration clairement identifiée.
 
 ## Installer sur Windows
 
-1. Télécharger [l'installateur Windows 0.17.0 Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/download/test-v0.17.0/GT7-Race-Control-Ecurie-Setup-0.17.0-test.exe).
+1. Télécharger [l'installateur Windows 0.18.0 Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/download/test-v0.18.0/GT7-Race-Control-Ecurie-Setup-0.18.0-test.exe).
 2. Le lancer (Windows peut avertir que l'installateur n'est pas signé :
    **Informations complémentaires** puis **Exécuter quand même**).
 3. Ouvrir **GT7 Race Control Écurie (Test)** depuis le menu Démarrer.
@@ -18,7 +18,7 @@ pilote, un mur des stands et une démonstration clairement identifiée.
 Python et les bibliothèques sont inclus : aucune installation séparée n'est
 nécessaire. L'installation se fait dans le profil de l'utilisateur, sans droits
 administrateur. L'archive `Portable` de la
-[publication Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/tag/test-v0.17.0)
+[publication Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/tag/test-v0.18.0)
 permet aussi un lancement sans installation (extraire tout le ZIP).
 
 Depuis 0.10, la mise à jour est automatique. Depuis 0.8.1 ou 0.9, le bouton
@@ -41,6 +41,13 @@ L'option peut être désactivée dans l'onglet **Mises à jour**, qui permet
 toujours une recherche manuelle. Les sessions, circuits, invitations et
 réglages sont conservés. Une nouvelle version n'est publiée qu'après les tests
 automatiques, la construction et l'installation vérifiée sur Windows.
+
+## Nouveautés de 0.18
+
+- **Messages sur les fiches voiture** : chaque fiche du poste ingénieur montre
+  le dernier message envoyé à cette voiture et s'il a été reçu (« reçu ✓ »).
+- **Poste pilote simplifié** : seulement la connexion à la PS5 et au poste
+  ingénieur, sans carte.
 
 ## Nouveautés de 0.17
 

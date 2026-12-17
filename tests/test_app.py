@@ -91,6 +91,13 @@ class AppIntegrationTests(unittest.TestCase):
         board.acknowledge(2, board.epoch, board.latest(2).id)
         self.app.tick()
         self.assertIn("V2 reçu ✓", self.app.note_status.text())
+        # Chaque fiche montre le dernier message de sa voiture et son état.
+        cards = self.app.cards
+        self.assertIn("« Rentre au stand »", cards[2].note.text())
+        self.assertIn("REÇU ✓", cards[2].note.text())
+        self.assertIn("« POUSSE »", cards[1].note.text())
+        self.assertNotIn("REÇU", cards[1].note.text())
+        self.assertFalse(cards[3].note.isHidden())
         self.app.send_note("   ")
         self.assertIn("vide", self.app.note_status.text())
         self.app.hub = None
