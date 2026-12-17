@@ -59,9 +59,28 @@ automatiques, la construction et l'installation vérifiée sur Windows.
 - **Rapport de fin de course** : page HTML autonome (graphique des tours,
   relais, consommation, secteurs, virages, événements), créée par un bouton et
   automatiquement à l'arrêt de la réception ou à la fermeture.
+- **Application Android pour un pilote sans PC** : voir
+  [Pilote sur téléphone ou tablette](#pilote-sur-téléphone-ou-tablette).
 - Pour les têtes-à-queue, les pilotes doivent aussi passer en 0.15 (la vitesse
   de rotation de la voiture est maintenant transmise). Les versions 0.14 et
   0.15 restent compatibles entre elles.
+
+## Pilote sur téléphone ou tablette
+
+Un pilote sans ordinateur peut utiliser l'application Android **Race Control
+Pilote** à la place du logiciel PC :
+
+1. L'ingénieur copie l'invitation de sa voiture (comme pour un pilote PC) et
+   l'envoie au pilote.
+2. Le pilote colle l'invitation dans l'application, touche **Vérifier la
+   liaison**, puis **Démarrer la transmission**.
+3. Le téléphone doit être sur le **même Wi-Fi que la PS5** ; l'adresse de la
+   console est trouvée automatiquement (ou saisie à la main).
+
+La transmission continue écran éteint ; les messages de l'ingénieur s'affichent
+en grand et en notification (vibration, sans son). L'application est distribuée
+par le Play Store en test interne : le pilote reçoit les mises à jour
+automatiquement. Mise en place : [docs/PLAY_STORE.md](docs/PLAY_STORE.md).
 
 ## Nouveautés de 0.14
 
@@ -307,6 +326,18 @@ py -3.12 -m venv .venv
 # Aperçu sans PS5 :
 .\.venv\Scripts\python racecontrol_app.py --demo
 ```
+
+Application Android (`mobile/`, JDK 17 et SDK Android 36) :
+
+```bash
+cd mobile
+./gradlew :core:test :core:installDist      # cœur Kotlin (sans SDK Android)
+python ../scripts/check_mobile_interop.py   # contre le vrai poste ingénieur et le relais
+./gradlew :app:lintRelease :app:testDebugUnitTest :app:assembleDebug
+```
+
+`python scripts/mobile_vectors.py` régénère les vecteurs de test Kotlin à
+partir du code PC ; le CI vérifie qu'ils sont à jour.
 
 Pour construire sous Windows : `./build_windows.ps1`, puis compiler `installer.iss`
 avec Inno Setup 6. Le workflow GitHub effectue ces étapes automatiquement.

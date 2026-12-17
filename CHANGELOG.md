@@ -22,6 +22,13 @@
   enregistré dans le dossier des sessions, aussi à l'arrêt de la réception et à
   la fermeture.
 - La vitesse angulaire GT7 est décodée et transmise à l'ingénieur.
+- **Application Android du pilote** (`mobile/`) pour un pilote sans PC : le
+  téléphone ou la tablette reçoit la PS5 sur le Wi-Fi et transmet à
+  l'ingénieur, en direct ou par le relais, avec les messages en grand.
+  Transmission écran éteint (service de premier plan), aucune donnée
+  enregistrée. Cœur Kotlin vérifié contre le code PC (vecteurs identiques au
+  bit près) et contre le vrai poste ingénieur et le vrai relais. Distribution
+  prévue par le Play Store (test interne), voir `docs/PLAY_STORE.md`.
 
 ## 0.14.0 Test
 
