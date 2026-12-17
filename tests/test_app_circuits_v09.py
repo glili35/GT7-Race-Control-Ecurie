@@ -294,39 +294,13 @@ class AppCircuitsV09Tests(unittest.TestCase):
         self.app.canvas.hover_at(0, 0)
         self.wait_for(lambda: self.app.map_info.get() == footer)
 
-    def pilot_labels(self):
-        canvas = self.app.pilot_canvas
-        return sorted(int(canvas.itemcget(item, "text")) for item in canvas.find_withtag("corners")
-                      if canvas.type(item) == "text")
+    def test_pilot_tab_has_no_map(self):
+        # Le poste pilote sert seulement à relier la PS5 au poste ingénieur.
+        self.assertFalse(hasattr(self.app, "pilot_canvas"))
+        self.assertFalse(hasattr(self.app, "pilot_circuit_combo"))
 
-    def test_pilot_tab_shows_the_same_turn_numbers_and_the_corner_the_car_is_in(self):
-        self.app.select_tab(self.app.pilot_tab)
-        self.wait_for(lambda: self.app.pilot_canvas.width() > 100)
-        self.select(SPA)
-        self.wait_for(lambda: self.pilot_labels() == list(range(1, 20)))
-        self.assertIsNotNone(self.app.pilot_transform)
-        self.assertEqual(self.app.pilot_map_info.get(), self.app.map_info.get())
-        corner = self.app.corners[0]
-        self.app.local_car.set("1")
-        self.app.fleet.ingest(1, SimpleNamespace(
-            position_x=corner.x + 10, position_z=corner.z, speed_kmh=120.,
-            fuel_level=50., fuel_capacity=100., current_lap=2, flags=1,
-        ), now=time.monotonic())
-        self.app.tick()
-        pump()
-        self.assertIn("VIRAGE 1", self.app.pilot_corner.get())
-        self.assertIn("La Source", self.app.pilot_corner.get())
-        self.assertTrue(self.app.pilot_canvas.find_withtag("cars"))
-        # Loin de tout repère documenté : pas d'indication de virage inventée.
-        self.app.fleet.ingest(1, SimpleNamespace(
-            position_x=corner.x + 5000, position_z=corner.z, speed_kmh=120.,
-            fuel_level=50., fuel_capacity=100., current_lap=2, flags=1,
-        ), now=time.monotonic())
-        self.app.tick()
-        self.assertEqual(self.app.pilot_corner.get(), "")
-
-    def test_pilot_circuit_choice_is_shared_with_the_engineer_map(self):
-        self.app.pilot_circuit_combo.select_text(SUGO)
+    def test_circuit_choice_draws_its_turn_numbers(self):
+        self.app.circuit_combo.select_text(SUGO)
         self.assertEqual(self.app.circuit.get(), SUGO)
         self.render()
         self.assertEqual(len(self.app.corners), 14)

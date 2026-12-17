@@ -27,7 +27,7 @@ from racecontrol.dashboard import (CAR_KEYS, Dashboard, FuelBar, Logo, RecentEve
                                    StandingsPanel, StatusPill, panel_button)
 from racecontrol.fleet import FleetMonitor
 from racecontrol.race_plan import RaceClock
-from racecontrol.laps_view import LapsPanel, lap_text, live_split_text
+from racecontrol.laps_view import LapsPanel, lap_text
 from racecontrol.telemetry_view import TelemetryPanel, engine_line
 from racecontrol.session_view import CORNER_METRICS, EVENT_COLORS, CornersPanel, SessionPanel
 from racecontrol.report import build_report, save_report
@@ -219,6 +219,14 @@ class CarCard(QFrame):
         self.status.setFont(font(8, True))
         self._status_color = None
         self._set_status_color(MUTED)
+        # Dernier message envoyé à cette voiture et son état de remise.
+        self.note = QLabel("")
+        self.note.setObjectName("cardNote")
+        self.note.setWordWrap(True)
+        self.note.setFont(font(9, True))
+        self.note.hide()
+        self._note_state = None
+        layout.addWidget(self.note)
         line = QHBoxLayout()
         line.setSpacing(6)
         self.speed = QLabel("—")
@@ -317,6 +325,23 @@ class CarCard(QFrame):
                 break
             widget.hide()
             self._dropped.add(widget)
+
+    NOTE_COLORS = {"reçu ✓": "#34d399", "non reçu ✗": "#f43f5e"}
+
+    def set_note(self, text, wall, state):
+        """Message envoyé à la voiture : texte, heure d'envoi et état (envoi…, reçu ✓…)."""
+        value = (text, int(wall), state)
+        if value == self._note_state:
+            return
+        self._note_state = value
+        color = self.NOTE_COLORS.get(state, "#fbbf24")
+        sent = time.strftime("%H:%M", time.localtime(wall))
+        self.note.setText(f"✉  « {text} »  ·  {sent}  ·  {state.upper()}")
+        self.note.setToolTip(f"Message envoyé à {sent} : {text}")
+        self.note.setStyleSheet(f"QLabel#cardNote {{ color: {color}; border: 1px solid {color}; "
+                                f"background: rgba(0, 0, 0, 0.22); border-radius: 7px; padding: 3px 8px; }}")
+        if self.note.isHidden():
+            self.note.show()
 
     def _set_status_color(self, color):
         if color != self._status_color:
@@ -443,6 +468,7 @@ class RaceControlApp:
         self.pilot = None
         self.local_trial = None
         self.sent_notes = []
+        self.car_notes = {}
         self.relay_engineer = None
         self._bulk_cancel = threading.Event()
         self.matcher = None
@@ -463,7 +489,6 @@ class RaceControlApp:
         self.corners = ()
         self.corner_info = "Sélectionne un circuit pour afficher ses virages."
         self.transform = None
-        self.pilot_transform = None
         self.layout_key = None
         self.legacy_windows = []
         self._drawn_cars = {}
@@ -800,18 +825,20 @@ class RaceControlApp:
         if self.note_entry.text() == text:
             self.note_entry.clear()
         self.sent_notes = [(n.car, n) for n in notes]
+        for note in notes:
+            self.car_notes[note.car] = note
         self.log(f"Message envoyé ({target}) : {notes[0].text}")
         self.refresh_note_status()
 
     def refresh_note_status(self):
+        """État de remise des messages, sur la fiche de chaque voiture et en pied de fenêtre."""
         sender = self.note_sender()
-        notes = self.sent_notes
-        if not notes or sender is None:
+        if not self.car_notes or sender is None:
             return
         board = sender.notes
         connected = {s.number for s in self.fleet.snapshots() if s.connected}
-        parts = []
-        for car, note in notes:
+        states = {}
+        for car, note in self.car_notes.items():
             if note.delivered is not None:
                 state = "reçu ✓"
             elif board.expired(note):
@@ -820,8 +847,12 @@ class RaceControlApp:
                 state = "envoi…"
             else:
                 state = "en attente"
-            parts.append(f"V{car} {state}")
-        self.note_status.setText(f"« {notes[0][1].text} » · " + " · ".join(parts))
+            states[car] = state
+            self.cards[car].set_note(note.text, note.wall, state)
+        notes = self.sent_notes
+        if notes:
+            parts = [f"V{car} {states.get(car, '')}" for car, _ in notes]
+            self.note_status.setText(f"« {notes[0][1].text} » · " + " · ".join(parts))
 
     def pilot_note_received(self, text, when):
         self.post("note", (text, when))
@@ -836,17 +867,6 @@ class RaceControlApp:
 
     def dismiss_pilot_note(self):
         self.pilot_note.hide()
-
-    def _map_frame(self, title):
-        frame = QFrame()
-        frame.setObjectName("mapFrame")
-        layout = QVBoxLayout(frame)
-        layout.setContentsMargins(12, 10, 12, 8)
-        layout.setSpacing(4)
-        header = QHBoxLayout()
-        header.addWidget(text_label(title, muted=True, bold=True, size=10.5))
-        layout.addLayout(header)
-        return frame, layout, header
 
     def _dashboard(self, parent_layout):
         """Panneaux déplaçables : carte, voitures, messages, classement et événements."""
@@ -922,30 +942,16 @@ class RaceControlApp:
         self.save_settings(quiet=True)
 
     def _pilot_controls(self, outer):
-        self.pilot_map_info = StringVar(self.corner_info)
-        self.pilot_corner = StringVar("")
-        self.pilot_sector = StringVar("")
         main = QHBoxLayout(outer)
         main.setContentsMargins(14, 14, 14, 14)
         main.setSpacing(16)
         form = QWidget()
-        form.setMaximumWidth(700)
+        form.setMaximumWidth(760)
         parent = QVBoxLayout(form)
         parent.setContentsMargins(0, 0, 0, 0)
         parent.setSpacing(6)
-        main.addWidget(form, 0)
-        frame, layout, header = self._map_frame("CIRCUIT")
-        self.pilot_circuit_combo = Combo(self.circuit, self.library.noms, width=32, on_select=self.select_circuit)
-        header.addWidget(self.pilot_circuit_combo)
-        header.addStretch(1)
-        layout.addWidget(bound_label(self.pilot_corner, size=16, bold=True, color="#fbbf24"))
-        layout.addWidget(bound_label(self.pilot_sector, size=12, bold=True))
-        self.pilot_canvas = MapCanvas()
-        self.pilot_canvas.setMinimumWidth(420)
-        self.pilot_canvas.on_resize = lambda: self.draw_track(self.pilot_canvas)
-        layout.addWidget(self.pilot_canvas, 1)
-        layout.addWidget(bound_label(self.pilot_map_info, muted=True, wrap=True))
-        main.addWidget(frame, 1)
+        main.addWidget(form, 1)
+        main.addStretch(0)
         parent.addWidget(text_label("TA PS5 → TON PC → LE POSTE INGÉNIEUR", role="heading"))
         parent.addWidget(text_label("Connecte ce PC au même réseau que ta console et lance GT7 sur la piste.",
                                     wrap=True))
@@ -962,7 +968,7 @@ class RaceControlApp:
         parent.addWidget(text_label("Adresse PS5 vide : recherche sur le réseau local. Invitation vide : essai "
                                     "local sans transmission.", muted=True, wrap=True))
         row = QHBoxLayout()
-        row.addWidget(text_label("Voiture dans l'aperçu local"))
+        row.addWidget(text_label("Voiture sans invitation (essai local)"))
         row.addWidget(Combo(self.local_car, ("1", "2", "3", "4"), width=3))
         row.addSpacing(16)
         row.addWidget(bound_check("Enregistrer la télémétrie complète en CSV", self.record))
@@ -1615,7 +1621,6 @@ class RaceControlApp:
             self.corners = ()
             self.corner_info = "Démonstration · aucune numérotation de circuit réel."
             self.map_info.set(self.corner_info)
-            self.pilot_map_info.set(self.corner_info)
             self.circuit_status.set("Circuit fictif de démonstration")
             self.apply_sector_layout()
         else:
@@ -1669,7 +1674,6 @@ class RaceControlApp:
         detailed = name in self.library.entrees and self.library.est_disponible(name)
         self.download_circuit_button.setEnabled(detailed)
         self.map_info.set(self.corner_info)
-        self.pilot_map_info.set(self.corner_info)
         self.apply_sector_layout()
         self.draw_track()
 
@@ -1780,13 +1784,11 @@ class RaceControlApp:
         self.save_settings(quiet=True)
 
     def draw_track(self, canvas=None):
-        """Dessine le circuit sur la carte ingénieur, et sur la carte pilote."""
+        """Dessine le circuit sur la carte du poste ingénieur."""
         if self.closed:
             return
         if canvas is None:
             self.draw_track(self.canvas)
-            if getattr(self, "pilot_canvas", None) is not None:
-                self.draw_track(self.pilot_canvas)
             return
         for tag in ("track", "track-outline", "sector-line", "sector-mark", "finish", "legend", "corners", "cars"):
             canvas.delete(tag)
@@ -1926,18 +1928,15 @@ class RaceControlApp:
                               ax - dx * 4 - nx * 6, ay - dy * 4 - ny * 6, fill="#f87171", outline="", tags="finish")
 
     def _set_transform(self, canvas, transform):
-        if canvas is self.canvas:
-            self.transform = transform
-        else:
-            self.pilot_transform = transform
+        self.transform = transform
 
     def _transform_for(self, canvas):
-        return self.transform if canvas is self.canvas else getattr(self, "pilot_transform", None)
+        return self.transform
 
     def draw_corners(self, width, height, canvas=None):
         canvas = self.canvas if canvas is None else canvas
         transform = self._transform_for(canvas)
-        info = self.map_info if canvas is self.canvas else self.pilot_map_info
+        info = self.map_info
         if not self.show_corners.get() or transform is None:
             return
         placed = list(self._sector_marks.get(canvas, ()))
@@ -1990,27 +1989,6 @@ class RaceControlApp:
             for tag in (f"turn-{corner.n}", f"turn-label-{corner.n}"):
                 canvas.tag_bind(tag, "<Enter>", lambda _, text=description, v=info: v.set(text))
                 canvas.tag_bind(tag, "<Leave>", lambda _, v=info: v.set(self.corner_info))
-
-    def update_pilot_map(self, cars):
-        local = int(self.local_car.get())
-        if self.pilot and self.pilot.running:
-            local = self.pilot.car_number
-            cars = getattr(self.pilot, "fleet", self.fleet).snapshots()
-        if self._current_tab() is self.pilot_tab:
-            self.draw_cars(cars, self.pilot_canvas, highlight=local)
-        car = cars[local - 1]
-        state = getattr(car, "sectors", None)
-        if car.connected and state is not None and state.count and state.current:
-            split = live_split_text(state)
-            self.pilot_sector.set(f"SECTEUR {state.current} / {state.count}" + ("" if split == "—" else "   ·   " + split))
-        else:
-            self.pilot_sector.set("")
-        corner = self.nearest_corner(car.position_x, car.position_z) if car.connected else None
-        if corner is None:
-            self.pilot_corner.set("")
-        else:
-            self.pilot_corner.set(f"VIRAGE {corner.text}" + (f" · {corner.name}" if corner.name and
-                                                              corner.name != f"Turn {corner.n}" else ""))
 
     def nearest_corner(self, x, z, limit_m=CORNER_RADIUS_M):
         """Repère de virage documenté le plus proche d'une position, s'il est assez près."""
@@ -2143,7 +2121,6 @@ class RaceControlApp:
         self.refresh_race_clock()
         self.refresh_note_status()
         self.draw_cars(cars)
-        self.update_pilot_map(cars)
         self.update_recognition(cars)
         connected = sum(s.connected for s in cars)
         self.cars_pill.set_state(f"● {connected} / 4 {'SIMULÉES' if self.demo else 'EN DIRECT'}",

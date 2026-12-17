@@ -1,5 +1,18 @@
 # Historique
 
+## 0.18.0 Test
+
+- **Messages sur la fiche de chaque voiture** : le poste ingénieur affiche, en
+  haut de la fiche de la voiture concernée, le dernier message envoyé, son
+  heure et son état (en attente, envoi…, reçu ✓, non reçu ✗). Un message à
+  toutes les voitures apparaît sur les quatre fiches, chacune avec son propre
+  accusé de réception.
+- **Poste pilote simplifié** : il sert uniquement à relier la PS5 au poste
+  ingénieur. La carte, le choix du circuit et l'indication du virage en cours
+  sont retirés de cet onglet ; la carte reste sur le poste ingénieur. Le choix
+  « Voiture sans invitation (essai local) » remplace « Voiture dans l'aperçu
+  local ».
+
 ## 0.17.0 Test
 
 - **Panneau Carburant** dans le tableau de bord, sous la carte par défaut :

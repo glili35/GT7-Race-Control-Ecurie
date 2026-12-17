@@ -117,6 +117,13 @@ Restent à valider avec une vraie PS5 : les seuils de détection (rotation
 vrai arrêt au stand GT7 (ravitaillement progressif, pneus seuls), et la lisibilité
 du bandeau de message pendant le pilotage.
 
+## Messages sur les fiches — version 0.18.0 Test
+
+Contrôles automatisés : message à toutes les voitures puis à une seule, état
+« reçu ✓ » sur la seule fiche dont le pilote a accusé réception, les autres
+restant en attente ; poste pilote sans carte. Reste à valider avec de vrais
+postes pilotes : l'état affiché pendant une perte de signal puis au retour.
+
 ## Panneau Carburant — version 0.17.0 Test
 
 Contrôles automatisés : consommation de chaque tour complet conservée après un
