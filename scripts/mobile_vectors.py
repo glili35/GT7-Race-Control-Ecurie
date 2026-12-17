@@ -187,7 +187,7 @@ def vectors() -> dict:
 
 def main():
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'mobile/core/src/test/resources/vectors.json'
-    target.write_text(json.dumps(vectors(), indent=1, allow_nan=False) + '\n', encoding='utf-8')
+    target.write_text(json.dumps(vectors(), indent=1, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
     print(target)
 
 
