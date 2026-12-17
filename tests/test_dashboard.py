@@ -44,7 +44,7 @@ class DashboardTests(unittest.TestCase):
     def test_default_layout_shows_map_cars_and_messages(self):
         app = self._open()
         board = app.dashboard
-        for key in ("map", "car1", "car2", "car3", "car4", "notes"):
+        for key in ("map", "car1", "car2", "car3", "car4", "notes", "fuel"):
             self.assertTrue(board.is_open(key), key)
         self.assertFalse(board.is_open("standings"))
         self.assertFalse(board.is_open("events"))
@@ -151,6 +151,35 @@ class DashboardTests(unittest.TestCase):
         app = self._restart()
         self.assertTrue(app.controls_collapsed)
         self.assertFalse(shown(app.circuit_controls))
+
+    def test_fuel_panel_follows_consumption(self):
+        from racecontrol import demo as demo_data
+        app = self._open()
+        t = 0.0
+        while t < 70:
+            for car in range(1, 5):
+                app.fleet.ingest(car, demo_data.sample(car, t))
+            t += 0.25
+        app.demo = False  # Garder les mesures injectées.
+        app.tick()
+        panel = app.fuel_panel
+        for car in range(1, 5):
+            row = panel.rows[car]
+            self.assertFalse(row.isHidden())
+            self.assertRegex(row.values["average"].text(), r"^\d+\.\d\d %/t$")
+            self.assertRegex(row.values["last"].text(), r"^\d+\.\d\d %$")
+            self.assertRegex(row.values["range"].text(), r"tours$")
+            self.assertTrue(row.bars.laps)
+            self.assertIsNotNone(row.gauge.state[0])
+        self.assertTrue(panel.empty.isHidden())
+        # La place inutile revient à la carte.
+        self.assertLessEqual(app.dashboard.panels["fuel"].dock.height(),
+                             panel.maximumHeight() + 60)
+
+    def test_fuel_panel_waits_for_cars(self):
+        app = self._open(demo=False)
+        self.assertTrue(all(row.isHidden() for row in app.fuel_panel.rows.values()))
+        self.assertFalse(app.fuel_panel.empty.isHidden())
 
     def test_short_card_keeps_lap_times_and_alert(self):
         from racecontrol.app import CarCard

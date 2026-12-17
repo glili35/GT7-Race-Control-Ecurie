@@ -162,3 +162,35 @@ class FuelStrategyTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FuelLapLogTests(unittest.TestCase):
+    """Historique affiché par le panneau Carburant (0.16)."""
+
+    def test_lap_log_keeps_each_measured_lap_and_survives_a_refuel(self):
+        strategy = FuelStrategy(window=2)
+        for lap, fuel in [(1, 100), (2, 96), (3, 91), (4, 87)]:
+            strategy.update(sample(lap, fuel))
+        self.assertEqual([lap for lap, _ in strategy.lap_log], [2, 3])
+        self.assertAlmostEqual(strategy.lap_log[0][1], 5)
+        self.assertAlmostEqual(strategy.lap_log[1][1], 4)
+        strategy.update(sample(4, 99))  # Plein pendant le tour : ce tour n'est pas mesuré.
+        strategy.update(sample(5, 95))
+        strategy.update(sample(6, 90))
+        self.assertEqual([lap for lap, _ in strategy.lap_log], [2, 3, 5])
+
+    def test_current_lap_usage_and_its_absence_after_refuel(self):
+        strategy = FuelStrategy()
+        strategy.update(sample(1, 100))
+        strategy.update(sample(2, 96))
+        strategy.update(sample(2, 94.5))
+        self.assertAlmostEqual(strategy.current_lap_percent, 1.5)
+        strategy.update(sample(2, 99))
+        self.assertIsNone(strategy.current_lap_percent)
+
+    def test_new_session_clears_lap_log(self):
+        strategy = FuelStrategy()
+        for lap, fuel in [(1, 100), (2, 96), (3, 91)]:
+            strategy.update(sample(lap, fuel))
+        strategy.update(sample(1, 100))  # Retour au tour 1 : autre séance.
+        self.assertEqual(strategy.lap_log, ())

@@ -60,6 +60,9 @@ class CarSnapshot:
     pit_stops: tuple[PitStop, ...] = field(default=(), compare=False)
     stints: tuple[Stint, ...] = field(default=(), compare=False)
     stationary: bool = False
+    # Carburant par tour (0.16) : tours complets mesurés (tour, %) et tour en cours.
+    fuel_laps: tuple[tuple[int, float], ...] = field(default=(), compare=False)
+    fuel_this_lap: float | None = None
 
     @property
     def current_lap(self) -> int | None:
@@ -328,5 +331,7 @@ class FleetMonitor:
                     stints=tuple(state.analysis.stints) + tuple(
                         s for s in (state.analysis.current_stint(timestamp, state.history.laps),) if s),
                     stationary=visible and state.analysis.stationary,
+                    fuel_laps=state.strategy.lap_log if visible else (),
+                    fuel_this_lap=state.strategy.current_lap_percent if visible else None,
                 ))
             return tuple(result)

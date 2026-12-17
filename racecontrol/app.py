@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QGridLayout, QHBox
 
 from racecontrol import __version__, demo as demo_data
 from racecontrol.circuits import CircuitLibrary
+from racecontrol.fuel_view import FuelPanel
 from racecontrol.dashboard import (CAR_KEYS, Dashboard, FuelBar, Logo, RecentEventsPanel, RevBar,
                                    StandingsPanel, StatusPill, panel_button)
 from racecontrol.fleet import FleetMonitor
@@ -279,6 +280,7 @@ class CarCard(QFrame):
         layout.addWidget(self.engine)
         self.times = QLabel("DERNIER —  ·  MEILLEUR —")
         self.times.setProperty("muted", True)
+        self.times.setWordWrap(True)
         self.times.setFont(font(9))
         layout.addWidget(self.times)
         self.alert = QLabel("En attente de télémétrie")
@@ -887,6 +889,8 @@ class RaceControlApp:
         panel.bar.add_extra(self.clock_label)
         panel.bar.add_extra(self.corner_toggle)
         dashboard.add_panel("notes", "Message au pilote", self.note_bar, color="#f59e0b", inline=True)
+        self.fuel_panel = FuelPanel()
+        dashboard.add_panel("fuel", "Carburant", self.fuel_panel, color="#34d399")
         self.standings = StandingsPanel(lap_text)
         dashboard.add_panel("standings", "Classement de l'écurie", self.standings, color="#a78bfa",
                             default_visible=False)
@@ -2129,6 +2133,8 @@ class RaceControlApp:
         self.update_layout(cars)
         names = [n.get() for n in self.names]
         self.laps_panel.update_data(cars, names)
+        if self.dashboard.is_open("fuel"):
+            self.fuel_panel.update_data(cars, names)
         if self.dashboard.is_open("standings"):
             self.standings.update_data(cars, names)
         self.refresh_session(cars, names)

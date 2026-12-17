@@ -1,5 +1,18 @@
 # Historique
 
+## 0.17.0 Test
+
+- **Panneau Carburant** dans le tableau de bord, sous la carte par défaut :
+  pour chaque voiture qui transmet, une jauge du réservoir graduée en tours
+  d'autonomie avec le repère du carburant nécessaire pour finir, la
+  consommation moyenne, celle du dernier tour (rouge au-dessus de la moyenne,
+  vert en dessous) et du tour en cours, l'autonomie, le plan d'arrivée (marge
+  ou carburant à ajouter et tour limite) et l'histogramme des dix derniers
+  tours complets. Valeurs en % du réservoir, comme les envoie GT7.
+- Le panneau ne prend que la hauteur utile ; la place restante revient à la
+  carte. La disposition des panneaux repart de la disposition par défaut une
+  fois, pour y faire apparaître le carburant.
+
 ## 0.16.0 Test
 
 - **Tableau de bord en panneaux déplaçables** (onglet **Poste ingénieur**) :
