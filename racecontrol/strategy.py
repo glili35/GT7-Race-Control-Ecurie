@@ -66,10 +66,13 @@ class FuelStrategy:
         if isinstance(window, bool) or not isinstance(window, int) or not 1 <= window <= 100:
             raise ValueError("La fenêtre de consommation doit contenir de 1 à 100 tours")
         self._consumptions: deque[float] = deque(maxlen=window)
+        # Consommation de chaque tour complet mesuré, pour l'affichage (tour, %).
+        self._lap_log: deque[tuple[int, float]] = deque(maxlen=60)
         self.reset()
 
     def reset(self) -> None:
         self._consumptions.clear()
+        self._lap_log.clear()
         self._lap: int | None = None
         self._lap_start: float | None = None
         self._last_fuel: float | None = None
@@ -81,6 +84,20 @@ class FuelStrategy:
         self._refuelled = False
         self._measured_laps = 0
         self._estimate = FuelEstimate()
+
+    @property
+    def lap_log(self) -> tuple[tuple[int, float], ...]:
+        """Tours complets mesurés : (numéro du tour, carburant utilisé en % du réservoir)."""
+        return tuple(self._lap_log)
+
+    @property
+    def current_lap_percent(self) -> float | None:
+        """Carburant utilisé depuis le début du tour en cours, si aucun plein n'est intervenu."""
+        if (self._lap_start is None or self._last_fuel is None or self._capacity is None
+                or self._refuelled or self._lap is None or self._lap < 1):
+            return None
+        used = (self._lap_start - self._last_fuel) / self._capacity * 100.0
+        return used if 0 <= used <= 100 else None
 
     def update(self, telemetry: Any) -> FuelEstimate:
         fuel = fuel_value(telemetry)
@@ -137,6 +154,7 @@ class FuelStrategy:
                     used_percent = (self._lap_start - fuel) / capacity * 100.0
                     if 0.01 < used_percent <= 100.0:
                         self._consumptions.append(used_percent)
+                        self._lap_log.append((self._lap, used_percent))
                         self._measured_laps += 1
                 # Lap 0 and the first lap following it may be an out-lap.
                 self._complete_start = self._lap >= 1

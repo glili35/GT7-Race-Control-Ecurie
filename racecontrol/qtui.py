@@ -129,6 +129,7 @@ QMainWindow#dashboard QTabBar::tab {{ background: #142133; color: {MUTED}; paddi
                                       border: 1px solid {BORDER}; border-bottom: none;
                                       border-top-left-radius: 8px; border-top-right-radius: 8px; }}
 QMainWindow#dashboard QTabBar::tab:selected {{ background: #1c2c41; color: {FG}; border-color: {ACCENT}; }}
+QFrame#fuelRow {{ background: #172538; border: 1px solid #1e3046; border-radius: 8px; }}
 QTableWidget#compactTable {{ border: none; border-radius: 0; background: {PANEL}; }}
 QTableWidget#compactTable QHeaderView::section {{ padding: 5px 4px; font-size: 9pt; }}
 QTableWidget#compactTable::item {{ padding: 1px 3px; }}

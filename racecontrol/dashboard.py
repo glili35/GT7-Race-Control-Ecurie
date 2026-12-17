@@ -17,13 +17,13 @@ from dataclasses import dataclass, field
 from PySide6.QtCore import QByteArray, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (QAbstractItemView, QDockWidget, QFrame, QHBoxLayout, QHeaderView,
-                               QLabel, QMainWindow, QMenu, QPushButton, QSizePolicy, QTableWidget, QTabWidget,
+                               QLabel, QLayout, QMainWindow, QMenu, QPushButton, QSizePolicy, QTableWidget, QTabWidget,
                                QTableWidgetItem, QToolButton, QVBoxLayout, QWidget)
 
 from .qtui import BG, COLORS, MUTED, font
 
 # Version du format de disposition : l'incrémenter quand les panneaux changent.
-LAYOUT_VERSION = 1
+LAYOUT_VERSION = 2
 CAR_KEYS = tuple(f"car{i}" for i in range(1, 5))
 
 
@@ -145,6 +145,8 @@ class Dashboard(QMainWindow):
             body.setObjectName("dockBody")
             layout = QVBoxLayout(body)
             layout.setContentsMargins(0, 0, 0, 0)
+            # Un contenu de hauteur bornée (carburant) borne aussi son panneau.
+            layout.setSizeConstraint(QLayout.SizeConstraint.SetMaximumSize)
             layout.addWidget(widget)
         dock.setWidget(body)
         dock.topLevelChanged.connect(lambda floating, d=dock: self._floating_changed(d, floating))
@@ -234,17 +236,40 @@ class Dashboard(QMainWindow):
         self.splitDockWidget(p["map"].dock, p["car2"].dock, horizontal)
         self.splitDockWidget(p["car1"].dock, p["car3"].dock, vertical)
         self.splitDockWidget(p["car2"].dock, p["car4"].dock, vertical)
-        # Classement et événements, masqués d'abord, s'ouvrent sous la carte.
-        self.splitDockWidget(p["map"].dock, p["standings"].dock, vertical)
+        # Carburant sous la carte ; classement et événements, masqués d'abord, à côté.
+        self.splitDockWidget(p["map"].dock, p["fuel"].dock, vertical)
+        self.splitDockWidget(p["fuel"].dock, p["standings"].dock, horizontal)
         self.splitDockWidget(p["standings"].dock, p["events"].dock, horizontal)
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, p["notes"].dock)
         for key, panel in p.items():
             panel.dock.setVisible(panel.default_visible and (not panel.auto or panel.wanted))
             if not panel.default_visible:
                 self.user_hidden.add(key)
-        self.resizeDocks([p["car1"].dock, p["map"].dock, p["car2"].dock], [330, 640, 330], horizontal)
+        self._pending_sizes = True
+        self._apply_default_sizes()
         self.set_locked(self.locked)
         self._changed()
+
+    def _apply_default_sizes(self) -> None:
+        """Largeurs des colonnes et hauteur du carburant, une fois la fenêtre à sa taille."""
+        if not getattr(self, "_pending_sizes", False) or not self.isVisible() or self.height() < 200:
+            return
+        self._pending_sizes = False
+        p = self.panels
+        self.resizeDocks([p["car1"].dock, p["map"].dock, p["car2"].dock], [330, 640, 330],
+                         Qt.Orientation.Horizontal)
+        fuel = p["fuel"].dock
+        if not fuel.isHidden():
+            wanted = fuel.widget().sizeHint().height() + fuel.titleBarWidget().sizeHint().height()
+            self.resizeDocks([fuel], [min(wanted, int(self.height() * 0.45))], Qt.Orientation.Vertical)
+
+    def showEvent(self, event):  # noqa: N802
+        super().showEvent(event)
+        self._apply_default_sizes()
+
+    def resizeEvent(self, event):  # noqa: N802
+        super().resizeEvent(event)
+        self._apply_default_sizes()
 
     def save_layout(self) -> dict:
         return {"version": LAYOUT_VERSION, "state": bytes(self.saveState(LAYOUT_VERSION).toBase64()).decode("ascii"),
@@ -263,6 +288,7 @@ class Dashboard(QMainWindow):
             return False
         if not self.restoreState(raw, LAYOUT_VERSION):
             return False
+        self._pending_sizes = False
         hidden = data.get("hidden")
         if isinstance(hidden, list):
             self.user_hidden = {k for k in hidden if isinstance(k, str) and k in self.panels}

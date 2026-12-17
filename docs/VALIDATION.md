@@ -117,6 +117,17 @@ Restent à valider avec une vraie PS5 : les seuils de détection (rotation
 vrai arrêt au stand GT7 (ravitaillement progressif, pneus seuls), et la lisibilité
 du bandeau de message pendant le pilotage.
 
+## Panneau Carburant — version 0.17.0 Test
+
+Contrôles automatisés : consommation de chaque tour complet conservée après un
+plein (le tour du plein n'est pas mesuré), tour en cours non affiché après un
+plein, historique vidé à une nouvelle séance, panneau rempli à partir de la
+démonstration (moyenne, dernier tour, autonomie, histogramme) et vide tant
+qu'aucune voiture ne transmet.
+
+Reste à valider avec une vraie PS5 : les valeurs sur une voiture dont le
+réservoir GT7 n'est pas exprimé sur 100.
+
 ## Panneaux déplaçables — version 0.16.0 Test
 
 Contrôles automatisés (Qt hors écran) : disposition par défaut (carte au
