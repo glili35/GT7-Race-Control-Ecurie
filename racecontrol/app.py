@@ -22,11 +22,13 @@ from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QGridLayout, QHBox
 
 from racecontrol import __version__, demo as demo_data
 from racecontrol.circuits import CircuitLibrary
+from racecontrol.dashboard import (CAR_KEYS, Dashboard, FuelBar, Logo, RecentEventsPanel, RevBar,
+                                   StandingsPanel, StatusPill, panel_button)
 from racecontrol.fleet import FleetMonitor
 from racecontrol.race_plan import RaceClock
 from racecontrol.laps_view import LapsPanel, lap_text, live_split_text
 from racecontrol.telemetry_view import TelemetryPanel, engine_line
-from racecontrol.session_view import CORNER_METRICS, CornersPanel, SessionPanel
+from racecontrol.session_view import CORNER_METRICS, EVENT_COLORS, CornersPanel, SessionPanel
 from racecontrol.report import build_report, save_report
 from racecontrol.runtime import PilotSession
 from racecontrol.notes import QUICK_MESSAGES, MAX_TEXT
@@ -193,69 +195,83 @@ class TyreMap(QWidget):
 
 
 class CarCard(QFrame):
+    """Fiche d'une voiture. Le nom et l'état vont dans la barre de titre du panneau."""
+
     def __init__(self, car, parent=None):
         super().__init__(parent)
         self.car = car
         self.values = {}
         self.setObjectName("card")
-        self.setMinimumWidth(290)
+        self.setMinimumWidth(280)
+        # Plus bas que son contenu : la fiche retire alors le secondaire (voir _fit).
+        self.setMinimumHeight(150)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         color = COLORS[car - 1]
+        self.setStyleSheet(f"QFrame#card {{ border-left: 3px solid {color}; }}")
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 10, 14, 10)
+        layout.setContentsMargins(14, 8, 14, 8)
         layout.setSpacing(4)
-        header = QHBoxLayout()
-        badge = QLabel(f"{car:02d}")
-        badge.setFont(font(12, True))
-        badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        badge.setFixedSize(40, 26)
-        badge.setStyleSheet(f"background: {color}; color: {BG}; border-radius: 7px;")
-        header.addWidget(badge)
+        # Placés dans la barre de titre du panneau par le tableau de bord.
         self.name = QLabel(f"PILOTE {car}")
-        self.name.setFont(font(11.5, True))
-        header.addWidget(self.name, 1)
+        self.name.setObjectName("dockTitleText")
         self.status = QLabel("EN ATTENTE")
         self.status.setFont(font(8, True))
         self._status_color = None
         self._set_status_color(MUTED)
-        header.addWidget(self.status)
-        layout.addLayout(header)
         line = QHBoxLayout()
+        line.setSpacing(6)
         self.speed = QLabel("—")
-        self.speed.setFont(font(27, True))
-        line.addWidget(self.speed)
+        self.speed.setObjectName("speed")
+        self.speed.setFont(font(30, True))
+        line.addWidget(self.speed, 0, Qt.AlignmentFlag.AlignBottom)
         unit = text_label("km/h", muted=True)
         line.addWidget(unit, 0, Qt.AlignmentFlag.AlignBottom)
         line.addStretch(1)
         race_info = QVBoxLayout()
         race_info.setSpacing(0)
-        self.gear = QLabel("RAPPORT —")
-        self.gear.setFont(font(11, True))
-        self.gear.setAlignment(Qt.AlignmentFlag.AlignRight)
+        self.position = QLabel("P—")
+        self.position.setObjectName("position")
+        self.position.setFont(font(15, True))
+        self.position.setAlignment(Qt.AlignmentFlag.AlignRight)
         self.race = QLabel("TOUR —  ·  P—")
         self.race.setProperty("muted", True)
+        self.race.setFont(font(8.5, True))
         self.race.setAlignment(Qt.AlignmentFlag.AlignRight)
-        race_info.addWidget(self.gear)
+        race_info.addWidget(self.position)
         race_info.addWidget(self.race)
         line.addLayout(race_info)
+        line.addSpacing(6)
+        self.gear = QLabel("—")
+        self.gear.setObjectName("gear")
+        self.gear.setAccessibleName("Rapport engagé")
+        self.gear.setFont(font(20, True))
+        self.gear.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.gear.setFixedSize(46, 46)
+        line.addWidget(self.gear, 0, Qt.AlignmentFlag.AlignVCenter)
         layout.addLayout(line)
+        self.revs = RevBar()
+        layout.addWidget(self.revs)
         self.pedals = PedalBars()
         layout.addWidget(self.pedals)
         details = QHBoxLayout()
+        details.setSpacing(10)
         metrics = QGridLayout()
         metrics.setVerticalSpacing(1)
+        metrics.setHorizontalSpacing(8)
         for row, (key, title) in enumerate((("fuel", "Carburant"), ("consumption", "Conso / tour"),
                                             ("range", "Autonomie"))):
-            metrics.addWidget(text_label(title, muted=True), row, 0)
+            metrics.addWidget(text_label(title, muted=True), row * 2 if row else 0, 0)
             value = QLabel("—")
             value.setFont(font(10.5, True))
             value.setAlignment(Qt.AlignmentFlag.AlignRight)
-            metrics.addWidget(value, row, 1)
+            metrics.addWidget(value, row * 2 if row else 0, 1)
             self.values[key] = value
+            if row == 0:
+                self.fuel_bar = FuelBar()
+                metrics.addWidget(self.fuel_bar, 1, 0, 1, 2)
         details.addLayout(metrics, 1)
-        details.addSpacing(8)
         self.tyres = TyreMap()
-        details.addWidget(self.tyres)
+        details.addWidget(self.tyres, 0, Qt.AlignmentFlag.AlignVCenter)
         layout.addLayout(details)
         self.engine = QLabel("")
         self.engine.setStyleSheet("color: #a5b4c8;")
@@ -266,23 +282,52 @@ class CarCard(QFrame):
         self.times.setFont(font(9))
         layout.addWidget(self.times)
         self.alert = QLabel("En attente de télémétrie")
+        self.alert.setObjectName("alert")
         self.alert.setWordWrap(True)
         self.alert.setFont(font(9))
         self._alert_color = None
         self._set_alert_color(MUTED)
         layout.addWidget(self.alert)
         layout.addStretch(1)
+        # Lignes retirées dans l'ordre quand le panneau est trop bas pour tout montrer.
+        self._optional = (self.engine, self.pedals, self.revs)
+        self._dropped = set()
+
+    def resizeEvent(self, event):  # noqa: N802
+        super().resizeEvent(event)
+        self._fit()
+
+    def _fit(self):
+        """Garde visibles l'essentiel (temps, alerte) en retirant d'abord le secondaire."""
+        layout = self.layout()
+        for widget in self._dropped:
+            widget.show()
+        self._dropped = set()
+
+        def needed():
+            layout.invalidate()
+            if layout.hasHeightForWidth():
+                return layout.totalHeightForWidth(self.width())
+            return layout.totalSizeHint().height()
+
+        for widget in self._optional:
+            if needed() <= self.height():
+                break
+            widget.hide()
+            self._dropped.add(widget)
 
     def _set_status_color(self, color):
         if color != self._status_color:
             self._status_color = color
             self.status.setStyleSheet(f"color: {color}; border: 1px solid {color}; border-radius: 9px; "
-                                      "padding: 2px 8px;")
+                                      "padding: 1px 8px; background: rgba(0, 0, 0, 0.18);")
 
     def _set_alert_color(self, color):
         if color != self._alert_color:
             self._alert_color = color
-            self.alert.setStyleSheet(f"color: {color};")
+            self.alert.setStyleSheet(f"color: {color};" + (
+                " background: rgba(251, 191, 36, 0.10); border-radius: 6px; padding: 3px 6px;"
+                if color != MUTED else ""))
 
     @staticmethod
     def _set(label, text):
@@ -300,7 +345,7 @@ class CarCard(QFrame):
         self._set_status_color(color)
         self._set(self.speed, number(s.speed_kmh))
         gear = "R" if s.current_gear == 0 else number(s.current_gear)
-        self._set(self.gear, f"RAPPORT {gear}")
+        self._set(self.gear, gear)
         total = number(s.total_laps)
         if s.total_laps == 0:
             total = "DURÉE" if s.race_remaining_s is not None else "LIBRE"
@@ -309,7 +354,8 @@ class CarCard(QFrame):
             gap = f"  ·  +{s.gap_laps} T"
         elif s.connected and s.gap_laps == 0 and s.gap_s is not None and s.gap_s >= 0.05:
             gap = f"  ·  +{s.gap_s:.1f} s"
-        self._set(self.race, f"TOUR {number(s.lap)} / {total}  ·  P{number(s.race_position)}{gap}")
+        self._set(self.race, f"TOUR {number(s.lap)} / {total}{gap}")
+        self._set(self.position, f"P{number(s.race_position)}")
         self._set(self.values["fuel"], number(s.fuel_percent, 1, " %"))
         self._set(self.values["consumption"], number(s.consumption_percent_per_lap, 2, " %"))
         self._set(self.values["range"], number(s.remaining_laps, 1, " tours"))
@@ -325,6 +371,10 @@ class CarCard(QFrame):
         self._set_alert_color("#fbbf24" if s.alerts else MUTED)
         self.pedals.set_values(s.throttle_percent, s.brake_percent)
         self.tyres.set_values(s.tyre_temperatures)
+        live = s.connected
+        self.revs.set_values(s.rpm if live else None, s.gt7.get("rpm_alert_min") if live else None,
+                             s.gt7.get("rpm_alert_max") if live else None)
+        self.fuel_bar.set_values(s.fuel_percent, s.fuel_needed_percent if live else None)
 
 
 UPDATE_COUNTDOWN_S = 20
@@ -490,14 +540,25 @@ class RaceControlApp:
         outer.setContentsMargins(18, 12, 18, 8)
         outer.setSpacing(8)
         top = QHBoxLayout()
-        title = QLabel("GT7  /  RACE CONTROL ÉCURIE")
+        top.addWidget(Logo(40))
+        top.addSpacing(6)
+        titles = QVBoxLayout()
+        titles.setSpacing(0)
+        title = QLabel("RACE CONTROL ÉCURIE")
         title.setObjectName("appTitle")
-        top.addWidget(title)
+        titles.addWidget(title)
+        subtitle = QLabel("MUR DES STANDS · GRAN TURISMO 7")
+        subtitle.setObjectName("appSubtitle")
+        titles.addWidget(subtitle)
+        top.addLayout(titles)
         top.addSpacing(10)
         version = QLabel(f"{__version__} TEST")
         version.setObjectName("version")
         top.addWidget(version, 0, Qt.AlignmentFlag.AlignVCenter)
         top.addStretch(1)
+        self.cars_pill = StatusPill("0 / 4 EN DIRECT")
+        top.addWidget(self.cars_pill, 0, Qt.AlignmentFlag.AlignVCenter)
+        top.addSpacing(6)
         top.addWidget(button("Mises à jour", self.open_updates))
         top.addWidget(button("Démonstration", self.toggle_demo))
         outer.addLayout(top)
@@ -671,13 +732,15 @@ class RaceControlApp:
         row.addWidget(bound_label(self.race_status, muted=True), 1)
         rows.addWidget(self.race_controls)
         self.race_format_changed(initial=True)
-        self._note_controls(rows)
+        if self.settings.get("controls_collapsed") is True:
+            self.toggle_engineer_controls()
+        self._note_controls()
         self._dashboard(layout)
 
-    def _note_controls(self, rows):
-        """Messages courts vers les pilotes, toujours visibles même réglages réduits."""
-        self.note_bar, row = row_widget()
-        row.addWidget(text_label("Message au pilote", bold=True))
+    def _note_controls(self):
+        """Messages courts vers les pilotes : un panneau du tableau de bord."""
+        self.note_bar, row = row_widget(margins=(6, 0, 4, 0))
+        row.addWidget(text_label("À", muted=True))
         self.note_target = StringVar("Toutes les voitures")
         self.note_target_combo = Combo(self.note_target, self._note_targets(), width=20)
         row.addWidget(self.note_target_combo)
@@ -695,7 +758,6 @@ class RaceControlApp:
         self.note_entry.returnPressed.connect(lambda: self.send_note())
         row.addWidget(self.note_entry, 1)
         row.addWidget(button("Envoyer", lambda: self.send_note(), primary=True))
-        rows.addWidget(self.note_bar)
 
     def _note_targets(self):
         return ("Toutes les voitures",) + tuple(
@@ -785,35 +847,75 @@ class RaceControlApp:
         return frame, layout, header
 
     def _dashboard(self, parent_layout):
-        self.body = QWidget()
-        grid = self.body_grid = QGridLayout(self.body)
-        grid.setContentsMargins(0, 0, 0, 0)
-        grid.setHorizontalSpacing(10)
-        grid.setVerticalSpacing(8)
-        grid.setColumnStretch(0, 1)
-        grid.setColumnStretch(1, 2)
-        grid.setColumnStretch(2, 1)
-        grid.setColumnMinimumWidth(1, 390)
-        grid.setRowStretch(0, 1)
-        grid.setRowStretch(1, 1)
+        """Panneaux déplaçables : carte, voitures, messages, classement et événements."""
+        self.dashboard = Dashboard()
+        dashboard = self.dashboard
+        menu = dashboard.menu()
+        hint = ("Glisse le titre d'un panneau pour le déplacer, le poser contre un autre ou l'empiler en "
+                "onglets ; double-clic sur le titre pour le détacher dans sa propre fenêtre.")
+        self.panels_button = panel_button("Panneaux ▾", menu)
+        self.panels_button.setToolTip(hint)
+        self.layout_hint = hint
+        self.lock_button = panel_button("Verrouiller la disposition", command=self.toggle_layout_lock)
+        self.lock_button.setCheckable(True)
+        self.lock_button.setToolTip("Empêche de déplacer ou fermer les panneaux par erreur pendant la course")
+        reset = panel_button("Disposition par défaut", command=self.reset_layout)
+        row = self.mode_controls.layout()
+        index = row.indexOf(self.collapse_button)
+        for offset, widget in enumerate((self.panels_button, self.lock_button, reset)):
+            row.insertWidget(index + offset, widget)
+        row.insertSpacing(index + 3, 12)
         self.cards = {i: CarCard(i) for i in range(1, 5)}
-        for card in self.cards.values():
-            card.hide()
-        frame, layout, header = self._map_frame("CARTE DE LA SÉANCE")
-        header.addStretch(1)
+        for i, card in self.cards.items():
+            panel = dashboard.add_panel(f"car{i}", f"Voiture {i}", card, badge=f"{i:02d}", color=COLORS[i - 1],
+                                        title_label=card.name, auto=True)
+            panel.bar.add_extra(card.status)
+        frame = QFrame()
+        frame.setObjectName("mapFrame")
+        layout = QVBoxLayout(frame)
+        layout.setContentsMargins(12, 6, 12, 8)
+        layout.setSpacing(4)
         self.clock_label = bound_label(self.race_clock_text, size=15, bold=True, color="#fbbf24")
-        header.addWidget(self.clock_label)
-        header.addSpacing(10)
         self.corner_toggle = bound_check("Virages", self.show_corners, self.map_orientation_changed)
-        header.addWidget(self.corner_toggle)
         self.canvas = MapCanvas()
         self.canvas.on_resize = lambda: self.draw_track(self.canvas)
         layout.addWidget(self.canvas, 1)
         layout.addWidget(bound_label(self.map_info, muted=True, wrap=True))
         layout.addWidget(text_label("Les quatre pilotes doivent rouler sur le circuit sélectionné.",
                                     muted=True, wrap=True))
-        grid.addWidget(frame, 0, 1, 2, 1)
-        parent_layout.addWidget(self.body, 1)
+        panel = dashboard.add_panel("map", "Carte de la séance", frame, color="#38bdf8")
+        panel.bar.add_extra(self.clock_label)
+        panel.bar.add_extra(self.corner_toggle)
+        dashboard.add_panel("notes", "Message au pilote", self.note_bar, color="#f59e0b", inline=True)
+        self.standings = StandingsPanel(lap_text)
+        dashboard.add_panel("standings", "Classement de l'écurie", self.standings, color="#a78bfa",
+                            default_visible=False)
+        self.recent_events = RecentEventsPanel(EVENT_COLORS)
+        dashboard.add_panel("events", "Derniers événements", self.recent_events, color="#f87171",
+                            default_visible=False)
+        dashboard.apply_default_layout()
+        saved = self.settings.get("dashboard")
+        if saved is not None and not dashboard.restore_layout(saved):
+            dashboard.apply_default_layout()
+        self.lock_button.setChecked(dashboard.locked)
+        self._refresh_lock_button()
+        parent_layout.addWidget(dashboard, 1)
+
+    def toggle_layout_lock(self):
+        self.dashboard.set_locked(not self.dashboard.locked)
+        self._refresh_lock_button()
+        self.save_settings(quiet=True)
+
+    def _refresh_lock_button(self):
+        locked = self.dashboard.locked
+        self.lock_button.setChecked(locked)
+        self.lock_button.setText("Disposition verrouillée" if locked else "Verrouiller la disposition")
+
+    def reset_layout(self):
+        self.dashboard.apply_default_layout()
+        self.layout_key = None
+        self.update_layout(self.fleet.snapshots())
+        self.save_settings(quiet=True)
 
     def _pilot_controls(self, outer):
         self.pilot_map_info = StringVar(self.corner_info)
@@ -1119,6 +1221,8 @@ class RaceControlApp:
         self.change_connection_mode(initial=True)
         self.collapse_button.setText("Afficher les réglages ▼" if self.controls_collapsed
                                      else "Réduire les réglages ▲")
+        if hasattr(self, "dashboard"):
+            self.save_settings(quiet=True)
 
     def relay_message(self, text):
         self.log(text)
@@ -1932,6 +2036,7 @@ class RaceControlApp:
                                font=(FONT, 10, "bold"), tags="cars")
 
     def update_layout(self, cars):
+        """Panneaux des voitures qui transmettent ; les quatre tant qu'aucune ne transmet."""
         shown = [s.number for s in cars if s.connected or s.has_data]
         if not shown:
             shown = [1, 2, 3, 4]
@@ -1939,14 +2044,8 @@ class RaceControlApp:
         if self.layout_key == key:
             return
         self.layout_key = key
-        for card in self.cards.values():
-            self.body_grid.removeWidget(card)
-            card.hide()
-        positions = ((0, 0), (0, 2), (1, 0), (1, 2))
-        for i, car in enumerate(shown):
-            row, col = positions[i]
-            self.body_grid.addWidget(self.cards[car], row, col)
-            self.cards[car].show()
+        for car, panel in zip(range(1, 5), CAR_KEYS):
+            self.dashboard.set_auto_visible(panel, car in shown)
 
     def _current_tab(self):
         """Page affichée, en retirant l'éventuelle zone de défilement."""
@@ -2030,6 +2129,8 @@ class RaceControlApp:
         self.update_layout(cars)
         names = [n.get() for n in self.names]
         self.laps_panel.update_data(cars, names)
+        if self.dashboard.is_open("standings"):
+            self.standings.update_data(cars, names)
         self.refresh_session(cars, names)
         if self._current_tab() is self.telemetry_panel:
             self.telemetry_panel.update_data(cars, names)
@@ -2039,6 +2140,8 @@ class RaceControlApp:
         self.update_pilot_map(cars)
         self.update_recognition(cars)
         connected = sum(s.connected for s in cars)
+        self.cars_pill.set_state(f"● {connected} / 4 {'SIMULÉES' if self.demo else 'EN DIRECT'}",
+                                 "#34d399" if connected else MUTED)
         self.summary.set(f"{connected} / 4 voitures {'simulées' if self.demo else 'connectées'}")
         if self.pilot and self.pilot.running:
             d = self.pilot.diagnostics.snapshot()
@@ -2098,7 +2201,9 @@ class RaceControlApp:
         if log is not self._event_log:
             self._event_log, self.event_count = log, 0
             self.session_panel.new_session()
+            self.recent_events.clear()
         events, self.event_count = self.fleet.events_since(self.event_count)
+        self.recent_events.add_events(events)
         self.session_panel.record = not self.demo
         self.session_panel.add_events(events, names)
         current = self._current_tab()
@@ -2119,7 +2224,9 @@ class RaceControlApp:
                   "race_format": self.race_format.get(),
                   "race_duration": self.race_duration.get().strip()[:8],
                   "invitation": self.invitation.get().strip(),
-                  "sector_calibrations": self.sector_calibrations()}
+                  "sector_calibrations": self.sector_calibrations(),
+                  "dashboard": self.dashboard.save_layout(),
+                  "controls_collapsed": self.controls_collapsed}
         config.update({f"driver_{i}": name.get()[:32] for i, name in enumerate(self.names, 1)})
         try:
             path = self.config_file.with_suffix(".tmp")

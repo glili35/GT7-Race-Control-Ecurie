@@ -1,5 +1,26 @@
 # Historique
 
+## 0.16.0 Test
+
+- **Tableau de bord en panneaux déplaçables** (onglet **Poste ingénieur**) :
+  carte, quatre voitures, message au pilote, classement de l'écurie et derniers
+  événements. On déplace un panneau en glissant son titre, on le pose contre un
+  autre ou on les empile en onglets, et un double-clic le détache dans sa
+  propre fenêtre (second écran). Menu **Panneaux** pour afficher ou masquer,
+  **Verrouiller la disposition** pendant la course, **Disposition par défaut**
+  pour repartir de zéro. La disposition et l'état des réglages (réduits ou non)
+  sont enregistrés avec les préférences.
+- Les panneaux des voitures s'affichent seuls quand une voiture transmet ; un
+  panneau fermé reste fermé jusqu'à ce qu'on le rouvre.
+- **Nouveaux panneaux** : classement de l'écurie (position GT7, tour, dernier et
+  meilleur temps, écart, meilleur tour de l'équipe en violet) et derniers
+  événements de la séance.
+- **Interface redessinée** : emblème et en-tête avec pastille des voitures en
+  direct, fiches voiture avec compte-tours en diodes (zone de passage annoncée
+  par GT7), rapport engagé en grand, position, jauge de carburant avec le repère
+  du carburant nécessaire pour finir. Une fiche trop basse retire d'abord le
+  secondaire (moteur, pédales, compte-tours) pour garder les temps et l'alerte.
+
 ## 0.15.0 Test
 
 - **Messages ingénieur → pilote** : boutons rapides et message libre, pour une
