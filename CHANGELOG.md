@@ -29,6 +29,10 @@
   enregistrée. Cœur Kotlin vérifié contre le code PC (vecteurs identiques au
   bit près) et contre le vrai poste ingénieur et le vrai relais. Distribution
   prévue par le Play Store (test interne), voir `docs/PLAY_STORE.md`.
+- **Application iPhone et iPad du pilote** (`ios/`, Swift) : mêmes fonctions,
+  appli ouverte pendant la course (contrainte iOS), adresse IP de la PS5 à
+  saisir. Cœur testé sur les mêmes vecteurs et contre le vrai poste ingénieur ;
+  envoi TestFlight par le CI, voir `docs/APP_STORE.md`.
 
 ## 0.14.0 Test
 

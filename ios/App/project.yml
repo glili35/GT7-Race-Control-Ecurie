@@ -1,0 +1,47 @@
+# Projet Xcode généré par XcodeGen (`xcodegen generate`), jamais modifié à la main.
+name: RaceControlPilote
+options:
+  bundleIdPrefix: io.github.glili35.racecontrol
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+packages:
+  RaceControlCore:
+    path: ../RaceControlCore
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.15.0"       # Remplacé par le CI : version du logiciel PC.
+    CURRENT_PROJECT_VERSION: "1"      # Remplacé par le CI : numéro d'exécution.
+targets:
+  RaceControlPilote:
+    type: application
+    platform: iOS
+    sources:
+      - path: Pilote
+    dependencies:
+      - package: RaceControlCore
+    info:
+      path: Pilote/Info.plist
+      properties:
+        CFBundleDisplayName: RC Pilote
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        NSLocalNetworkUsageDescription: Recevoir la télémétrie de ta PS5 sur le Wi-Fi et la transmettre à ton ingénieur.
+        # Chiffrement standard uniquement (TLS, AES-GCM) : exemption d'exportation (voir docs/APP_STORE.md).
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.glili35.racecontrol.pilote
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: false
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(GT7RC_TEAM_ID)

@@ -59,7 +59,7 @@ automatiques, la construction et l'installation vérifiée sur Windows.
 - **Rapport de fin de course** : page HTML autonome (graphique des tours,
   relais, consommation, secteurs, virages, événements), créée par un bouton et
   automatiquement à l'arrêt de la réception ou à la fermeture.
-- **Application Android pour un pilote sans PC** : voir
+- **Application mobile (Android, iPhone, iPad) pour un pilote sans PC** : voir
   [Pilote sur téléphone ou tablette](#pilote-sur-téléphone-ou-tablette).
 - Pour les têtes-à-queue, les pilotes doivent aussi passer en 0.15 (la vitesse
   de rotation de la voiture est maintenant transmise). Les versions 0.14 et
@@ -67,20 +67,21 @@ automatiques, la construction et l'installation vérifiée sur Windows.
 
 ## Pilote sur téléphone ou tablette
 
-Un pilote sans ordinateur peut utiliser l'application Android **Race Control
-Pilote** à la place du logiciel PC :
+Un pilote sans ordinateur peut utiliser l'application **Race Control Pilote**
+(Android, iPhone ou iPad) à la place du logiciel PC :
 
 1. L'ingénieur copie l'invitation de sa voiture (comme pour un pilote PC) et
    l'envoie au pilote.
 2. Le pilote colle l'invitation dans l'application, touche **Vérifier la
    liaison**, puis **Démarrer la transmission**.
 3. Le téléphone doit être sur le **même Wi-Fi que la PS5** ; l'adresse de la
-   console est trouvée automatiquement (ou saisie à la main).
+   console est trouvée automatiquement sur Android, saisie à la main sur iPhone.
 
-La transmission continue écran éteint ; les messages de l'ingénieur s'affichent
-en grand et en notification (vibration, sans son). L'application est distribuée
-par le Play Store en test interne : le pilote reçoit les mises à jour
-automatiquement. Mise en place : [docs/PLAY_STORE.md](docs/PLAY_STORE.md).
+Les messages de l'ingénieur s'affichent en grand (vibration, sans son). Sur
+Android, la transmission continue écran éteint ; sur iPhone, l'appli doit rester
+ouverte (l'écran reste allumé). Distribution par le Play Store (test interne) et
+TestFlight, avec mises à jour automatiques : [docs/PLAY_STORE.md](docs/PLAY_STORE.md),
+[docs/APP_STORE.md](docs/APP_STORE.md).
 
 ## Nouveautés de 0.14
 
@@ -335,6 +336,9 @@ cd mobile
 python ../scripts/check_mobile_interop.py   # contre le vrai poste ingénieur et le relais
 ./gradlew :app:lintRelease :app:testDebugUnitTest :app:assembleDebug
 ```
+
+Application iOS (`ios/`, macOS et Xcode) : `swift test` dans
+`ios/RaceControlCore`, puis `xcodegen generate` dans `ios/App`.
 
 `python scripts/mobile_vectors.py` régénère les vecteurs de test Kotlin à
 partir du code PC ; le CI vérifie qu'ils sont à jour.

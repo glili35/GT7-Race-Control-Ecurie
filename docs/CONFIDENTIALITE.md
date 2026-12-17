@@ -34,5 +34,7 @@ pas lire les mesures).
 
 ## Contact
 
+Cette politique couvre les applications Android et iOS.
+
 Pour toute question, ouvre un ticket sur le dépôt GitHub du projet :
 https://github.com/glili35/GT7-Race-Control-Ecurie/issues

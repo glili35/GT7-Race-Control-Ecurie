@@ -143,6 +143,110 @@ jobs:
           track: internal
           status: completed
 
+  ios:
+    name: Application iOS pilote 0.15.0
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Installer les dépendances du poste PC
+        run: python -m pip install -r requirements.txt
+      - name: Outils Apple
+        run: |
+          xcodebuild -version
+          swift --version
+          brew install xcodegen
+      - name: Tester le cœur Swift (mêmes vecteurs que le PC et Android)
+        working-directory: ios/RaceControlCore
+        run: swift test
+      - name: Interopérabilité avec le vrai poste ingénieur et le vrai relais
+        run: |
+          (cd ios/RaceControlCore && swift build -c release --product rc-interop)
+          python scripts/check_mobile_interop.py ios/RaceControlCore/.build/release/rc-interop
+      - name: Construire l'application pour le simulateur
+        run: |
+          VERSION=$(python -c "import racecontrol; print(racecontrol.__version__)")
+          cd ios/App
+          xcodegen generate
+          xcodebuild -project RaceControlPilote.xcodeproj -scheme RaceControlPilote -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="${{ github.run_number }}" CODE_SIGNING_ALLOWED=NO build
+      - name: Lancer l'application dans un simulateur et capturer l'écran
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | python -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" ios/App/build/Build/Products/Release-iphonesimulator/RaceControlPilote.app
+          xcrun simctl launch "$DEVICE" io.github.glili35.racecontrol.pilote
+          sleep 8
+          mkdir -p ios-screens
+          xcrun simctl io "$DEVICE" screenshot ios-screens/configuration.png
+          # L'application doit toujours tourner (pas de plantage au démarrage).
+          xcrun simctl spawn "$DEVICE" launchctl list | grep -q io.github.glili35.racecontrol.pilote
+      - name: Conserver les captures iOS
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Race-Control-Pilote-iOS-ecrans-${{ github.run_attempt }}
+          path: ios-screens/*.png
+          if-no-files-found: ignore
+          retention-days: 14
+
+  app-store:
+    name: Envoyer l'application iOS 0.15.0 sur TestFlight
+    needs: [tests, ios]
+    if: >-
+      github.repository == 'glili35/GT7-Race-Control-Ecurie' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      HAS_APPLE: ${{ secrets.GT7RC_ASC_KEY_P8_BASE64 != '' && secrets.GT7RC_ASC_KEY_ID != '' && secrets.GT7RC_ASC_ISSUER_ID != '' && secrets.GT7RC_APPLE_TEAM_ID != '' }}
+    steps:
+      - name: Accès App Store Connect non configuré
+        if: env.HAS_APPLE != 'true'
+        run: echo "Secrets Apple absents, envoi ignoré (voir docs/APP_STORE.md)."
+      - uses: actions/checkout@v4
+        if: env.HAS_APPLE == 'true'
+      - name: Archiver, signer et envoyer sur TestFlight
+        if: env.HAS_APPLE == 'true'
+        env:
+          ASC_KEY_P8_BASE64: ${{ secrets.GT7RC_ASC_KEY_P8_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.GT7RC_ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.GT7RC_ASC_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.GT7RC_APPLE_TEAM_ID }}
+        run: |
+          brew install xcodegen
+          VERSION=$(python3 -c "import racecontrol; print(racecontrol.__version__)")
+          KEY="$RUNNER_TEMP/AuthKey.p8"
+          echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$KEY"
+          trap 'rm -f "$KEY"' EXIT
+          cd ios/App
+          xcodegen generate
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -project RaceControlPilote.xcodeproj -scheme RaceControlPilote -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Pilote.xcarchive" \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="${{ github.run_number }}" DEVELOPMENT_TEAM="$TEAM_ID" \
+            "${AUTH[@]}" archive
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Pilote.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}"
+
   windows-installer:
     name: Application et installateur Windows 0.15.0 (test)
     needs: tests
