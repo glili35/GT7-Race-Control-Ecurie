@@ -32,6 +32,7 @@ class PilotSession:
         data_dir: Path,
         car_number: int = 1,
         on_status: Callable[[str], None] | None = None,
+        on_note: Callable[[str, float], None] | None = None,
     ) -> None:
         if isinstance(car_number, bool) or car_number not in range(1, 5):
             raise ValueError("Le numéro de voiture doit être compris entre 1 et 4.")
@@ -39,6 +40,8 @@ class PilotSession:
         self.data_dir = Path(data_dir)
         self.car_number = car_number
         self.on_status = on_status
+        # Messages de l'ingénieur (« BOX CE TOUR »…), appelés depuis un thread réseau.
+        self.on_note = on_note
         self.diagnostics = TelemetryDiagnostics()
         self._lifecycle_lock = threading.RLock()
         self._stats_lock = threading.Lock()
@@ -142,11 +145,11 @@ class PilotSession:
                         if invitation.startswith("gt7relay://"):
                             from .relay_client import RelayPilotLink
 
-                            self._link = RelayPilotLink(invitation, on_status=self._emit)
+                            self._link = RelayPilotLink(invitation, on_status=self._emit, on_note=self.on_note)
                         else:
                             from .transport import PilotLink
 
-                            self._link = PilotLink(invitation, on_status=self._emit)
+                            self._link = PilotLink(invitation, on_status=self._emit, on_note=self.on_note)
                     except Exception:
                         raise ValueError("L'invitation du poste ingénieur est invalide.") from None
                     self._link.start()

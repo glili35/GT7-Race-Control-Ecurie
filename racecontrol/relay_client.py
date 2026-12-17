@@ -30,7 +30,9 @@ from .relay_protocol import (
     RelayProtocolError, RelayInvitation, validate_url, validate_id, validate_secret,
     validate_car, parse_invitation, make_invitation, new_secret, loads_frame,
     dumps_frame, encrypt_sample, decrypt_sample, validate_sample_frame,
+    encrypt_note, decrypt_note, validate_ack_frame,
 )
+from .notes import NoteBoard, NoteInbox
 from .transport import ConnectionCheck, _private_write, _validate_telemetry, telemetry_payload
 
 OPEN_TIMEOUT_S = 3.0
@@ -43,6 +45,7 @@ CHALLENGE_TTL_S = 2.5
 SAMPLE_TTL_S = 1.0
 SEND_INTERVAL_S = 0.1
 ROTATE_TIMEOUT_S = 5.0
+NOTE_RESEND_S = 1.5
 _MAX_PROFILE_BYTES = 16_384
 _CHECK_SLOTS = threading.BoundedSemaphore(2)
 _LOGGER = logging.Logger('gt7-relay-private', level=logging.CRITICAL + 1)
@@ -184,7 +187,7 @@ def _open(url, stop):
 
 def _pilot_join(channel, invitation):
     channel.send({'v': 1, 'op': 'join', 'room': invitation.room, 'role': 'pilot',
-                  'car': invitation.car, 'token': invitation.token})
+                  'car': invitation.car, 'token': invitation.token, 'features': ['notes']})
     frame = channel.receive(HELLO_TIMEOUT_S)
     _schema(frame, 'joined', {'room', 'role', 'car'})
     if (validate_id(frame['room']) != invitation.room or frame['role'] != 'pilot'
@@ -238,9 +241,10 @@ class _Lifecycle:
 
 class RelayPilotLink(_Lifecycle):
     """Publication des données réelles uniquement, au plus dix fois par seconde."""
-    def __init__(self, invitation: str, on_status=None):
+    def __init__(self, invitation: str, on_status=None, on_note=None):
         self._invite = parse_invitation(invitation)
         self.car_number = self._invite.car
+        self._inbox = NoteInbox(on_note)
         self._initialize(on_status)
         self._pending = None
         self._sequence = 0
@@ -274,6 +278,9 @@ class RelayPilotLink(_Lifecycle):
             except TimeoutError:
                 frame = None
             now = time.monotonic()
+            if frame is not None and frame.get('op') == 'note':
+                self._receive_note(channel, frame)
+                frame = None
             if frame is not None:
                 _schema(frame, 'challenge', {'challenge'})
                 challenge = validate_id(frame['challenge'])
@@ -295,6 +302,17 @@ class RelayPilotLink(_Lifecycle):
             channel.send(frame)
             next_send = time.monotonic() + SEND_INTERVAL_S
             self._status('Télémétrie chiffrée transmise au relais.')
+
+    def _receive_note(self, channel, frame):
+        """Message chiffré de l'ingénieur : remis une fois, puis accusé de réception."""
+        try:
+            epoch, notes = decrypt_note(self._invite.room, self.car_number, self._invite.key, frame)
+            last = self._inbox.receive(epoch, notes)
+        except (RelayProtocolError, ValueError):
+            self._status('Un message relais illisible a été ignoré.')
+            return
+        if last > 0:
+            channel.send({'v': 1, 'op': 'ack', 'epoch': epoch, 'id': last})
 
     def _run(self):
         backoff = 0.25
@@ -370,6 +388,32 @@ class RelayEngineerSession(_Lifecycle):
         self._observed = {}
         self._active_sessions = {}
         self._retired_sessions = {number: OrderedDict() for number in range(1, 5)}
+        self.notes = NoteBoard()
+        self._note_session = uuid.uuid4().hex
+        self._note_sequence = 0
+        self._note_wake = threading.Event()
+
+    def send_note(self, car, text):
+        """Message court chiffré pour un pilote, renvoyé jusqu'à son accusé de réception."""
+        note = self.notes.send(validate_car(car), text)
+        self._note_wake.set()
+        return note
+
+    def _send_notes(self, channel):
+        with self._lock:
+            profile = self._profile
+            invalid = set(self._invalid_slots)
+        if profile is None:
+            return
+        for car in range(1, 5):
+            pending = self.notes.pending(car)
+            if not pending or car in invalid:
+                continue
+            self._note_sequence += 1
+            frame = encrypt_note(profile['room'], car, profile['keys'][str(car)], self._note_session,
+                                 self._note_sequence, self.notes.epoch,
+                                 [{'id': n.id, 'text': n.text} for n in pending])
+            channel.send({**frame, 'car': car})
 
     @property
     def connected(self):
@@ -599,8 +643,13 @@ class RelayEngineerSession(_Lifecycle):
     def _connected_loop(self, channel):
         self._join(channel)
         next_challenge = 0.
+        next_notes = 0.
         while not self._stop.is_set():
             now = time.monotonic()
+            if self._note_wake.is_set() or now >= next_notes:
+                self._note_wake.clear()
+                self._send_notes(channel)
+                next_notes = now + NOTE_RESEND_S
             if now >= next_challenge:
                 challenge = uuid.uuid4().hex
                 self._challenges[challenge] = now
@@ -646,6 +695,9 @@ class RelayEngineerSession(_Lifecycle):
                     self._status('Une mesure relais invalide a été ignorée.')
             elif frame.get('op') == 'rotated':
                 self._rotate_response(frame)
+            elif frame.get('op') == 'ack':
+                ack = validate_ack_frame(frame, with_car=True)
+                self.notes.acknowledge(ack['car'], ack['epoch'], ack['id'])
             else:
                 raise RelayProtocolError('Message du relais inattendu.')
 

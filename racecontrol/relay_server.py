@@ -27,7 +27,8 @@ from websockets.sync.server import serve
 
 from .relay_protocol import (
     MAX_FRAME_BYTES, RelayProtocolError, dumps_frame, loads_frame, new_secret,
-    validate_car, validate_id, validate_sample_frame, validate_secret,
+    validate_ack_frame, validate_car, validate_id, validate_note_frame, validate_sample_frame,
+    validate_secret,
 )
 
 MAX_ROOMS = 16
@@ -100,6 +101,7 @@ class _Peer:
 
     def __init__(self, connection, room, role, car=None):
         self.connection, self.room, self.role, self.car = connection, room, role, car
+        self.features = frozenset()
         self.closed = threading.Event()
         self.condition = threading.Condition()
         self.controls = deque()
@@ -338,7 +340,13 @@ class RelayServer:
                 fields = {"v", "op", "room", "role", "token"}
                 if role == "pilot":
                     fields.add("car")
-                if role not in ("pilot", "engineer") or set(frame) != fields:
+                # Les pilotes 0.15 et ultérieurs annoncent les messages ingénieur.
+                features = frame.get("features", [])
+                if role == "pilot" and "features" in frame:
+                    fields.add("features")
+                if (role not in ("pilot", "engineer") or set(frame) != fields
+                        or not isinstance(features, list) or len(features) > 4
+                        or any(not isinstance(item, str) or len(item) > 16 for item in features)):
                     raise _Rejected()
                 room_id, token = validate_id(frame["room"]), validate_secret(frame["token"])
                 room = self._rooms.get(room_id)
@@ -352,6 +360,7 @@ class RelayServer:
                 if active is not None and not active.closed.is_set():
                     raise _Rejected("slot_busy")
                 peer = _Peer(connection, room, role, car)
+                peer.features = frozenset(features)
                 answer = {"v": 1, "op": "joined", "room": room.room, "role": role}
                 if car is not None:
                     answer["car"] = car
@@ -373,6 +382,15 @@ class RelayServer:
         if not peer.rate.take():
             raise _Rejected()
         room = peer.room
+        if peer.role == "pilot" and isinstance(frame, dict) and frame.get("op") == "ack":
+            ack = validate_ack_frame(frame)
+            with self._lock:
+                if room.pilots.get(peer.car) is not peer:
+                    raise _Rejected("unauthorized")
+                engineer = room.engineer
+            if engineer is not None and not engineer.closed.is_set():
+                engineer.control({**ack, "car": peer.car})
+            return
         if peer.role == "pilot":
             if not peer.sample_rate.take():
                 raise _Rejected()
@@ -405,6 +423,15 @@ class RelayServer:
                 pilots = tuple(room.pilots.values())
             for pilot in pilots:
                 pilot.control({"v": 1, "op": "challenge", "challenge": challenge})
+        elif frame.get("op") == "note":
+            note = validate_note_frame(frame, with_car=True)
+            with self._lock:
+                if room.engineer is not peer:
+                    raise _Rejected("unauthorized")
+                pilot = room.pilots.get(note["car"])
+            # Un pilote d'une version antérieure ne connaît pas ces messages.
+            if pilot is not None and "notes" in pilot.features:
+                pilot.control({key: value for key, value in note.items() if key != "car"})
         elif frame.get("op") == "rotate" and set(frame) == {"v", "op", "car"}:
             car = validate_car(frame["car"])
             token = new_secret()

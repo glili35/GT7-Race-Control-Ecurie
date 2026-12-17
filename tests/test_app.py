@@ -71,6 +71,108 @@ class AppIntegrationTests(unittest.TestCase):
         )
         return diagnostics
 
+    def test_engineer_note_buttons_target_cars_and_pilot_banner_shows_message(self):
+        from racecontrol.notes import NoteBoard
+        self.app.note_bar.show()
+        self.app.send_note("POUSSE")
+        self.assertIn("Ouvre la réception", self.app.note_status.text())
+        board = NoteBoard()
+        self.app.hub = SimpleNamespace(notes=board, send_note=board.send)
+        self.app.send_note("POUSSE")
+        self.assertEqual([len(board.pending(car)) for car in range(1, 5)], [1, 1, 1, 1])
+        self.app.note_target_combo.select_text(self.app.note_target_combo.values()[2])
+        self.app.names[1].set("ALICE")
+        self.assertEqual(self.app.note_target.get(), "Voiture 2 · ALICE")
+        self.app.note_entry.setText("  Rentre   au stand ")
+        self.app.send_note()
+        self.assertEqual(self.app.note_entry.text(), "")
+        self.assertEqual([n.text for n in board.pending(2)], ["POUSSE", "Rentre au stand"])
+        self.assertEqual(len(board.pending(1)), 1)
+        board.acknowledge(2, board.epoch, board.latest(2).id)
+        self.app.tick()
+        self.assertIn("V2 reçu ✓", self.app.note_status.text())
+        self.app.send_note("   ")
+        self.assertIn("vide", self.app.note_status.text())
+        self.app.hub = None
+        self.assertFalse(self.app.pilot_note.isVisible())
+        self.app.pilot_note_received("BOX CE TOUR", time.time())
+        self.app.tick()
+        pump()
+        self.assertTrue(shown(self.app.pilot_note))
+        self.assertEqual(self.app.pilot_note_text.text(), "BOX CE TOUR")
+        self.assertIn("Message de l'ingénieur : BOX CE TOUR", self.app.journal.toPlainText())
+        self.app.dismiss_pilot_note()
+        self.assertFalse(self.app.pilot_note.isVisible())
+
+    def test_session_tab_lists_pit_stop_events_and_saves_feed_and_corners_tab_compares(self):
+        from racecontrol.laps_view import table_values
+        fleet = self.app.fleet
+        fleet.set_track_reference((), [SimpleNamespace(n=1, x=0.0, z=0.0)])
+        t = 0.0
+
+        def feed(car, **values):
+            nonlocal t
+            t += 0.1
+            data = dict(speed_kmh=150.0, fuel_level=50.0, fuel_capacity=100.0, current_lap=2, flags=1,
+                        position_x=500.0, position_z=0.0, brake_percent=0.0, throttle_percent=80.0)
+            data.update(values)
+            fleet.ingest(car, SimpleNamespace(**data), now=t)
+
+        for _ in range(10):
+            feed(1)
+        for step in range(30):
+            feed(1, speed_kmh=0.0, fuel_level=50.0 + step)
+        feed(1, speed_kmh=30.0, fuel_level=80.0)
+        for car, low in ((1, 90.0), (2, 100.0)):
+            for x in range(-200, 200, 10):
+                feed(car, position_x=float(x), speed_kmh=low if abs(x) < 20 else 180.0)
+        self.app.tick()
+        self.app.select_tab(self.app.session_panel)
+        self.app.tick()
+        stops = table_values(self.app.session_panel.stops)
+        self.assertEqual(stops[0][:6], ("01", "PILOTE 1", "1", "2", "3.0 s", "+30 %"))
+        feed_rows = table_values(self.app.session_panel.feed)
+        self.assertEqual(feed_rows[0][3], "Arrêt au stand")
+        files = list((self.profile / "sessions").glob("evenements_*.csv"))
+        self.assertEqual(len(files), 1)
+        self.assertIn("Arrêt au stand", files[0].read_text(encoding="utf-8-sig"))
+        self.app.session_panel.event_filter.set("Incidents")
+        self.app.session_panel._refresh_events(force=True)
+        self.assertEqual(table_values(self.app.session_panel.feed), [])
+        self.app.select_tab(self.app.corners_panel)
+        self.app.corners = (SimpleNamespace(n=1, x=0.0, z=0.0),)
+        self.app.tick()
+        row = table_values(self.app.corners_panel.table)[0]
+        self.assertEqual(row[:3], ("V1", "90  (90)", "100  (100)"))
+        self.assertEqual(row[-1], "10")
+        fleet.reset()
+        self.app.tick()
+        self.assertEqual(self.app.session_panel.events, [])
+
+    def test_report_button_opens_page_and_stopping_saves_report_automatically(self):
+        fleet = self.app.fleet
+        t = 0.0
+        for lap, last in ((1, 0), (2, 0), (3, 91_000), (4, 90_500)):
+            for _ in range(5):
+                t += 0.5
+                fleet.ingest(1, SimpleNamespace(speed_kmh=150.0, current_lap=lap, last_lap_ms=last, flags=1,
+                                                fuel_level=50.0, fuel_capacity=100.0), now=t)
+        self.assertTrue(fleet.snapshots(now=t)[0].lap_history)
+        with patch("racecontrol.app.QDesktopServices.openUrl") as opened:
+            self.app.session_panel.report_button.click()
+        opened.assert_called_once()
+        reports = list((self.profile / "sessions").glob("rapport_*.html"))
+        self.assertEqual(len(reports), 1)
+        self.assertIn("Rapport de fin de course", reports[0].read_text(encoding="utf-8"))
+        self.assertIn(reports[0].name, self.app.session_panel.report_status.get())
+        for path in reports:
+            path.unlink()
+        with patch("racecontrol.app.QDesktopServices.openUrl") as opened:
+            self.app._hub_stopped()
+        opened.assert_not_called()
+        self.assertEqual(len(list((self.profile / "sessions").glob("rapport_*.html"))), 1)
+        self.assertFalse(fleet.snapshots()[0].lap_history)
+
     def test_demo_populates_four_cards_without_starting_network_or_capture(self):
         with patch("racecontrol.app.EngineerHub") as hub, \
              patch("racecontrol.app.PilotSession") as pilot, \

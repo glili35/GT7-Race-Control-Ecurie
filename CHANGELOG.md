@@ -1,5 +1,39 @@
 # Historique
 
+## 0.15.0 Test
+
+- **Messages ingénieur → pilote** : boutons rapides et message libre, pour une
+  voiture ou toutes ; bandeau bien visible côté pilote, accusé de réception
+  côté ingénieur. En connexion directe, les messages repartent dans la réponse
+  HTTPS de la télémétrie ; par le relais, ils sont chiffrés de bout en bout
+  (AES-GCM, clé dérivée par voiture) et ne sont transmis qu'aux pilotes qui les
+  annoncent. Un pilote ou un ingénieur 0.14 continue de fonctionner sans eux.
+- **Arrêts au stand et relais** détectés : voiture immobile dont le carburant
+  remonte (pneus changés déduits du refroidissement), durée, carburant ajouté,
+  temps perdu estimé sur les tours autour de l'arrêt, relais avec tours,
+  meilleur tour, moyenne et carburant utilisé. Nouvel onglet **Séance**.
+- **Fil des événements par séance** : tête-à-queue (vitesse de lacet), sortie
+  de piste (écart à la trajectoire du circuit), blocage de roue, patinage,
+  arrêts, meilleurs tours ; filtre par type et enregistrement CSV.
+- **Analyse virage par virage** : vitesse d'entrée, mini, de sortie et début du
+  freinage pour chaque virage numéroté, dernier passage et meilleur de la
+  séance, meilleur pilote en vert. Nouvel onglet **Virages**.
+- **Rapport de fin de course** HTML autonome (aucune ressource externe),
+  enregistré dans le dossier des sessions, aussi à l'arrêt de la réception et à
+  la fermeture.
+- La vitesse angulaire GT7 est décodée et transmise à l'ingénieur.
+- **Application Android du pilote** (`mobile/`) pour un pilote sans PC : le
+  téléphone ou la tablette reçoit la PS5 sur le Wi-Fi et transmet à
+  l'ingénieur, en direct ou par le relais, avec les messages en grand.
+  Transmission écran éteint (service de premier plan), aucune donnée
+  enregistrée. Cœur Kotlin vérifié contre le code PC (vecteurs identiques au
+  bit près) et contre le vrai poste ingénieur et le vrai relais. Distribution
+  prévue par le Play Store (test interne), voir `docs/PLAY_STORE.md`.
+- **Application iPhone et iPad du pilote** (`ios/`, Swift) : mêmes fonctions,
+  appli ouverte pendant la course (contrainte iOS), adresse IP de la PS5 à
+  saisir. Cœur testé sur les mêmes vecteurs et contre le vrai poste ingénieur ;
+  envoi TestFlight par le CI, voir `docs/APP_STORE.md`.
+
 ## 0.14.0 Test
 
 - **Nouvelle interface Qt** : l'application passe de Tkinter à Qt (PySide6).

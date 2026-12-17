@@ -54,7 +54,7 @@ class FakeReceiver:
 class FakeLink:
     instances = []
 
-    def __init__(self, invitation, on_status=None):
+    def __init__(self, invitation, on_status=None, on_note=None):
         self.started = False
         self.stopped = False
         self.items = []
@@ -291,7 +291,7 @@ class RuntimeTests(unittest.TestCase):
         relay_calls = []
 
         class RelayLink(FakeLink):
-            def __init__(self, invitation, on_status=None):
+            def __init__(self, invitation, on_status=None, on_note=None):
                 relay_calls.append(invitation)
                 super().__init__(invitation, on_status=on_status)
 

@@ -1,4 +1,4 @@
-# GT7 Race Control Écurie — 0.14.0 Test
+# GT7 Race Control Écurie — 0.15.0 Test
 
 Un mur des stands pour suivre **quatre pilotes GT7** en même temps, chacun avec
 sa PlayStation et son PC Windows : télémétrie en direct, stratégie carburant
@@ -10,7 +10,7 @@ pilote, un mur des stands et une démonstration clairement identifiée.
 
 ## Installer sur Windows
 
-1. Télécharger [l'installateur Windows 0.14.0 Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/download/test-v0.14.0/GT7-Race-Control-Ecurie-Setup-0.14.0-test.exe).
+1. Télécharger [l'installateur Windows 0.15.0 Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/download/test-v0.15.0/GT7-Race-Control-Ecurie-Setup-0.15.0-test.exe).
 2. Le lancer (Windows peut avertir que l'installateur n'est pas signé :
    **Informations complémentaires** puis **Exécuter quand même**).
 3. Ouvrir **GT7 Race Control Écurie (Test)** depuis le menu Démarrer.
@@ -18,7 +18,7 @@ pilote, un mur des stands et une démonstration clairement identifiée.
 Python et les bibliothèques sont inclus : aucune installation séparée n'est
 nécessaire. L'installation se fait dans le profil de l'utilisateur, sans droits
 administrateur. L'archive `Portable` de la
-[publication Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/tag/test-v0.14.0)
+[publication Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/tag/test-v0.15.0)
 permet aussi un lancement sans installation (extraire tout le ZIP).
 
 Depuis 0.10, la mise à jour est automatique. Depuis 0.8.1 ou 0.9, le bouton
@@ -41,6 +41,47 @@ L'option peut être désactivée dans l'onglet **Mises à jour**, qui permet
 toujours une recherche manuelle. Les sessions, circuits, invitations et
 réglages sont conservés. Une nouvelle version n'est publiée qu'après les tests
 automatiques, la construction et l'installation vérifiée sur Windows.
+
+## Nouveautés de 0.15
+
+- **Messages au pilote** : depuis le poste ingénieur, boutons rapides (BOX,
+  POUSSE, TRAFIC…) ou message libre, pour une voiture ou toutes. Le message
+  s'affiche en grand chez le pilote et l'ingénieur voit « reçu ✓ ». Chiffré
+  comme la télémétrie, en connexion directe comme par le relais.
+- **Arrêts au stand et relais** (onglet **Séance**) : arrêt reconnu quand le
+  carburant remonte voiture immobile, durée, carburant ajouté, pneus changés
+  (probable), temps perdu, et historique des relais de chaque pilote.
+- **Fil des événements** (onglet **Séance**) : tête-à-queue, sortie de piste,
+  blocage de roue, patinage, arrêts et meilleurs tours, enregistrés dans un
+  fichier `evenements_….csv` du dossier des sessions.
+- **Analyse virage par virage** (onglet **Virages**) : vitesses d'entrée, mini
+  et de sortie, point de freinage, comparés entre pilotes.
+- **Rapport de fin de course** : page HTML autonome (graphique des tours,
+  relais, consommation, secteurs, virages, événements), créée par un bouton et
+  automatiquement à l'arrêt de la réception ou à la fermeture.
+- **Application mobile (Android, iPhone, iPad) pour un pilote sans PC** : voir
+  [Pilote sur téléphone ou tablette](#pilote-sur-téléphone-ou-tablette).
+- Pour les têtes-à-queue, les pilotes doivent aussi passer en 0.15 (la vitesse
+  de rotation de la voiture est maintenant transmise). Les versions 0.14 et
+  0.15 restent compatibles entre elles.
+
+## Pilote sur téléphone ou tablette
+
+Un pilote sans ordinateur peut utiliser l'application **Race Control Pilote**
+(Android, iPhone ou iPad) à la place du logiciel PC :
+
+1. L'ingénieur copie l'invitation de sa voiture (comme pour un pilote PC) et
+   l'envoie au pilote.
+2. Le pilote colle l'invitation dans l'application, touche **Vérifier la
+   liaison**, puis **Démarrer la transmission**.
+3. Le téléphone doit être sur le **même Wi-Fi que la PS5** ; l'adresse de la
+   console est trouvée automatiquement sur Android, saisie à la main sur iPhone.
+
+Les messages de l'ingénieur s'affichent en grand (vibration, sans son). Sur
+Android, la transmission continue écran éteint ; sur iPhone, l'appli doit rester
+ouverte (l'écran reste allumé). Distribution par le Play Store (test interne) et
+TestFlight, avec mises à jour automatiques : [docs/PLAY_STORE.md](docs/PLAY_STORE.md),
+[docs/APP_STORE.md](docs/APP_STORE.md).
 
 ## Nouveautés de 0.14
 
@@ -286,6 +327,21 @@ py -3.12 -m venv .venv
 # Aperçu sans PS5 :
 .\.venv\Scripts\python racecontrol_app.py --demo
 ```
+
+Application Android (`mobile/`, JDK 17 et SDK Android 36) :
+
+```bash
+cd mobile
+./gradlew :core:test :core:installDist      # cœur Kotlin (sans SDK Android)
+python ../scripts/check_mobile_interop.py   # contre le vrai poste ingénieur et le relais
+./gradlew :app:lintRelease :app:testDebugUnitTest :app:assembleDebug
+```
+
+Application iOS (`ios/`, macOS et Xcode) : `swift test` dans
+`ios/RaceControlCore`, puis `xcodegen generate` dans `ios/App`.
+
+`python scripts/mobile_vectors.py` régénère les vecteurs de test Kotlin à
+partir du code PC ; le CI vérifie qu'ils sont à jour.
 
 Pour construire sous Windows : `./build_windows.ps1`, puis compiler `installer.iss`
 avec Inno Setup 6. Le workflow GitHub effectue ces étapes automatiquement.

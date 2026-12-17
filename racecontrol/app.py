@@ -14,10 +14,10 @@ import threading
 import time
 from types import SimpleNamespace
 
-from PySide6.QtCore import QRectF, Qt, QTimer
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtCore import QRectF, Qt, QTimer, QUrl
+from PySide6.QtGui import QColor, QDesktopServices, QPainter, QPen
 from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
-                               QMainWindow, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy,
+                               QLineEdit, QMainWindow, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy,
                                QTabWidget, QVBoxLayout, QWidget)
 
 from racecontrol import __version__, demo as demo_data
@@ -26,7 +26,10 @@ from racecontrol.fleet import FleetMonitor
 from racecontrol.race_plan import RaceClock
 from racecontrol.laps_view import LapsPanel, lap_text, live_split_text
 from racecontrol.telemetry_view import TelemetryPanel, engine_line
+from racecontrol.session_view import CORNER_METRICS, CornersPanel, SessionPanel
+from racecontrol.report import build_report, save_report
 from racecontrol.runtime import PilotSession
+from racecontrol.notes import QUICK_MESSAGES, MAX_TEXT
 from racecontrol import sectors as sector_data
 from racecontrol import map_style
 from racecontrol.qtui import (BG, COLORS, FG, MUTED, BooleanVar, Combo,
@@ -387,6 +390,7 @@ class RaceControlApp:
         self.hub = None
         self.pilot = None
         self.local_trial = None
+        self.sent_notes = []
         self.relay_engineer = None
         self._bulk_cancel = threading.Event()
         self.matcher = None
@@ -419,7 +423,7 @@ class RaceControlApp:
         self._install_on_exit = False
         root = self.root
         root.setWindowTitle(f"GT7 Race Control Écurie · {__version__} Test")
-        root.resize(1440, 940)
+        root.resize(1440, 960)
         root.setMinimumSize(1120, 800)
         self.names = [StringVar(str(self.settings.get(f"driver_{i}", f"PILOTE {i}"))) for i in range(1, 5)]
         self.circuit = StringVar(self.settings.get("circuit", ""))
@@ -515,6 +519,21 @@ class RaceControlApp:
         bar.addWidget(self.update_later_button)
         self.update_bar.hide()
         outer.addWidget(self.update_bar)
+        self.pilot_note = QFrame()
+        self.pilot_note.setObjectName("pilotNote")
+        note_row = QHBoxLayout(self.pilot_note)
+        note_row.setContentsMargins(16, 8, 12, 8)
+        self.pilot_note_time = QLabel("")
+        self.pilot_note_time.setObjectName("pilotNoteTime")
+        note_row.addWidget(self.pilot_note_time)
+        note_row.addSpacing(12)
+        self.pilot_note_text = QLabel("")
+        self.pilot_note_text.setObjectName("pilotNoteText")
+        self.pilot_note_text.setWordWrap(True)
+        note_row.addWidget(self.pilot_note_text, 1)
+        note_row.addWidget(button("OK", self.dismiss_pilot_note, primary=True))
+        self.pilot_note.hide()
+        outer.addWidget(self.pilot_note)
         self.tabs = QTabWidget()
         self.tabs.setDocumentMode(True)
         outer.addWidget(self.tabs, 1)
@@ -527,6 +546,11 @@ class RaceControlApp:
                                     on_calibrate=self.open_sector_calibration)
         self.sector_info = self.laps_panel.sector_info
         self.telemetry_panel = TelemetryPanel()
+        self.session_panel = SessionPanel(sessions_dir=self.data_dir / "sessions", log=self.log,
+                                          on_report=self.export_report)
+        self.corners_panel = CornersPanel()
+        self._event_log = None
+        self.event_count = 0
         self._engineer_controls(engineer)
         self._pilot_controls(pilot)
         self._settings_controls(settings)
@@ -537,6 +561,7 @@ class RaceControlApp:
         self.journal.setMaximumBlockCount(350)
         journal_layout.addWidget(self.journal)
         for page, title in ((engineer, "Poste ingénieur"), (self.laps_panel, "Tours et écarts"),
+                            (self.session_panel, "Séance"), (self.corners_panel, "Virages"),
                             (self.telemetry_panel, "Télémétrie GT7"),
                             (self._scrolled(pilot), "Poste pilote"), (self._scrolled(settings), "Équipe et affichage"),
                             (journal, "Diagnostic")):
@@ -549,6 +574,9 @@ class RaceControlApp:
         self.tabs.addTab(self.updates, "Mises à jour")
         footer = QHBoxLayout()
         footer.addWidget(bound_label(self.summary, muted=True))
+        footer.addSpacing(18)
+        self.note_status = text_label("", muted=True)
+        footer.addWidget(self.note_status)
         footer.addStretch(1)
         footer.addWidget(text_label("Pneus : couleurs indicatives · Stratégie : estimation", muted=True))
         self.footer = footer
@@ -564,14 +592,14 @@ class RaceControlApp:
 
     def _engineer_controls(self, parent):
         layout = QVBoxLayout(parent)
-        layout.setContentsMargins(4, 10, 4, 4)
-        layout.setSpacing(8)
+        layout.setContentsMargins(4, 6, 4, 2)
+        layout.setSpacing(6)
         panel = QFrame()
         panel.setObjectName("controls")
         self.controls_panel = panel
         rows = QVBoxLayout(panel)
-        rows.setContentsMargins(14, 10, 14, 10)
-        rows.setSpacing(6)
+        rows.setContentsMargins(14, 8, 14, 8)
+        rows.setSpacing(4)
         layout.addWidget(panel)
         self.mode_controls, row = row_widget()
         row.addWidget(text_label("Connexion de l'équipe", bold=True))
@@ -643,7 +671,107 @@ class RaceControlApp:
         row.addWidget(bound_label(self.race_status, muted=True), 1)
         rows.addWidget(self.race_controls)
         self.race_format_changed(initial=True)
+        self._note_controls(rows)
         self._dashboard(layout)
+
+    def _note_controls(self, rows):
+        """Messages courts vers les pilotes, toujours visibles même réglages réduits."""
+        self.note_bar, row = row_widget()
+        row.addWidget(text_label("Message au pilote", bold=True))
+        self.note_target = StringVar("Toutes les voitures")
+        self.note_target_combo = Combo(self.note_target, self._note_targets(), width=20)
+        row.addWidget(self.note_target_combo)
+        for name in self.names:
+            name.watch(lambda _: self._refresh_note_targets())
+        for label, text in QUICK_MESSAGES:
+            widget = button(label, lambda _=False, t=text: self.send_note(t))
+            widget.setProperty("quick", True)
+            widget.setToolTip(f"Envoyer « {text} »")
+            row.addWidget(widget)
+        self.note_entry = QLineEdit()
+        self.note_entry.setMaxLength(MAX_TEXT)
+        self.note_entry.setPlaceholderText("Message libre")
+        self.note_entry.setMinimumWidth(120)
+        self.note_entry.returnPressed.connect(lambda: self.send_note())
+        row.addWidget(self.note_entry, 1)
+        row.addWidget(button("Envoyer", lambda: self.send_note(), primary=True))
+        rows.addWidget(self.note_bar)
+
+    def _note_targets(self):
+        return ("Toutes les voitures",) + tuple(
+            f"Voiture {n} · {self.names[n - 1].get()}" for n in range(1, 5))
+
+    def _refresh_note_targets(self):
+        targets = self._note_targets()
+        car = self._note_target_car()
+        self.note_target.set(targets[car or 0])
+        self.note_target_combo.set_values(targets)
+
+    def _note_target_car(self):
+        target = self.note_target.get()
+        return int(target.split()[1]) if target.startswith("Voiture") else None
+
+    def note_sender(self):
+        """Poste qui remet les messages : réception directe, relais, ou essai local."""
+        if self.local_trial is not None:
+            return getattr(self.local_trial, "engineer", None) or self.local_trial.hub
+        return self.relay_engineer or self.hub
+
+    def send_note(self, text=None):
+        sender = self.note_sender()
+        if sender is None:
+            self.note_status.setText("Ouvre la réception ou le relais pour envoyer un message.")
+            return
+        text = self.note_entry.text() if text is None else text
+        target = self.note_target.get()
+        car = self._note_target_car()
+        cars = [car] if car else list(range(1, 5))
+        notes = []
+        try:
+            for car in cars:
+                notes.append(sender.send_note(car, text))
+        except ValueError as exc:
+            self.note_status.setText(str(exc))
+            return
+        if self.note_entry.text() == text:
+            self.note_entry.clear()
+        self.sent_notes = [(n.car, n) for n in notes]
+        self.log(f"Message envoyé ({target}) : {notes[0].text}")
+        self.refresh_note_status()
+
+    def refresh_note_status(self):
+        sender = self.note_sender()
+        notes = self.sent_notes
+        if not notes or sender is None:
+            return
+        board = sender.notes
+        connected = {s.number for s in self.fleet.snapshots() if s.connected}
+        parts = []
+        for car, note in notes:
+            if note.delivered is not None:
+                state = "reçu ✓"
+            elif board.expired(note):
+                state = "non reçu ✗"
+            elif car in connected:
+                state = "envoi…"
+            else:
+                state = "en attente"
+            parts.append(f"V{car} {state}")
+        self.note_status.setText(f"« {notes[0][1].text} » · " + " · ".join(parts))
+
+    def pilot_note_received(self, text, when):
+        self.post("note", (text, when))
+
+    def show_pilot_note(self, text, when):
+        self.pilot_note_time.setText("INGÉNIEUR · " + time.strftime("%H:%M:%S", time.localtime(when)))
+        self.pilot_note_text.setText(text)
+        self.pilot_note.show()
+        self.pilot_note_shown = time.monotonic()
+        self._append_journal("Message de l'ingénieur : " + text)
+        QApplication.alert(self.root, 4000)
+
+    def dismiss_pilot_note(self):
+        self.pilot_note.hide()
 
     def _map_frame(self, title):
         frame = QFrame()
@@ -905,7 +1033,7 @@ class RaceControlApp:
 
     def _hub_stopped(self):
         self.hub = None
-        self.fleet.reset()
+        self.end_session()
         self.hub_button.setText("Ouvrir la réception")
         self.hub_status.set("Réception fermée")
 
@@ -1001,7 +1129,7 @@ class RaceControlApp:
         if not url:
             messagebox.showinfo("Relais", "Renseigne l'adresse du relais de l'équipe. Pour un essai sur ce PC, utilise Relais local dans Poste pilote.", parent=self.root)
             return
-        self.fleet.reset()
+        self.end_session()
         fleet = self.fleet
         self.hub_status.set("Connexion au relais…")
 
@@ -1028,7 +1156,7 @@ class RaceControlApp:
     def _relay_stopped(self):
         self.relay_engineer = None
         self.relay_button.setText("Connecter le relais")
-        self.fleet.reset()
+        self.end_session()
         self.hub_status.set("Relais déconnecté")
         self.network_hint.setText("Relais déconnecté")
 
@@ -1098,7 +1226,8 @@ class RaceControlApp:
         self.pilot_status.set("Connexion en cours…")
 
         def start():
-            pilot = PilotSession(fleet, self.data_dir, car_number=car, on_status=self.pilot_message)
+            pilot = PilotSession(fleet, self.data_dir, car_number=car, on_status=self.pilot_message,
+                                 on_note=self.pilot_note_received)
             pilot.start(ip or None, invitation=invitation, record=record)
             return pilot
 
@@ -1113,7 +1242,7 @@ class RaceControlApp:
         self.work(start, started)
 
     def _pilot_stopped(self):
-        self.fleet.reset()
+        self.end_session()
         self.pilot_button.setText("Connecter la PS5")
         self.pilot_status.set("Connexion arrêtée · session CSV fermée")
         self.link_status.set("Transmission ingénieur arrêtée")
@@ -1174,7 +1303,8 @@ class RaceControlApp:
 
         def start():
             factory = RelayLocalTrial if relay_trial else LocalTrial
-            trial = factory(fleet, self.data_dir, car_number=car, on_status=self.pilot_message)
+            trial = factory(fleet, self.data_dir, car_number=car, on_status=self.pilot_message,
+                            on_note=self.pilot_note_received)
             trial.start(ip, record=record)
             return trial
 
@@ -1198,7 +1328,26 @@ class RaceControlApp:
     def _new_fleet(self):
         fleet = FleetMonitor(race_clock=self.race_clock)
         fleet.set_sector_layout(self.sector_layout)
+        fleet.set_track_reference(*self._track_reference())
         return fleet
+
+    def _track_reference(self):
+        """Trajectoire (coordonnées GT7) et virages pour l'analyse de séance."""
+        if getattr(self, "demo", False):
+            return (), ()
+        points = getattr(self, "points", None)
+        line = [(p[0], p[1]) for p in points] if points else (getattr(self, "reference_line", ()) or
+                                                               getattr(self, "centerline", ()))
+        return line, getattr(self, "corners", ())
+
+    def apply_track_reference(self):
+        line, corners = self._track_reference()
+        fleets = [self.fleet]
+        pilot_fleet = getattr(self.pilot, "fleet", None) if self.pilot else None
+        if pilot_fleet is not None and pilot_fleet is not self.fleet:
+            fleets.append(pilot_fleet)
+        for fleet in fleets:
+            fleet.set_track_reference(line, corners)
 
     def circuit_identifier(self):
         entry = self.library.entrees.get(self.circuit.get())
@@ -1222,6 +1371,7 @@ class RaceControlApp:
             fleets.append(trial_fleet)
         for fleet in fleets:
             fleet.set_sector_layout(layout)
+        self.apply_track_reference()
         text = "Secteurs : aucun relevé pour ce circuit" if layout is None else \
             f"{layout.count} secteurs · {layout.source}"
         if hasattr(self, "sector_info"):
@@ -1864,6 +2014,8 @@ class RaceControlApp:
             elif kind == "relay_message":
                 self.hub_status.set(value)
                 self.network_hint.setText(value)
+            elif kind == "note":
+                self.show_pilot_note(*value)
             elif kind == "circuit_progress":
                 self.circuit_status.set(value)
             elif kind == "log":
@@ -1878,9 +2030,11 @@ class RaceControlApp:
         self.update_layout(cars)
         names = [n.get() for n in self.names]
         self.laps_panel.update_data(cars, names)
+        self.refresh_session(cars, names)
         if self._current_tab() is self.telemetry_panel:
             self.telemetry_panel.update_data(cars, names)
         self.refresh_race_clock()
+        self.refresh_note_status()
         self.draw_cars(cars)
         self.update_pilot_map(cars)
         self.update_recognition(cars)
@@ -1911,6 +2065,47 @@ class RaceControlApp:
                     self.trial_status.set("PS5 reçue · en attente de la transmission chiffrée")
                 elif local.has_data:
                     self.trial_status.set("Signal PS5 interrompu · aucune ancienne donnée présentée comme récente")
+
+    def build_report(self):
+        names = [n.get() for n in self.names]
+        tables = {key: self.fleet.corner_table(key) for key in CORNER_METRICS.values()}
+        circuit = "Démonstration" if self.demo else self.circuit.get()
+        return build_report(self.fleet.snapshots(), names, events=self.fleet.all_events(),
+                            corner_tables=tables, circuit=circuit)
+
+    def export_report(self, *, open_file=True):
+        """Rapport de fin de course en page HTML autonome, dans le dossier des sessions."""
+        try:
+            path = save_report(self.data_dir / "sessions", self.build_report())
+        except OSError as exc:
+            self.session_panel.report_status.set("Rapport impossible : " + str(exc))
+            self.log("Rapport de fin de course non enregistré : " + str(exc))
+            return None
+        self.session_panel.report_status.set(f"Rapport : {path.name}")
+        self.log("Rapport de fin de course : " + str(path))
+        if open_file:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
+        return path
+
+    def end_session(self):
+        """Fin de séance : rapport enregistré automatiquement s'il y a des tours, puis remise à zéro."""
+        if not self.demo and not self._closing and any(s.lap_history for s in self.fleet.snapshots()):
+            self.export_report(open_file=False)
+        self.fleet.reset()
+
+    def refresh_session(self, cars, names):
+        log = self.fleet.session_log
+        if log is not self._event_log:
+            self._event_log, self.event_count = log, 0
+            self.session_panel.new_session()
+        events, self.event_count = self.fleet.events_since(self.event_count)
+        self.session_panel.record = not self.demo
+        self.session_panel.add_events(events, names)
+        current = self._current_tab()
+        if current is self.session_panel:
+            self.session_panel.update_data(cars, names)
+        elif current is self.corners_panel:
+            self.corners_panel.update_data(self.fleet, names, corners_known=bool(self.corners))
 
     def save_settings(self, quiet=False):
         config = {"ps5_ip": self.ps5_ip.get().strip(), "host": self.host.get().strip(),
@@ -2047,6 +2242,8 @@ class RaceControlApp:
         if not self._closing and getattr(self.updates, "auto_ready", False):
             # Décidé avant la fermeture : une capture en cours empêche l'installation.
             self._install_on_exit = self.update_install_blocker() is None
+        if not self._closing and not self.demo and any(s.lap_history for s in self.fleet.snapshots()):
+            self.export_report(open_file=False)  # Fermeture en fin de course : rien n'est perdu.
         self._closing = True
         if self.updates is not None:
             self.updates.request_close()

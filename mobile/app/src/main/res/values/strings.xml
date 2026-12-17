@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Race Control Pilote</string>
+    <string name="channel_service">Transmission en cours</string>
+    <string name="channel_service_description">Indique que les données de la PS5 sont transmises à l’ingénieur.</string>
+    <string name="channel_notes">Messages de l’ingénieur</string>
+    <string name="channel_notes_description">Messages courts envoyés par ton ingénieur pendant la course.</string>
+    <string name="notification_title">Transmission vers l’ingénieur</string>
+    <string name="notification_stop">Arrêter</string>
+</resources>

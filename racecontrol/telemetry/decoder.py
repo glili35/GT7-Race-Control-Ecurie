@@ -131,6 +131,8 @@ class GT7Telemetry:
 
     # Champs complémentaires du paquet de base (format A), décodés depuis 0.11.
     rotation: tuple[float | None, float | None, float | None] = (None, None, None)
+    # Vitesse angulaire (rad/s) ; la composante 1 est la vitesse de lacet.
+    angular_velocity: tuple[float | None, float | None, float | None] = (None, None, None)
     body_height: float | None = None
     packet_id: int | None = None
     time_of_day_ms: int | None = None
@@ -290,6 +292,7 @@ def decode_packet(datagram: bytes) -> GT7Telemetry:
         car_id=_read_uint32(data, 0x124),
 
         rotation=_read_soft_array(data, 0x1C, 3),
+        angular_velocity=_read_soft_array(data, 0x2C, 3),
         body_height=_read_soft_float(data, 0x38),
         packet_id=_read_int32(data, 0x70),
         time_of_day_ms=_read_int32(data, 0x80),

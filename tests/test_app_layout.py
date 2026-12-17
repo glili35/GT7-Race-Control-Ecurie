@@ -53,11 +53,11 @@ class LayoutTests(unittest.TestCase):
         return [w for w in widgets if w is not None and not w.isHidden()]
 
     def test_default_window_shows_whole_cards_and_footer(self):
-        self._show(1440, 940)
+        self._show(1440, 960)
         if self.app.cards[1].minimumSizeHint().height() > 260:
             # Polices plus grandes : les réglages réduits libèrent la place.
             self.app.toggle_engineer_controls()
-            self._show(1440, 940)
+            self._show(1440, 960)
         central = self.root.centralWidget()
         self.assertLessEqual(self._bottom(self.app.tabs, central), central.height())
         for card in self.app.cards.values():
