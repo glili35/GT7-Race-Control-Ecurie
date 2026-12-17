@@ -117,6 +117,19 @@ Restent à valider avec une vraie PS5 : les seuils de détection (rotation
 vrai arrêt au stand GT7 (ravitaillement progressif, pneus seuls), et la lisibilité
 du bandeau de message pendant le pilotage.
 
+## Panneaux déplaçables — version 0.16.0 Test
+
+Contrôles automatisés (Qt hors écran) : disposition par défaut (carte au
+centre, voitures 1 et 3 à gauche, 2 et 4 à droite), panneaux des voitures qui
+suivent les voitures qui transmettent, panneau fermé qui reste fermé après
+redémarrage, verrou, panneau détaché puis rattaché, disposition déplacée
+retrouvée au lancement, disposition enregistrée invalide remplacée par celle par
+défaut, fiche voiture trop basse qui garde temps et alerte.
+
+Restent à valider sur le poste utilisateur : le glisser-déposer des panneaux à
+la souris, un panneau détaché sur un second écran, et la lisibilité des fiches
+en course réelle.
+
 ## Contrôles automatisés
 
 Le workflow Windows construit le commit de la branche, démarre l'exécutable

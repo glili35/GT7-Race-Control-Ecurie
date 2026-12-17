@@ -41,7 +41,10 @@ QLabel[muted="true"] {{ color: {MUTED}; }}
 QLabel[accent="true"] {{ color: {ACCENT}; }}
 QLabel[heading="true"] {{ font-size: 17pt; font-weight: 700; letter-spacing: 0.5px; }}
 QLabel[subheading="true"] {{ font-size: 12pt; font-weight: 700; color: {FG}; }}
-QLabel#appTitle {{ font-size: 19pt; font-weight: 800; letter-spacing: 1px; }}
+QLabel#appTitle {{ font-size: 17pt; font-weight: 800; letter-spacing: 1.5px; }}
+QLabel#appSubtitle {{ color: {MUTED}; font-size: 8pt; font-weight: 700; letter-spacing: 2px; }}
+QLabel#statusPill {{ font-weight: 800; font-size: 8.5pt; padding: 4px 12px; border-radius: 12px;
+                     background: rgba(255, 255, 255, 0.03); letter-spacing: 0.5px; }}
 QLabel#version {{ color: {ACCENT}; font-weight: 700; padding: 3px 10px;
                   border: 1px solid #1f4d68; border-radius: 10px; background: #0f2a3b; }}
 QLabel#banner {{ background: #4a3511; color: #ffe2a3; font-weight: 700; padding: 8px;
@@ -91,9 +94,49 @@ QProgressBar {{ background: #0f1a29; border: 1px solid #2a4058; border-radius: 6
 QProgressBar::chunk {{ background: {ACCENT}; border-radius: 5px; }}
 QScrollBar:vertical {{ background: transparent; width: 10px; margin: 2px; }}
 QScrollBar::handle:vertical {{ background: #2c4560; border-radius: 4px; min-height: 30px; }}
-QScrollBar::add-line, QScrollBar::sub-line {{ height: 0; }}
+QScrollBar:horizontal {{ background: transparent; height: 10px; margin: 2px; }}
+QScrollBar::handle:horizontal {{ background: #2c4560; border-radius: 4px; min-width: 30px; }}
+QScrollBar::add-line, QScrollBar::sub-line {{ height: 0; width: 0; }}
+QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
 QScrollArea {{ background: transparent; border: none; }}
 QToolTip {{ background: {RAISED}; color: {FG}; border: 1px solid {BORDER}; }}
+QMainWindow#dashboard {{ background: {BG}; }}
+QMainWindow#dashboard::separator {{ background: transparent; width: 8px; height: 8px; }}
+QMainWindow#dashboard::separator:hover {{ background: #1f4d68; }}
+QDockWidget {{ color: {FG}; }}
+QWidget#dockTitle {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1b2b40, stop:1 #172538);
+                     border: 1px solid {BORDER}; border-bottom: 1px solid #1e3046;
+                     border-top-left-radius: 10px; border-top-right-radius: 10px; }}
+QWidget#dockTitle[inline="true"] {{ border-bottom: 1px solid {BORDER}; border-radius: 10px; }}
+QLabel#dockTitleText {{ font-weight: 800; font-size: 10.5pt; letter-spacing: 0.6px; color: {FG}; }}
+QToolButton#dockButton {{ color: {MUTED}; background: transparent; border: none; border-radius: 6px;
+                          padding: 1px 5px; font-size: 11pt; }}
+QToolButton#dockButton:hover {{ color: {FG}; background: #26405b; }}
+QFrame#dockBody {{ background: {PANEL}; border: 1px solid {BORDER}; border-top: none;
+                   border-bottom-left-radius: 10px; border-bottom-right-radius: 10px; }}
+QFrame#dockBody > QFrame#card, QFrame#dockBody > QFrame#mapFrame {{ border-top: none; border-right: none;
+                   border-bottom: none; border-top-left-radius: 0; border-top-right-radius: 0; }}
+QFrame#dockBody > QFrame#mapFrame {{ border-left: none; }}
+QFrame#card {{ background: {PANEL}; }}
+QLabel#gear {{ background: #0b1626; border: 2px solid #2c4560; border-radius: 10px; color: {FG}; }}
+QLabel#position {{ color: {FG}; }}
+QPushButton[toolbar="true"] {{ background: transparent; border: 1px solid {BORDER}; border-radius: 14px;
+                               padding: 4px 12px; color: {MUTED}; font-weight: 600; }}
+QPushButton[toolbar="true"]:hover {{ color: {FG}; border-color: {ACCENT}; }}
+QPushButton[toolbar="true"]:checked {{ color: #fde68a; border-color: #b45309; background: #3a2a0c; }}
+QPushButton[toolbar="true"]::menu-indicator {{ width: 0; }}
+QMainWindow#dashboard QTabBar::tab {{ background: #142133; color: {MUTED}; padding: 6px 14px; margin-right: 2px;
+                                      border: 1px solid {BORDER}; border-bottom: none;
+                                      border-top-left-radius: 8px; border-top-right-radius: 8px; }}
+QMainWindow#dashboard QTabBar::tab:selected {{ background: #1c2c41; color: {FG}; border-color: {ACCENT}; }}
+QTableWidget#compactTable {{ border: none; border-radius: 0; background: {PANEL}; }}
+QTableWidget#compactTable QHeaderView::section {{ padding: 5px 4px; font-size: 9pt; }}
+QTableWidget#compactTable::item {{ padding: 1px 3px; }}
+QMenu {{ background: {SURFACE}; border: 1px solid {BORDER}; padding: 4px; }}
+QMenu::item {{ padding: 6px 22px 6px 26px; border-radius: 6px; }}
+QMenu::item:selected {{ background: #1f3a55; }}
+QMenu::indicator {{ width: 14px; height: 14px; left: 6px; border-radius: 4px; border: 1px solid #3a5672; }}
+QMenu::indicator:checked {{ background: {ACCENT}; border-color: {ACCENT}; }}
 """
 
 
