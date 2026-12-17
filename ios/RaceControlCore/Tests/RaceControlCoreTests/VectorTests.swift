@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import XCTest
 @testable import RaceControlCore
@@ -173,17 +174,17 @@ final class NoteInboxTests: XCTestCase {
 final class ReceiverTests: XCTestCase {
     func testHeartbeatAndDecodeOnLoopback() throws {
         // Fausse PS5 : socket UDP sur la boucle locale.
-        let ps5 = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)
-        defer { close(ps5) }
+        let ps5 = Darwin.socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)
+        defer { Darwin.close(ps5) }
         var addr = Gt7Receiver.address("127.0.0.1", 0)
         _ = withUnsafePointer(to: &addr) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-            bind(ps5, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } }
+            Darwin.bind(ps5, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } }
         var length = socklen_t(MemoryLayout<sockaddr_in>.size)
         _ = withUnsafeMutablePointer(to: &addr) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-            getsockname(ps5, $0, &length) } }
+            Darwin.getsockname(ps5, $0, &length) } }
         let ps5Port = Int(UInt16(bigEndian: addr.sin_port))
         var timeout = timeval(tv_sec: 3, tv_usec: 0)
-        setsockopt(ps5, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
+        Darwin.setsockopt(ps5, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
 
         let listenPort = 40_000 + Int.random(in: 0..<20_000)
         let received = NSCondition()
@@ -194,13 +195,13 @@ final class ReceiverTests: XCTestCase {
         try receiver.start()
         defer { receiver.stop() }
         var byte: UInt8 = 0
-        XCTAssertEqual(recv(ps5, &byte, 1, 0), 1)
+        XCTAssertEqual(Darwin.recv(ps5, &byte, 1, 0), 1)
         XCTAssertEqual(byte, 0x41)
         var target = Gt7Receiver.address("127.0.0.1", UInt16(listenPort))
         for vector in Vectors.packets {
             var bytes = Vectors.hex(vector["hex"]!.stringValue!)
             _ = withUnsafePointer(to: &target) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                sendto(ps5, &bytes, bytes.count, 0, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } }
+                Darwin.sendto(ps5, &bytes, bytes.count, 0, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } }
         }
         received.lock()
         let deadline = Date().addingTimeInterval(3)

@@ -75,19 +75,19 @@ public final class Gt7Receiver {
         lock.lock()
         if running { lock.unlock(); return }
         discovered = nil; lastTelemetry = nil; staleNotified = false; broadcastBlocked = false
-        let s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)
+        let s = Darwin.socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)
         guard s >= 0 else { lock.unlock(); throw ReceiverError(description: "Socket UDP indisponible") }
         var on: Int32 = 1
-        setsockopt(s, SOL_SOCKET, SO_BROADCAST, &on, socklen_t(MemoryLayout<Int32>.size))
+        Darwin.setsockopt(s, SOL_SOCKET, SO_BROADCAST, &on, socklen_t(MemoryLayout<Int32>.size))
         var timeout = timeval(tv_sec: 0, tv_usec: 250_000)
-        setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
+        Darwin.setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
         var addr = Self.address(bindAddress, listenPort)
         let bound = withUnsafePointer(to: &addr) {
-            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(s, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { Darwin.bind(s, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
         }
         guard bound == 0 else {
             let busy = errno == EADDRINUSE
-            close(s)
+            Darwin.close(s)
             lock.unlock()
             throw ReceiverError(description: busy
                 ? "Le port UDP \(listenPort) est déjà utilisé. Ferme l'autre application de télémétrie."
@@ -115,7 +115,7 @@ public final class Gt7Receiver {
         receiver = nil; heartbeat = nil
         lock.unlock()
         shutdown(s, SHUT_RDWR)
-        close(s)
+        Darwin.close(s)
         let deadline = Date().addingTimeInterval(2)
         for t in threads.compactMap({ $0 }) where t != Thread.current {
             while t.isExecuting && Date() < deadline { Thread.sleep(forTimeInterval: 0.02) }
@@ -178,7 +178,7 @@ public final class Gt7Receiver {
                 var addr = Self.address(target, heartbeatPort)
                 let sent = withUnsafePointer(to: &addr) {
                     $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                        sendto(s, &payload, 1, 0, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
+                        Darwin.sendto(s, &payload, 1, 0, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
                     }
                 }
                 if sent < 0 && target != ps5Ip { blocked = true }
@@ -197,7 +197,7 @@ public final class Gt7Receiver {
             var source = sockaddr_in()
             var length = socklen_t(MemoryLayout<sockaddr_in>.size)
             let n = withUnsafeMutablePointer(to: &source) {
-                $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { recvfrom(s, &buffer, buffer.count, 0, $0, &length) }
+                $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { Darwin.recvfrom(s, &buffer, buffer.count, 0, $0, &length) }
             }
             if n < 0 {
                 if errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR { checkStale(); continue }
