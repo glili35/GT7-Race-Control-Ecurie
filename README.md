@@ -1,4 +1,4 @@
-# Race Control Écurie — 0.20.3 Test
+# Race Control Écurie — 0.21.0 Test
 
 Un mur des stands pour suivre **quatre pilotes GT7** en même temps, chacun avec
 sa PlayStation : télémétrie en direct, carburant et autonomie, arrêts et relais,
@@ -12,7 +12,7 @@ Historique détaillé des versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Installer sur Windows
 
-1. Télécharger [l'installateur Windows 0.20.3 Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/download/test-v0.20.3/GT7-Race-Control-Ecurie-Setup-0.20.3-test.exe).
+1. Télécharger [l'installateur Windows 0.21.0 Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/download/test-v0.21.0/GT7-Race-Control-Ecurie-Setup-0.21.0-test.exe).
 2. Le lancer (Windows peut avertir que l'installateur n'est pas signé :
    **Informations complémentaires** puis **Exécuter quand même**).
 3. Ouvrir **Race Control Écurie** depuis le menu Démarrer : au premier
@@ -20,7 +20,7 @@ Historique détaillé des versions : [CHANGELOG.md](CHANGELOG.md).
    démonstration) et explique les étapes. Il reste accessible par le bouton **Guide**.
 
 Python et les bibliothèques sont inclus, sans droits administrateur. L'archive
-`Portable` de la [publication Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/tag/test-v0.20.3)
+`Portable` de la [publication Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/tag/test-v0.21.0)
 permet un lancement sans installation (extraire tout le ZIP).
 
 **Deux canaux de mise à jour**, au choix dans l'onglet **Mises à jour** :
@@ -65,9 +65,17 @@ Chaque pilote colle son invitation dans **Poste pilote**, renseigne sa PS5 et
 connecte. **Vérifier l'invitation** contrôle l'adresse, le certificat et l'accès
 avant le roulage.
 
-Depuis plusieurs domiciles, l'adresse de l'ingénieur doit être joignable depuis
-Internet (adresse publique ou DNS et redirection TCP du port). Sous CGNAT,
-utiliser un **relais hébergé** : les deux côtés s'y connectent en sortant, les
+**Pilotes chez eux, sans frais : Tailscale.** Bouton **Pilotes à distance…**
+du poste ingénieur. Chacun installe [Tailscale](https://tailscale.com/download)
+(gratuit pour un usage personnel, aussi sur Android et iPhone), l'ingénieur
+partage son PC avec chaque pilote depuis la console Tailscale, puis
+**Utiliser l'adresse Tailscale** met son adresse `100.x.y.z` dans les
+invitations. Aucun port à ouvrir, fonctionne aussi sous CGNAT ou en 4G/5G ; la
+liaison reste chiffrée et le certificat de l'ingénieur vérifié comme d'habitude.
+
+Sans Tailscale, l'adresse de l'ingénieur doit être joignable depuis
+Internet (adresse publique ou DNS et redirection TCP du port). Autre solution,
+un **relais hébergé** : les deux côtés s'y connectent en sortant, les
 mesures restent chiffrées de bout en bout avec une clé par voiture. Voir
 [la configuration du relais](docs/RELAIS.md).
 

@@ -19,8 +19,9 @@ ENGINEER_STEPS = (
     ("Nomme tes pilotes", "Onglet « Équipe » : un nom par voiture, puis « Enregistrer mes préférences »."),
     ("Choisis le circuit", "Bloc CIRCUIT du poste ingénieur. « Reconnaître le circuit » peut le proposer "
                            "pendant que les pilotes roulent."),
-    ("Ouvre la réception", "Bloc CONNEXION. Connexion directe : une adresse joignable par les pilotes et un "
-                           "port ouvert sur ta box. Sinon : relais hébergé (voir le README)."),
+    ("Ouvre la réception", "Bloc CONNEXION, connexion directe. Pilotes chez eux : bouton « Pilotes à "
+                           "distance… » (Tailscale, gratuit, aucun port à ouvrir). Sinon : un port ouvert sur "
+                           "ta box, ou un relais hébergé."),
     ("Envoie les invitations", "Choisis la voiture 1, « Copier l'invitation » et envoie-la au pilote 1 ; "
                                "recommence pour chaque voiture. Une invitation par voiture, à ne pas publier."),
     ("Pendant la course", "La pastille en haut indique l'état de la réception. Messages rapides en bas "
@@ -30,7 +31,8 @@ ENGINEER_STEPS = (
 PILOT_STEPS = (
     ("Même réseau que la PS5", "Le PC doit être sur la même box que la console. GT7 doit être lancé."),
     ("Colle ton invitation", "Onglet « Poste pilote » : l'invitation envoyée par ton ingénieur. Vide : essai "
-                             "local, sans transmission."),
+                             "local, sans transmission. Ton ingénieur utilise Tailscale ? Installe-le et accepte "
+                             "son lien de partage avant."),
     ("Adresse de la PS5", "Facultatif. Sur la PS5 : Paramètres › Réseau › État de la connexion › Afficher "
                           "l'état de la connexion, ligne « Adresse IPv4 ». Vide : recherche automatique."),
     ("Vérifie puis connecte", "« Vérifier l'invitation », puis « Connecter la PS5 » et roule. Pastille verte "

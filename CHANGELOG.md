@@ -1,5 +1,18 @@
 # Historique
 
+## 0.21.0 Test
+
+- **Pilotes à distance, sans frais** : nouveau bouton « Pilotes à distance… »
+  dans le bloc CONNEXION. Il explique comment relier l'ingénieur et ses
+  pilotes avec Tailscale (réseau privé gratuit pour un usage personnel),
+  repère l'adresse Tailscale de ce PC et la met dans les invitations en un
+  clic. Aucun port à ouvrir sur la box, y compris sous CGNAT ou en 4G/5G ;
+  la liaison reste chiffrée et le certificat de l'ingénieur vérifié.
+- Poste pilote : si l'ingénieur est injoignable par une adresse Tailscale,
+  la vérification de l'invitation dit quoi faire (lancer Tailscale, accepter
+  le partage, ou vérifier la réception de l'ingénieur).
+- Guide de démarrage et README mis à jour.
+
 ## 0.20.3 Test
 
 - **Pastilles « ? »** : l'explication s'affiche dès le survol, et aussi au
