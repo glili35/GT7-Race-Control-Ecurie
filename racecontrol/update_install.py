@@ -19,6 +19,8 @@ import subprocess
 import sys
 from typing import TYPE_CHECKING
 
+from .updates import INSTALLER_PATTERNS, installer_name
+
 if TYPE_CHECKING:
     from .updates import UpdateClient, UpdateInfo
 
@@ -70,8 +72,8 @@ def _installer_path(client: UpdateClient, info: UpdateInfo, path: Path) -> Path:
             raise InstallerFileError("Le chemin de l'installateur est invalide.")
         installer = supplied.absolute()
         updates = (directory / "updates").absolute()
-        expected = f"GT7-Race-Control-Ecurie-Setup-{info.version}-test.exe"
-        if not re.fullmatch(r"GT7-Race-Control-Ecurie-Setup-[0-9]+\.[0-9]+\.[0-9]+-test\.exe", expected):
+        expected = installer_name(info.version, client.channel)
+        if not any(pattern.fullmatch(expected) for pattern in INSTALLER_PATTERNS):
             raise InstallerFileError("Le nom de l'installateur est invalide.")
         if (info.asset_name != expected or installer.name != expected
                 or installer.parent.parent != updates

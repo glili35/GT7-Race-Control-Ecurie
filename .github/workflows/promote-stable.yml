@@ -1,0 +1,40 @@
+name: Promouvoir en version stable
+
+# Lancement manuel uniquement (onglet Actions → « Promouvoir en version stable »
+# → Run workflow, sur la branche main). Copie une préversion Test déjà éprouvée
+# en version Stable, sans la reconstruire.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version Test à promouvoir, par exemple 0.20.0"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promote-stable
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    name: Publier la version stable ${{ inputs.version }}
+    if: github.repository == 'glili35/GT7-Race-Control-Ecurie' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Installer les dépendances du client de mises à jour
+        run: python -m pip install -r requirements.txt
+      - name: Promouvoir les fichiers de la préversion Test
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: python scripts/promote_stable.py --version "$VERSION"

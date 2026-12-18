@@ -20,7 +20,7 @@ def run_legacy() -> int:
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="GT7 Race Control Écurie")
+    parser = argparse.ArgumentParser(description="Race Control Écurie")
     parser.add_argument("--demo", action="store_true", help="Afficher quatre voitures simulées")
     parser.add_argument("--legacy", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--smoke-test", action="store_true", help=argparse.SUPPRESS)
@@ -62,6 +62,8 @@ def main(argv=None):
             app.root.showMaximized()
         else:
             app.root.show()
+        if app.first_run and not args.smoke_test and not args.demo:
+            QTimer.singleShot(400, app.show_guide)
         if args.smoke_test:
             def exercise_views():
                 # Les vues pilote, tours et télémétrie sont dessinées au moins une fois.

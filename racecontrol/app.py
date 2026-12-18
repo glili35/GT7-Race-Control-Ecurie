@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QGridLayout, QHBox
                                QLineEdit, QMainWindow, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy,
                                QTabWidget, QVBoxLayout, QWidget)
 
-from racecontrol import __version__, demo as demo_data
+from racecontrol import APP_NAME, __version__, demo as demo_data, diagnostic
 from racecontrol.circuits import CircuitLibrary
 from racecontrol.fuel_view import FuelPanel
 from racecontrol.dashboard import (CAR_KEYS, Dashboard, FuelBar, Logo, RecentEventsPanel, RevBar,
@@ -42,7 +42,8 @@ from racecontrol.transport import EngineerHub, check_invitation
 from racecontrol.local_trial import LocalTrial
 from racecontrol.track_matcher import TrackMatcher
 from racecontrol.track_paths import TrackPaths
-from racecontrol.update_ui import UpdatePanel
+from racecontrol.update_ui import CHANNEL_LABELS, UpdatePanel, channel_key
+from racecontrol.guide import GuideDialog
 from racecontrol.relay_client import RelayEngineerSession, check_relay_invitation
 from racecontrol.relay_trial import RelayLocalTrial
 
@@ -515,6 +516,9 @@ class RaceControlApp:
         self.data_dir = profile_dir()
         self.data_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.config_file = self.data_dir / "settings.json"
+        # Premier lancement : aucune préférence encore enregistrée → guide de démarrage.
+        self.first_run = not self.config_file.exists()
+        self.guide = None
         try:
             config = json.loads(self.config_file.read_text(encoding="utf-8"))
             self.settings = config if isinstance(config, dict) else {}
@@ -563,7 +567,7 @@ class RaceControlApp:
         self._update_deferred = False
         self._install_on_exit = False
         root = self.root
-        root.setWindowTitle(f"GT7 Race Control Écurie · {__version__} Test")
+        root.setWindowTitle(f"{APP_NAME} · {__version__}")
         root.resize(1440, 960)
         root.setMinimumSize(1120, 800)
         self._restore_window_geometry(self.settings.get("window"))
@@ -600,6 +604,8 @@ class RaceControlApp:
         self.race_clock_text = StringVar("")
         auto_updates_setting = self.settings.get("auto_updates", True)
         self.auto_updates = BooleanVar(auto_updates_setting if type(auto_updates_setting) is bool else True)
+        channel = self.settings.get("update_channel", "test")
+        self.update_channel = StringVar(CHANNEL_LABELS.get(channel if isinstance(channel, str) else "", "Test"))
         self.hub_status = StringVar("Réception fermée")
         self.pilot_status = StringVar("Prêt à connecter ta PS5")
         self.link_status = StringVar("Transmission ingénieur inactive")
@@ -644,8 +650,11 @@ class RaceControlApp:
         titles.addWidget(subtitle)
         top.addLayout(titles)
         top.addSpacing(10)
-        version = QLabel(f"{__version__} TEST")
+        version = QLabel("")
         version.setObjectName("version")
+        self.version_label = version
+        self.update_channel.watch(lambda _: self._show_version())
+        self._show_version()
         top.addWidget(version, 0, Qt.AlignmentFlag.AlignVCenter)
         top.addStretch(1)
         self.link_pill = StatusPill("RÉCEPTION FERMÉE")
@@ -654,6 +663,7 @@ class RaceControlApp:
         self.cars_pill = StatusPill("0 / 4 EN DIRECT")
         top.addWidget(self.cars_pill, 0, Qt.AlignmentFlag.AlignVCenter)
         top.addSpacing(6)
+        top.addWidget(button("Guide", self.show_guide))
         top.addWidget(button("Mises à jour", self.open_updates))
         top.addWidget(button("Démonstration", self.toggle_demo))
         outer.addLayout(top)
@@ -712,6 +722,16 @@ class RaceControlApp:
         self._settings_controls(settings)
         journal_layout = QVBoxLayout(journal)
         journal_layout.setContentsMargins(14, 14, 14, 14)
+        bar = QHBoxLayout()
+        bar.addWidget(text_label("JOURNAL", role="subheading"))
+        bar.addWidget(help_badge("Pour demander de l'aide : « Exporter un diagnostic » crée une archive sur ce PC "
+                                 "(journal, version, système, réglages). Invitations, clés, codes d'accès et "
+                                 "adresses de connexion en sont retirés. Envoie-la à qui tu veux."))
+        bar.addStretch(1)
+        self.diagnostic_status = text_label("", muted=True)
+        bar.addWidget(self.diagnostic_status)
+        bar.addWidget(button("Exporter un diagnostic", self.export_diagnostic, primary=True))
+        journal_layout.addLayout(bar)
         self.journal = QPlainTextEdit()
         self.journal.setReadOnly(True)
         self.journal.setMaximumBlockCount(350)
@@ -726,7 +746,9 @@ class RaceControlApp:
                                    can_install=self.update_install_blocker,
                                    on_installed=self.close, log=self.log,
                                    auto_enabled=self.auto_updates,
-                                   auto_supported=self._auto_updates_supported)
+                                   auto_supported=self._auto_updates_supported,
+                                   channel=self.update_channel)
+        self.updates.on_channel_changed = self._channel_changed
         self.tabs.addTab(self.updates, "Mises à jour")
         footer = QHBoxLayout()
         footer.addWidget(bound_label(self.summary, muted=True))
@@ -2294,6 +2316,71 @@ class RaceControlApp:
         elif current is self.corners_panel:
             self.corners_panel.update_data(self.fleet, names, corners_known=bool(self.corners))
 
+    def show_guide(self):
+        """Guide de démarrage, non bloquant ; amène ensuite sur l'onglet du rôle choisi."""
+        if self.guide is not None:
+            self.guide.raise_()
+            self.guide.activateWindow()
+            return self.guide
+        self.guide = GuideDialog(self.root, on_done=self._guide_done)
+        self.guide.open()
+        return self.guide
+
+    def _guide_done(self, role):
+        self.guide = None
+        self.first_run = False
+        if role == "engineer":
+            self.select_tab(self.engineer_tab)
+        elif role == "pilot":
+            self.select_tab(self.pilot_tab)
+        elif role == "demo" and not self.demo:
+            self.select_tab(self.engineer_tab)
+            self.toggle_demo()
+        self.save_settings(quiet=True)
+
+    def export_diagnostic(self, open_folder=True):
+        """Archive locale, sans secret, à joindre à une demande d'aide."""
+        cars = self.fleet.snapshots()
+        screen = self.root.screen()
+        extra = {
+            "Canal de mise à jour": self.update_channel.get(),
+            "Mode": "démonstration" if self.demo else self.connection_mode.get(),
+            "Réception ouverte": bool(self.hub or self.relay_engineer),
+            "Poste pilote actif": bool(self.pilot and self.pilot.running),
+            "Voitures en direct": sum(s.connected for s in cars),
+            "Fenêtre": f"{self.root.width()} × {self.root.height()}",
+            "Écran": (f"{screen.size().width()} × {screen.size().height()} à {screen.devicePixelRatio():g}x"
+                      if screen is not None else "inconnu"),
+            "Circuit": self.circuit.get(),
+        }
+        if self.pilot and self.pilot.running:
+            d = self.pilot.diagnostics.snapshot()
+            extra["PS5"] = (f"{d.decoded_packets} paquets · {d.packets_per_second:.1f} Hz · "
+                            f"{d.packet_format_errors + d.decryption_errors + d.decode_errors} erreurs")
+        settings = dict(self.settings)
+        try:
+            settings.update(json.loads(self.config_file.read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            pass
+        try:
+            path = diagnostic.export(self.data_dir / "diagnostics", version=__version__,
+                                     journal=self.journal.toPlainText(), settings=settings, extra=extra)
+        except OSError as exc:
+            self.diagnostic_status.setText("Export impossible : " + str(exc))
+            return None
+        self.diagnostic_status.setText(f"Diagnostic enregistré : {path.name}")
+        self.log(f"Diagnostic exporté : {path.name}")
+        if open_folder:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(path.parent)))
+        return path
+
+    def _show_version(self):
+        channel = channel_key(self.update_channel.get())
+        self.version_label.setText(__version__ + (" TEST" if channel == "test" else ""))
+
+    def _channel_changed(self):
+        self.save_settings(quiet=True)
+
     def _window_geometry(self):
         """Taille, position et écran de la fenêtre, une fois affichée ; sinon la valeur déjà enregistrée."""
         if not self.root.isVisible():
@@ -2319,6 +2406,7 @@ class RaceControlApp:
                   "mirror_horizontal": self.mirror_horizontal.get(),
                   "show_corners": self.show_corners.get(),
                   "auto_updates": self.auto_updates.get(),
+                  "update_channel": channel_key(self.update_channel.get()),
                   "race_format": self.race_format.get(),
                   "race_duration": self.race_duration.get().strip()[:8],
                   "invitation": self.invitation.get().strip(),

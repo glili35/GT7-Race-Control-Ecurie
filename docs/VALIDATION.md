@@ -117,6 +117,20 @@ Restent à valider avec une vraie PS5 : les seuils de détection (rotation
 vrai arrêt au stand GT7 (ravitaillement progressif, pneus seuls), et la lisibilité
 du bandeau de message pendant le pilotage.
 
+## Préparation de la version finale — version 0.20.0 Test
+
+Contrôles automatisés : canal Stable (seules les versions `vX.Y.Z` non
+préversions sont proposées, le canal Test les ignore), changement de canal
+refusé pendant un téléchargement, promotion Test → Stable avec fichiers
+identiques, tag sur le même commit, refus d'un fichier altéré ou d'un tag
+déplacé ; guide de démarrage (premier lancement seulement, onglet du rôle) ;
+archive de diagnostic sans invitation, clé, code d'accès ni adresse.
+
+Restent à vérifier sur un vrai PC Windows : le remplacement des anciens
+raccourcis par l'installateur, l'affichage de la licence dans l'assistant, la
+première promotion stable puis la mise à jour d'un poste réglé sur Stable, et
+la signature une fois un certificat obtenu.
+
 ## Peaufinage — version 0.19.0 Test
 
 Contrôles automatisés : relais en cours figé une heure après la dernière

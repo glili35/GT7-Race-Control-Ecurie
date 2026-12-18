@@ -1,4 +1,4 @@
-# GT7 Race Control Écurie — 0.19.0 Test
+# Race Control Écurie — 0.20.0 Test
 
 Un mur des stands pour suivre **quatre pilotes GT7** en même temps, chacun avec
 sa PlayStation : télémétrie en direct, carburant et autonomie, arrêts et relais,
@@ -12,14 +12,21 @@ Historique détaillé des versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Installer sur Windows
 
-1. Télécharger [l'installateur Windows 0.19.0 Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/download/test-v0.19.0/GT7-Race-Control-Ecurie-Setup-0.19.0-test.exe).
+1. Télécharger [l'installateur Windows 0.20.0 Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/download/test-v0.20.0/GT7-Race-Control-Ecurie-Setup-0.20.0-test.exe).
 2. Le lancer (Windows peut avertir que l'installateur n'est pas signé :
    **Informations complémentaires** puis **Exécuter quand même**).
-3. Ouvrir **GT7 Race Control Écurie (Test)** depuis le menu Démarrer.
+3. Ouvrir **Race Control Écurie** depuis le menu Démarrer : au premier
+   lancement, un **guide** demande ton rôle (ingénieur, pilote ou
+   démonstration) et explique les étapes. Il reste accessible par le bouton **Guide**.
 
 Python et les bibliothèques sont inclus, sans droits administrateur. L'archive
-`Portable` de la [publication Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/tag/test-v0.19.0)
+`Portable` de la [publication Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/tag/test-v0.20.0)
 permet un lancement sans installation (extraire tout le ZIP).
+
+**Deux canaux de mise à jour**, au choix dans l'onglet **Mises à jour** :
+**Stable** (versions déjà éprouvées en course, conseillé aux pilotes) ou
+**Test** (chaque nouveauté dès qu'elle a passé les contrôles). Une version
+stable est une copie exacte d'une version Test, jamais reconstruite.
 
 **Mises à jour automatiques** (depuis 0.10) : recherche au démarrage puis toutes
 les 30 minutes, téléchargement vérifié, installation silencieuse annoncée
@@ -93,6 +100,12 @@ transmission**, sur le même Wi-Fi que la PS5. Distribution :
 Arrêts, temps perdu, incidents et couleurs des pneus sont **déduits** de la
 télémétrie : ils restent indicatifs.
 
+## En cas de problème
+
+Onglet **Diagnostic** → **Exporter un diagnostic** : une archive est créée sur
+le PC (journal, version, système, réglages), **sans** invitation, clé, code
+d'accès ni adresse de connexion. Joins-la à ta demande d'aide.
+
 ## Données et configuration
 
 Le profil est dans `%APPDATA%\GT7-Race-Control-Ecurie-Test` (préférences,
@@ -134,6 +147,18 @@ avec Inno Setup 6. Le workflow GitHub effectue ces étapes automatiquement.
 Les tests utilisent des paquets synthétiques : **ce ne sont pas des essais avec
 quatre PS5 réelles ni une validation Internet**. Une version publiée n'est
 jamais écrasée ; la publication est réservée à `main` après tous les contrôles.
+
+## Licence
+
+Race Control Écurie est un logiciel **propriétaire** : utilisation gratuite,
+mais copie, revente et modification interdites sans accord (voir
+[LICENSE.txt](LICENSE.txt) et [les composants tiers](THIRD_PARTY_NOTICES.txt)).
+Confidentialité : [docs/CONFIDENTIALITE.md](docs/CONFIDENTIALITE.md). Outil
+indépendant, non affilié à Sony Interactive Entertainment ni à Polyphony Digital.
+
+Publier une version stable : onglet **Actions** de GitHub → **Promouvoir en
+version stable** → indiquer une version Test déjà éprouvée. Signer
+l'application : [docs/SIGNATURE.md](docs/SIGNATURE.md).
 
 Sources et licences des données : [détail des ressources](docs/DATA_SOURCES.md).
 Le catalogue, les bordures et leurs annotations proviennent de

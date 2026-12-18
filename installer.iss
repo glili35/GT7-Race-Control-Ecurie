@@ -1,15 +1,15 @@
-#define AppName "GT7 Race Control Écurie (Test)"
-#define AppVersion "0.19.0"
+﻿#define AppName "Race Control Écurie"
+#define AppVersion "0.20.0"
 #define AppExe "GT7-Race-Control-Ecurie.exe"
 
 [Setup]
-; Canal de test séparé : ne remplace pas l'ancienne installation stable.
+; Même AppId depuis 0.7 : chaque version remplace la précédente (canaux Stable et Test).
 AppId={{8D4D0B18-56DC-4F66-B286-CE425D978ED2}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-VersionInfoVersion=0.19.0.0
-DefaultDirName={localappdata}\Programs\GT7 Race Control Ecurie Test
+VersionInfoVersion=0.20.0.0
+DefaultDirName={localappdata}\Programs\Race Control Ecurie
 DefaultGroupName={#AppName}
 OutputDir=Output
 OutputBaseFilename=GT7-Race-Control-Ecurie-Setup-{#AppVersion}-test
@@ -21,6 +21,9 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayIcon={app}\{#AppExe}
 CloseApplications=yes
+LicenseFile=LICENSE.txt
+AppPublisher=Race Control Écurie
+AppCopyright=Copyright (C) 2026 glili35
 
 [Languages]
 Name: "french"; MessagesFile: "compiler:Languages\French.isl"
@@ -33,7 +36,15 @@ Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Tasks]
-Name: "desktopicon"; Description: "Créer un raccourci de la version de test sur le Bureau"; Flags: unchecked
+Name: "desktopicon"; Description: "Créer un raccourci sur le Bureau"; Flags: unchecked
+
+[InstallDelete]
+; Raccourcis de l'ancien nom (jusqu'à 0.19), remplacés par ceux de Race Control Écurie.
+Type: files; Name: "{autoprograms}\GT7 Race Control Écurie (Test).lnk"
+Type: files; Name: "{autodesktop}\GT7 Race Control Écurie (Test).lnk"
+; Variante des versions compilées sans BOM UTF-8 (accent mal lu par Inno Setup).
+Type: files; Name: "{autoprograms}\GT7 Race Control Ã‰curie (Test).lnk"
+Type: files; Name: "{autodesktop}\GT7 Race Control Ã‰curie (Test).lnk"
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "Lancer {#AppName}"; Flags: nowait postinstall skipifsilent

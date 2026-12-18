@@ -1,4 +1,4 @@
-# Politique de confidentialité — Race Control Pilote
+# Politique de confidentialité — Race Control Écurie et Race Control Pilote
 
 *Dernière mise à jour : décembre 2026*
 
@@ -32,9 +32,28 @@ Les transmissions sont chiffrées : TLS avec certificat épinglé en connexion
 directe, chiffrement de bout en bout AES-GCM par le relais (le relais ne peut
 pas lire les mesures).
 
+## Logiciel PC Race Control Écurie
+
+- **Tout reste sur le PC** : préférences, noms des pilotes, sessions CSV,
+  rapports de course, circuits téléchargés, invitations et clés de réception
+  sont enregistrés dans le profil local (`%APPDATA%\GT7-Race-Control-Ecurie-Test`).
+- **Entre les postes de l'équipe**, la télémétrie et les messages circulent
+  chiffrés (TLS épinglé en direct, chiffrement de bout en bout par un relais),
+  uniquement vers les postes désignés par les invitations.
+- **Connexions sortantes vers GitHub**, sans compte ni identifiant : recherche
+  des mises à jour (`api.github.com`), téléchargement de l'installateur
+  (`github.com`) et des tracés détaillés de circuits (`raw.githubusercontent.com`).
+  Comme tout site web, GitHub voit l'adresse IP du PC ; aucune autre donnée
+  n'est envoyée. Les mises à jour automatiques se désactivent dans l'onglet
+  « Mises à jour ».
+- **Diagnostic** : le bouton « Exporter un diagnostic » crée une archive sur le
+  PC, sans invitation, clé ni code d'accès. Elle n'est envoyée à personne : c'est
+  l'utilisateur qui choisit de la transmettre.
+- Désinstaller le logiciel ne supprime pas le profil ; il peut être effacé à la main.
+
 ## Contact
 
-Cette politique couvre les applications Android et iOS.
+Cette politique couvre le logiciel PC et les applications Android et iOS.
 
 Pour toute question, ouvre un ticket sur le dépôt GitHub du projet :
 https://github.com/glili35/GT7-Race-Control-Ecurie/issues

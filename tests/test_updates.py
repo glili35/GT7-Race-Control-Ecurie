@@ -135,6 +135,27 @@ class UpdateTests(unittest.TestCase):
             with self.response(self.feed([value])):
                 self.assertEqual(self.client.check().version, '0.8.0')
 
+    def test_stable_channel_sees_only_stable_releases(self):
+        from racecontrol.updates import installer_name, release_tag
+        stable = UpdateClient(current_version='0.7.0', data_dir=self.data, channel='stable')
+
+        def stable_release(version, prerelease=False):
+            name, tag = installer_name(version, 'stable'), release_tag(version, 'stable')
+            value = release(version)
+            value.update(tag_name=tag, prerelease=prerelease, html_url=f'{BASE}/tag/{tag}')
+            value['assets'][1].update(name=name, browser_download_url=f'{BASE}/download/{tag}/{name}')
+            return value
+
+        feed = [release('0.12.0'), stable_release('0.9.0'), stable_release('0.11.0', prerelease=True)]
+        with self.response(self.feed(feed)):
+            found = stable.check()
+        self.assertEqual((found.version, found.tag, found.asset_name),
+                         ('0.9.0', 'v0.9.0', 'Race-Control-Ecurie-Setup-0.9.0.exe'))
+        with self.response(self.feed(feed)):     # Le canal Test ignore les versions stables.
+            self.assertEqual(self.client.check().version, '0.12.0')
+        with self.assertRaises(UpdateError):
+            UpdateClient(current_version='0.7.0', data_dir=self.data, channel='beta')
+
     def test_malformed_feed_is_reported(self):
         for content in (b'not json', b'\xff', b'{}', b'null', b'[NaN]',
                         b'[{"draft":true,"draft":false}]', json.dumps([release()] * 21).encode()):

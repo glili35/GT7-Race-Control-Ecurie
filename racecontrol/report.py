@@ -234,7 +234,7 @@ def build_report(cars, names, *, events=(), corner_tables=None, circuit="", gene
     title = "Rapport de fin de course" + (f" · {circuit}" if circuit else "")
     sections = [
         f"<h1>{_e(title)}</h1>",
-        f'<p class="muted">Généré le {_e(stamp)} par GT7 Race Control Écurie {_e(__version__)} · données '
+        f'<p class="muted">Généré le {_e(stamp)} par Race Control Écurie {_e(__version__)} · données '
         f'reçues par le poste ingénieur.</p>',
         "<h2>Synthèse</h2>",
         _table(["Pilote", "Tours", "Meilleur", "Moyenne 5 tours", "Régularité ±", "Tour optimal", "Arrêts",

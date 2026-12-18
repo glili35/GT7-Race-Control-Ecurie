@@ -1,4 +1,9 @@
-"""Mises à jour du canal Test depuis les publications publiques GitHub.
+"""Mises à jour depuis les publications publiques GitHub, canal Stable ou Test.
+
+Canal Test : préversions ``test-vX.Y.Z``, publiées à chaque intégration.
+Canal Stable : versions ``vX.Y.Z``, copies exactes d'une préversion Test déjà
+éprouvée (scripts/promote_stable.py). Chaque canal ne voit que ses propres
+publications.
 
 Ce module vérifie et télécharge un installateur ; il ne l'exécute jamais.
 L'empreinte SHA256 est celle publiée par l'API GitHub pour l'asset exact.
@@ -36,6 +41,22 @@ _NETWORK_SLOTS = threading.BoundedSemaphore(4)
 _VERSION = re.compile(r'(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\Z', re.ASCII)
 _DIGEST = re.compile(r'sha256:([0-9a-fA-F]{64})\Z', re.ASCII)
 _CDN_HOSTS = {'release-assets.githubusercontent.com', 'objects.githubusercontent.com'}
+CHANNELS = ('stable', 'test')
+
+
+def release_tag(version: str, channel: str) -> str:
+    return f'v{version}' if channel == 'stable' else f'test-v{version}'
+
+
+def installer_name(version: str, channel: str) -> str:
+    """Nom de l'installateur publié ; celui du canal Test reste lisible par les versions ≤ 0.19."""
+    if channel == 'stable':
+        return f'Race-Control-Ecurie-Setup-{version}.exe'
+    return f'GT7-Race-Control-Ecurie-Setup-{version}-test.exe'
+
+
+INSTALLER_PATTERNS = (re.compile(r'Race-Control-Ecurie-Setup-[0-9]+\.[0-9]+\.[0-9]+\.exe\Z', re.ASCII),
+                      re.compile(r'GT7-Race-Control-Ecurie-Setup-[0-9]+\.[0-9]+\.[0-9]+-test\.exe\Z', re.ASCII))
 
 
 class UpdateError(ValueError):
@@ -229,7 +250,11 @@ def _chunks(url: str, *, validate: Callable[[str], None], limit: int,
 
 
 class UpdateClient:
-    def __init__(self, repository: str = DEFAULT_REPOSITORY, current_version: str = '0.7.0', *, data_dir: Path):
+    def __init__(self, repository: str = DEFAULT_REPOSITORY, current_version: str = '0.7.0', *, data_dir: Path,
+                 channel: str = 'test'):
+        if channel not in CHANNELS:
+            raise UpdateError('Canal de mise à jour inconnu.')
+        self.channel = channel
         if (not isinstance(repository, str) or len(repository) > 200
                 or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*', repository)
                 or any(part in ('.', '..') for part in repository.split('/'))):
@@ -261,7 +286,8 @@ class UpdateClient:
     def _validate_info(self, info: UpdateInfo) -> None:
         if not isinstance(info, UpdateInfo) or _version(info.version) <= self._current:
             raise UpdateError('Cette mise à jour n’est pas plus récente que la version installée.')
-        if info.tag != f'test-v{info.version}' or info.asset_name != f'GT7-Race-Control-Ecurie-Setup-{info.version}-test.exe':
+        if (info.tag != release_tag(info.version, self.channel)
+                or info.asset_name != installer_name(info.version, self.channel)):
             raise UpdateError('Le nom de la publication ou de son installateur est incorrect.')
         if type(info.size_bytes) is not int or not 0 < info.size_bytes <= MAX_ASSET_BYTES:
             raise UpdateError('La taille de l’installateur est incorrecte ou dépasse 150 Mio.')
@@ -276,7 +302,7 @@ class UpdateClient:
         self._asset_address(info.download_url, info)
 
     def check(self) -> UpdateInfo | None:
-        """Retourne la dernière version Test strictement supérieure, ou None."""
+        """Retourne la dernière version du canal strictement supérieure, ou None."""
         content = b''.join(_chunks(self._api_url, validate=self._api_address, limit=MAX_FEED_BYTES,
                                   deadline=time.monotonic() + CHECK_BUDGET_S, user_agent=self._user_agent))
         try:
@@ -290,10 +316,14 @@ class UpdateClient:
             if not isinstance(release, dict) or release.get('draft') is not False:
                 continue
             tag = release.get('tag_name')
-            if not isinstance(tag, str) or not tag.startswith('test-v'):
+            prefix = release_tag('', self.channel)
+            if not isinstance(tag, str) or not tag.startswith(prefix):
+                continue
+            # Une version stable n'est jamais une préversion (le tag « test-v » suffit au canal Test).
+            if self.channel == 'stable' and release.get('prerelease') is not False:
                 continue
             try:
-                version = _version(tag[6:])
+                version = _version(tag[len(prefix):])
             except UpdateError:
                 continue
             if version > self._current:
@@ -302,16 +332,16 @@ class UpdateClient:
             return None
         candidates.sort(key=lambda item: item[0], reverse=True)
         if len(candidates) > 1 and candidates[0][0] == candidates[1][0]:
-            raise UpdateError('Plusieurs publications décrivent la même version Test.')
+            raise UpdateError('Plusieurs publications décrivent la même version.')
         numbers, release = candidates[0]
         version = '.'.join(str(number) for number in numbers)
-        asset_name = f'GT7-Race-Control-Ecurie-Setup-{version}-test.exe'
+        asset_name = installer_name(version, self.channel)
         assets = release.get('assets')
         if not isinstance(assets, list) or len(assets) > 100:
             raise UpdateError('La liste des fichiers de la publication GitHub est incorrecte.')
         installers = [asset for asset in assets if isinstance(asset, dict) and asset.get('name') == asset_name]
         if len(installers) != 1:
-            raise UpdateError('L’installateur Windows attendu est absent ou ambigu dans cette publication Test.')
+            raise UpdateError('L’installateur Windows attendu est absent ou ambigu dans cette publication.')
         asset = installers[0]
         digest = asset.get('digest')
         match = _DIGEST.fullmatch(digest) if isinstance(digest, str) else None

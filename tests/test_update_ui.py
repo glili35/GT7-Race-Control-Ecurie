@@ -183,6 +183,23 @@ class UpdatePanelTests(unittest.TestCase):
         self.assertEqual(self.panel.install_button.isEnabled(), False)
         self.assertFalse(self.installed)
 
+    def test_channel_change_starts_a_fresh_search_but_not_during_a_download(self):
+        self.fake.channel = "test"
+        self.offer_update()
+        self.client_factory.reset_mock()
+        self.panel.channel.set("Stable")
+        self.panel._channel_changed()
+        self.client_factory.assert_called_once()
+        self.assertEqual(self.client_factory.call_args.kwargs["channel"], "stable")
+        self.assertIsNone(self.panel.info)
+        self.assertFalse(self.panel.install_button.isEnabled())
+        self.fake.channel = "stable"
+        self.panel.busy = True                          # Téléchargement en cours : choix refusé.
+        self.panel.channel.set("Test")
+        self.panel._channel_changed()
+        self.assertEqual(self.panel.channel.get(), "Stable")
+        self.panel.busy = False
+
     def test_check_current_version_does_not_download_or_install(self):
         self.panel.check()
         self.idle()
