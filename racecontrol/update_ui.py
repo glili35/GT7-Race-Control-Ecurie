@@ -1,4 +1,4 @@
-"""Mises à jour du canal Test : à la demande ou automatiques.
+"""Mises à jour, canal Stable ou Test : à la demande ou automatiques.
 
 En mode automatique (application Windows installée), la recherche a lieu peu
 après le démarrage puis périodiquement. Une nouvelle version est téléchargée
@@ -15,13 +15,34 @@ import time
 from typing import Callable
 
 from . import __version__
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QTimer, QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QHBoxLayout, QPlainTextEdit, QProgressBar, QPushButton,
                                QVBoxLayout, QWidget)
 
-from .qtui import BooleanVar, StringVar, Var, bound_check, bound_label, text_label
+from .qtui import BooleanVar, Combo, StringVar, Var, bound_check, bound_label, help_badge, text_label
 from .update_install import InstallerFileError, launch_installer
 from .updates import UpdateCancelled, UpdateClient
+
+CHANNEL_LABELS = {"stable": "Stable", "test": "Test"}
+CHANNEL_HELP = ("Stable : versions déjà éprouvées en course, conseillé pour les pilotes. "
+                "Test : chaque nouveauté dès qu'elle a passé les contrôles automatiques, "
+                "pour essayer avant l'équipe.")
+
+
+def notice_path(name: str) -> Path:
+    """Notice livrée à côté de l'exécutable installé, ou à la racine des sources."""
+    base = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
+    return base / name
+
+
+def open_notice(name: str) -> bool:
+    path = notice_path(name)
+    return path.is_file() and QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
+
+
+def channel_key(label: str) -> str:
+    return next((k for k, v in CHANNEL_LABELS.items() if v == label), "test")
 
 
 AUTO_FIRST_CHECK_MS = 10_000
@@ -38,7 +59,8 @@ class UpdatePanel(QWidget):
                  can_install: Callable[[], str | None],
                  on_installed: Callable[[], None], log: Callable[[str], None],
                  auto_enabled: BooleanVar | None = None,
-                 auto_supported: bool | None = None):
+                 auto_supported: bool | None = None,
+                 channel: StringVar | None = None):
         super().__init__(parent)
         self.setObjectName("page")
         self.auto_enabled = auto_enabled if auto_enabled is not None else BooleanVar(False)
@@ -48,10 +70,14 @@ class UpdatePanel(QWidget):
         self._auto_timer = QTimer(self)
         self._auto_timer.setSingleShot(True)
         self._auto_timer.timeout.connect(self._auto_tick)
-        self.client = UpdateClient(current_version=__version__, data_dir=data_dir)
+        self.channel = channel if channel is not None else StringVar(CHANNEL_LABELS["test"])
+        self.data_dir = data_dir
+        self.client = UpdateClient(current_version=__version__, data_dir=data_dir,
+                                   channel=channel_key(self.channel.get()))
         self.can_install = can_install
         self.on_installed = on_installed
         self.log = log
+        self.on_channel_changed = None
         self.info = None
         self.downloaded = None
         self.busy = False
@@ -70,7 +96,18 @@ class UpdatePanel(QWidget):
         layout.setContentsMargins(22, 20, 22, 20)
         layout.setSpacing(8)
         layout.addWidget(text_label("MISES À JOUR", role="heading"))
-        layout.addWidget(text_label(f"Version installée : {__version__} · Canal Test"))
+        row = QHBoxLayout()
+        self.installed = text_label("")
+        row.addWidget(self.installed)
+        row.addSpacing(16)
+        row.addWidget(text_label("Canal de mise à jour"))
+        self.channel_combo = Combo(self.channel, tuple(CHANNEL_LABELS.values()), width=8,
+                                   on_select=self._channel_changed)
+        row.addWidget(self.channel_combo)
+        row.addWidget(help_badge(CHANNEL_HELP))
+        row.addStretch(1)
+        layout.addLayout(row)
+        self._show_installed()
         layout.addWidget(text_label("Les prochaines versions se téléchargent ici, sans compte GitHub ni "
                                     "recherche de fichiers.", wrap=True))
         layout.addWidget(bound_check("Télécharger et installer automatiquement les nouvelles versions "
@@ -106,6 +143,15 @@ class UpdatePanel(QWidget):
         layout.addWidget(self.notes, 1)
         layout.addWidget(text_label("Arrête la réception et la capture avant l'installation. Tes réglages, "
                                     "sessions et circuits sont conservés.", muted=True, wrap=True))
+        legal = QHBoxLayout()
+        legal.addWidget(text_label("© 2026 glili35 · Race Control Écurie est un outil indépendant, non affilié "
+                                   "à Sony Interactive Entertainment ni à Polyphony Digital.", muted=True))
+        legal.addStretch(1)
+        for title, name in (("Licence", "LICENSE.txt"), ("Composants tiers", "THIRD_PARTY_NOTICES.txt")):
+            link = QPushButton(title)
+            link.clicked.connect(lambda _=False, n=name: open_notice(n))
+            legal.addWidget(link)
+        layout.addLayout(legal)
 
     def _spawn(self, action, kind):
         if self.busy or self._close_requested:
@@ -200,6 +246,30 @@ class UpdatePanel(QWidget):
         self._last_progress = 0
         self.cancel_button.setEnabled(True)
         self._spawn(lambda: self.client.download(info, on_progress=self._progress, cancel=self._cancel), "downloaded")
+
+    def _show_installed(self):
+        self.installed.setText(f"Version installée : {__version__}")
+
+    def _channel_changed(self):
+        """Nouveau canal : la recherche repart de zéro ; refusé pendant un téléchargement."""
+        key = channel_key(self.channel.get())
+        if key == self.client.channel:
+            return
+        if self.busy:
+            self.channel.set(CHANNEL_LABELS[self.client.channel])
+            self.status.set("Attends la fin de l'opération en cours avant de changer de canal.")
+            return
+        self.client = UpdateClient(current_version=__version__, data_dir=self.data_dir, channel=key)
+        self.auto_ready = False
+        self.info = None
+        self.downloaded = None
+        self.install_button.setEnabled(False)
+        self.release.set("")
+        self._set_notes("")
+        self.status.set(f"Canal {CHANNEL_LABELS[key]} choisi.")
+        self.log(f"Canal de mise à jour : {CHANNEL_LABELS[key]}")
+        if self.on_channel_changed is not None:
+            self.on_channel_changed()
 
     def check(self):
         if self.busy or self._close_requested:

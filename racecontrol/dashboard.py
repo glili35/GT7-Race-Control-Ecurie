@@ -157,7 +157,7 @@ class Dashboard(QMainWindow):
 
     def _floating_changed(self, dock, floating):
         if floating:
-            dock.setWindowTitle(f"{dock.windowTitle().split(' · ')[0]} · GT7 Race Control")
+            dock.setWindowTitle(f"{dock.windowTitle().split(' · ')[0]} · Race Control")
         else:
             dock.setWindowTitle(dock.windowTitle().split(" · ")[0])
         self._changed()

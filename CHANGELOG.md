@@ -1,5 +1,25 @@
 # Historique
 
+## 0.20.0 Test
+
+Préparation de la version finale :
+
+- **Nouveau nom : Race Control Écurie** (fenêtre, menu Démarrer, installateur,
+  rapport). Les anciens raccourcis « GT7 Race Control Écurie (Test) » sont
+  remplacés ; réglages, sessions et circuits sont conservés.
+- **Canal Stable** en plus du canal Test, au choix dans l'onglet « Mises à
+  jour ». Une version stable est la copie exacte, sans reconstruction, d'une
+  version Test déjà éprouvée (workflow « Promouvoir en version stable »).
+- **Guide de démarrage** au premier lancement : ingénieur, pilote ou
+  démonstration, en cinq étapes ; bouton « Guide » dans l'en-tête.
+- **Exporter un diagnostic** (onglet Diagnostic) : archive locale avec journal,
+  version, système et réglages, sans invitation, clé, code d'accès ni adresse.
+- **Licence propriétaire** (LICENSE.txt), notices des composants tiers,
+  politique de confidentialité étendue au logiciel PC ; la licence s'affiche
+  dans l'installateur.
+- **Signature de code prête dans le CI** (Azure Artifact Signing) : elle
+  s'active dès que les secrets sont enregistrés (docs/SIGNATURE.md).
+
 ## 0.19.0 Test
 
 Peaufinage, sans nouvelle fonction majeure :

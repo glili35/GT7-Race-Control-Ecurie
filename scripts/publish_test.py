@@ -56,7 +56,7 @@ class GitHub:
         if (parts.scheme != "https" or parts.hostname not in ("api.github.com", "uploads.github.com")
                 or parts.username or parts.password or parts.port not in (None, 443)):
             raise PublicationError("Destination GitHub de publication incorrecte.")
-        headers = {"Accept": "application/vnd.github+json", "User-Agent": "GT7-Race-Control-Publication",
+        headers = {"Accept": "application/vnd.github+json", "User-Agent": "Race-Control-Ecurie-Publication",
                    "X-GitHub-Api-Version": "2022-11-28"}
         if self.token:
             headers["Authorization"] = "Bearer " + self.token
@@ -120,7 +120,7 @@ def release_notes(version):
     changes = "\n".join(section).strip()
     if not changes:
         raise PublicationError("Les évolutions de cette version sont absentes du fichier CHANGELOG.md.")
-    return (f"GT7 Race Control Écurie {version} — Canal Test\n\n" + changes
+    return (f"Race Control Écurie {version} — Canal Test\n\n" + changes
             + "\n\nL'installateur conserve les réglages, circuits et sessions. "
               "Cette publication reste une version de test.")
 
@@ -191,7 +191,13 @@ def verify_remote_assets(api, release, assets, *, attempts=15):
 
 
 def publish(api, version, sha, assets):
-    tag = "test-v" + version
+    return publish_release(api, "test-v" + version, sha, assets, prerelease=True,
+                           title=f"Race Control Écurie {version} — Test", notes=lambda: release_notes(version))
+
+
+def publish_release(api, tag, sha, assets, *, prerelease, title, notes):
+    """Tag immuable sur ``sha``, brouillon complété, vérifié, puis publié (jamais remplacé)."""
+    kind = "Test" if prerelease else "Stable"
     existing_sha = tag_sha(api, tag)
     if existing_sha is not None and existing_sha != sha:
         raise PublicationError("Version immuable : ce tag existe déjà sur un autre commit. Augmenter le numéro de version.")
@@ -210,18 +216,16 @@ def publish(api, version, sha, assets):
         drafts = api.request("GET", "/releases?per_page=100")
         release = next((item for item in drafts if item.get("tag_name") == tag), None)
     if release is not None:
-        if release.get("prerelease") is not True or release.get("tag_name") != tag:
-            raise PublicationError("Le tag correspond à une version qui n'appartient pas au canal Test.")
+        if release.get("prerelease") is not prerelease or release.get("tag_name") != tag:
+            raise PublicationError(f"Le tag correspond à une version qui n'appartient pas au canal {kind}.")
         if not release.get("draft"):
             verify_remote_assets(api, release, assets)
-            print("Préversion déjà publiée, commit et fichiers identiques : " + release["html_url"])
+            print("Version déjà publiée, commit et fichiers identiques : " + release["html_url"])
             return release
     else:
         release = api.request("POST", "/releases", body={
-            "tag_name": tag, "target_commitish": sha,
-            "name": f"GT7 Race Control Écurie {version} — Test",
-            "body": release_notes(version),
-            "draft": True, "prerelease": True, "make_latest": "false",
+            "tag_name": tag, "target_commitish": sha, "name": title, "body": notes(),
+            "draft": True, "prerelease": prerelease, "make_latest": "false",
         })
     remote = release_assets(api, release)
     if set(remote) - {asset.name for asset in assets}:
@@ -241,11 +245,11 @@ def publish(api, version, sha, assets):
     if tag_sha(api, tag) != sha:
         raise PublicationError("Le tag a changé pendant la préparation. Le brouillon reste non publié.")
     published = api.request("PATCH", f"/releases/{release['id']}", body={
-        "draft": False, "prerelease": True, "make_latest": "false",
+        "draft": False, "prerelease": prerelease, "make_latest": "false" if prerelease else "true",
     })
-    if published.get("draft") or published.get("prerelease") is not True:
-        raise PublicationError("L'état de la préversion publiée n'a pas été confirmé.")
-    print("Préversion Test publiée : " + published["html_url"])
+    if published.get("draft") or published.get("prerelease") is not prerelease:
+        raise PublicationError("L'état de la version publiée n'a pas été confirmé.")
+    print(f"Version {kind} publiée : " + published["html_url"])
     return published
 
 
@@ -294,7 +298,7 @@ def main():
     parser.add_argument("--target-sha", required=True)
     parser.add_argument("--artifact-dir", type=Path, required=True)
     parser.add_argument("--verify-public", action="store_true")
-    parser.add_argument("--previous-version", default="0.18.0")
+    parser.add_argument("--previous-version", default="0.19.0")
     args = parser.parse_args()
     try:
         if not VERSION_PATTERN.fullmatch(args.version) or not SHA_PATTERN.fullmatch(args.target_sha):

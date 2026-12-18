@@ -27,6 +27,11 @@ function Test-ApplicationStartup {
             throw "Ressource des circuits absente de l'application : $resource"
         }
     }
+    foreach ($notice in @("LICENSE.txt", "THIRD_PARTY_NOTICES.txt")) {
+        if (!(Test-Path -LiteralPath (Join-Path (Split-Path -Parent $ApplicationPath) $notice) -PathType Leaf)) {
+            throw "Notice de licence absente de l'application : $notice"
+        }
+    }
     Write-Host "Catalogue, virages, lignes de piste et notices de licence embarqués vérifiés."
     $qtPlatform = Join-Path $runtimeDirectory "PySide6\plugins\platforms\qwindows.dll"
     if (!(Test-Path -LiteralPath $qtPlatform -PathType Leaf)) {
@@ -69,8 +74,8 @@ function Test-ApplicationStartup {
             throw "Le test n'a pas produit son rapport : $reportPath"
         }
         $report = Get-Content -LiteralPath $reportPath -Raw -Encoding UTF8 | ConvertFrom-Json
-        if ($report.ok -ne $true -or $report.version -ne "0.19.0") {
-            throw "Le rapport ne confirme pas le démarrage de la version 0.19.0."
+        if ($report.ok -ne $true -or $report.version -ne "0.20.0") {
+            throw "Le rapport ne confirme pas le démarrage de la version 0.20.0."
         }
         Write-Host "Démarrage de l'interface vérifié : $ApplicationPath"
         Write-Host "Démarrage autonome vérifié avec PATH Windows système uniquement, sans Python dans PATH."
@@ -104,6 +109,11 @@ python -m PyInstaller --noconfirm --clean --windowed --onedir `
     --add-data "circuits_gt7;circuits_gt7" `
     racecontrol_app.py
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+# Licence et notices des composants tiers, à côté de l'exécutable.
+foreach ($notice in @("LICENSE.txt", "THIRD_PARTY_NOTICES.txt")) {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot $notice) -Destination (Join-Path $PSScriptRoot "dist\GT7-Race-Control-Ecurie") -Force
+}
 
 $application = Join-Path $PSScriptRoot "dist\GT7-Race-Control-Ecurie\GT7-Race-Control-Ecurie.exe"
 Test-ApplicationStartup -ApplicationPath $application

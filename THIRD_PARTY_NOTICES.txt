@@ -1,0 +1,40 @@
+RACE CONTROL ÉCURIE — COMPOSANTS TIERS
+
+L'application Windows embarque les composants suivants, chacun distribué sous
+sa propre licence. Leurs fichiers sont livrés séparément dans le dossier
+d'installation (sous-dossier « _internal »), sans modification.
+
+Qt for Python (PySide6) et Qt
+  Licence : GNU Lesser General Public License v3 (LGPL-3.0)
+  https://www.qt.io/qt-for-python — texte : https://www.gnu.org/licenses/lgpl-3.0.html
+  Les bibliothèques Qt sont chargées dynamiquement depuis des fichiers séparés :
+  elles peuvent être remplacées par une version compatible modifiée. Le code
+  source de Qt et de PySide6 est disponible sur https://download.qt.io et
+  https://code.qt.io.
+
+Python
+  Licence : Python Software Foundation License
+  https://docs.python.org/3/license.html
+
+cryptography (et OpenSSL qu'il embarque)
+  Licence : Apache 2.0 ou BSD 3 clauses (au choix) ; OpenSSL sous Apache 2.0
+  https://github.com/pyca/cryptography
+
+PyCryptodome
+  Licence : BSD 2 clauses (et parties dans le domaine public)
+  https://github.com/Legrandin/pycryptodome
+
+websockets
+  Licence : BSD 3 clauses
+  https://github.com/python-websockets/websockets
+
+PyInstaller (chargeur de l'exécutable)
+  Licence : GPL v2 avec exception autorisant la distribution d'applications
+  https://pyinstaller.org/en/stable/license.html
+
+Données de circuits
+  Catalogue, bordures et annotations : GT7 Datalogger Track Data, CC0 1.0
+  https://github.com/jbhoorasingh/gt7-datalogger-track-data
+  Lignes de référence issues de zetetos/gt-telemetry : licence MIT
+  (notices complètes dans _internal/circuits_gt7/LICENSE-CC0.txt et
+  LICENSE-MIT-reference-laps.txt).

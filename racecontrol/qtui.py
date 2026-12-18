@@ -39,6 +39,8 @@ QWidget#page {{ background: {BG}; }}
 QLabel {{ background: transparent; }}
 QLabel[muted="true"] {{ color: {MUTED}; }}
 QLabel#helpBadge {{ color: {MUTED}; border: 1px solid {MUTED}; border-radius: 9px; font-size: 8pt; font-weight: bold; }}
+QLabel#guideNumber {{ background: {ACCENT}; color: {BG}; border-radius: 14px; font-weight: 800; }}
+QPushButton#guideChoice {{ text-align: left; padding: 8px 16px; font-size: 10.5pt; }}
 QLabel#helpBadge:hover {{ color: {FG}; border-color: {FG}; }}
 QLabel[accent="true"] {{ color: {ACCENT}; }}
 QLabel[heading="true"] {{ font-size: 17pt; font-weight: 700; letter-spacing: 0.5px; }}
@@ -150,7 +152,7 @@ def ensure_app() -> QApplication:
     app = QApplication.instance()
     if app is None:
         app = QApplication(sys.argv[:1])
-        app.setApplicationName("GT7 Race Control Écurie")
+        app.setApplicationName("Race Control Écurie")
         app.setStyle("Fusion")
         font = app.font()
         if FONT:

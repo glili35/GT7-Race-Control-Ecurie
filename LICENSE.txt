@@ -1,0 +1,54 @@
+﻿RACE CONTROL ÉCURIE — CONTRAT DE LICENCE D'UTILISATION
+
+Copyright © 2026 glili35 (titulaire du dépôt
+https://github.com/glili35/GT7-Race-Control-Ecurie). Tous droits réservés.
+
+Le logiciel Race Control Écurie (applications PC, Android et iOS, code source,
+documentation, interface et éléments graphiques, ci-après « le Logiciel ») est
+protégé par le droit d'auteur. Le code source est consultable publiquement,
+mais cette visibilité ne confère aucune licence en dehors de celle-ci.
+
+1. CE QUI EST AUTORISÉ
+   Le titulaire accorde à toute personne qui obtient le Logiciel depuis ses
+   publications officielles une licence personnelle, non exclusive, gratuite,
+   non transférable et révocable pour :
+   - installer et utiliser le Logiciel, sur autant d'appareils que nécessaire,
+     pour ses propres séances et celles de son équipe ;
+   - conserver une copie de l'installateur officiel à titre de sauvegarde.
+
+2. CE QUI EST INTERDIT, sauf accord écrit préalable du titulaire
+   - copier, redistribuer, publier, louer, prêter ou vendre le Logiciel, son
+     installateur ou son code source, en tout ou partie ;
+   - modifier le Logiciel ou créer des œuvres dérivées de son code source ;
+   - décompiler ou désassembler le Logiciel, sauf dans les limites permises
+     par la loi applicable ;
+   - retirer ou modifier les mentions de droits d'auteur et de licence ;
+   - utiliser le Logiciel pour fournir un service payant à des tiers.
+
+3. COMPOSANTS TIERS
+   Le Logiciel inclut des composants tiers distribués sous leurs propres
+   licences (Qt for Python sous LGPL v3, Python, bibliothèques de
+   chiffrement, données de circuits CC0 et MIT…). Ces licences s'appliquent à
+   ces composants et prévalent sur le présent contrat pour ce qui les
+   concerne. Voir THIRD_PARTY_NOTICES.txt.
+
+4. MARQUES
+   Gran Turismo, GT7 et PlayStation sont des marques de leurs propriétaires
+   respectifs (Sony Interactive Entertainment, Polyphony Digital). Le Logiciel
+   est un outil indépendant, ni affilié, ni approuvé, ni soutenu par eux. Il
+   utilise uniquement les données de télémétrie que le jeu met à disposition
+   sur le réseau local.
+
+5. ABSENCE DE GARANTIE
+   Le Logiciel est fourni « en l'état ». Ses estimations (carburant, arrêts,
+   temps perdu, incidents, températures) sont indicatives. Dans toute la
+   mesure permise par la loi, le titulaire n'offre aucune garantie et ne peut
+   être tenu responsable d'un dommage résultant de son utilisation.
+
+6. FIN DE LA LICENCE
+   La licence prend fin automatiquement en cas de non-respect du présent
+   contrat. L'utilisateur doit alors cesser d'utiliser le Logiciel et en
+   supprimer les copies.
+
+7. DROIT APPLICABLE
+   Le présent contrat est soumis au droit français.
