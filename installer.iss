@@ -23,6 +23,8 @@ UninstallDisplayIcon={app}\{#AppExe}
 CloseApplications=yes
 LicenseFile=LICENSE.txt
 SetupIconFile=racecontrol\assets\race-control.ico
+; Demande à Windows de rafraîchir ses icônes en fin d'installation (raccourcis du Bureau).
+ChangesAssociations=yes
 AppPublisher=Race Control Écurie
 AppCopyright=Copyright (C) 2026 glili35
 
@@ -33,8 +35,8 @@ Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 Source: "dist\GT7-Race-Control-Ecurie\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\{#AppExe}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Tasks]
 Name: "desktopicon"; Description: "Créer un raccourci sur le Bureau"; Flags: unchecked
