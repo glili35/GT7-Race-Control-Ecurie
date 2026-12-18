@@ -121,11 +121,16 @@ def promote(api, version, directory, *, download=public_download):
     return sha, assets
 
 
-def verify_public(version, sha, assets):
-    """Le vrai client, sans jeton, doit proposer et télécharger cette version stable."""
+def verify_public(version, sha, assets, token=""):
+    """Le vrai client, sans jeton, doit proposer et télécharger cette version stable.
+
+    Les contrôles de métadonnées passent par l'API authentifiée : sans jeton, l'adresse
+    partagée des machines GitHub Actions épuise vite la limite de 60 requêtes par heure.
+    Le client de mise à jour, lui, reste anonyme comme chez les pilotes.
+    """
     os.environ.pop("GH_TOKEN", None)
     os.environ.pop("GITHUB_TOKEN", None)
-    api = GitHub()
+    api = GitHub(token)
     release = api.request("GET", "/releases/tags/v" + version)
     if release.get("draft") or release.get("prerelease") is not False or tag_sha(api, "v" + version) != sha:
         raise PublicationError("La version stable publique ne correspond pas à la préversion promue.")
@@ -173,7 +178,7 @@ def main():
             sha, assets = promote(GitHub(token), args.version, Path(folder))
             if not SHA_PATTERN.fullmatch(sha):
                 raise PublicationError("Commit de la préversion incorrect.")
-            verify_public(args.version, sha, assets)
+            verify_public(args.version, sha, assets, token)
         return 0
     except Exception as exc:
         print("Promotion interrompue : " + str(exc), file=sys.stderr)
