@@ -530,10 +530,10 @@ class Logo(QWidget):
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(gradient)
         painter.drawRoundedRect(QRectF(0, 0, side, side), side * 0.26, side * 0.26)
-        cell = side * 0.14
-        left, top = side * 0.29, side * 0.24
+        cell = side * 0.17
+        left, top = side * 0.27, side * 0.20
         painter.setPen(QPen(QColor("#f8fafc"), max(1.5, side * 0.05)))
-        painter.drawLine(int(left), int(top), int(left), int(side * 0.80))
+        painter.drawLine(int(left), int(top), int(left), int(side * 0.84))
         painter.setPen(Qt.PenStyle.NoPen)
         for row in range(3):
             for column in range(3):

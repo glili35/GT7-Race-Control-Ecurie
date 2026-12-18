@@ -122,7 +122,7 @@ class RaceUiTests(unittest.TestCase):
         self.assertEqual(history[0][2], "★ 1:30.500")
         path = panel.export_csv()
         content = path.read_text(encoding="utf-8-sig")
-        self.assertIn("2;PILOTE 2;1;91234;1:31.234;non", content)
+        self.assertIn("2;Pilote 2;1;91234;1:31.234;non", content)
         self.assertEqual(path.parent, self.profile / "sessions")
 
     def test_race_clock_survives_demo_and_new_fleets(self):

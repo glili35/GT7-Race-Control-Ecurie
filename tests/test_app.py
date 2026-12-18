@@ -137,7 +137,7 @@ class AppIntegrationTests(unittest.TestCase):
         self.app.select_tab(self.app.session_panel)
         self.app.tick()
         stops = table_values(self.app.session_panel.stops)
-        self.assertEqual(stops[0][:6], ("01", "PILOTE 1", "1", "2", "3.0 s", "+30 %"))
+        self.assertEqual(stops[0][:6], ("01", "Pilote 1", "1", "2", "3.0 s", "+30 %"))
         feed_rows = table_values(self.app.session_panel.feed)
         self.assertEqual(feed_rows[0][3], "Arrêt au stand")
         files = list((self.profile / "sessions").glob("evenements_*.csv"))

@@ -99,6 +99,31 @@ class PitStopTests(unittest.TestCase):
         self.assertEqual(len(stops), 1)
         self.assertAlmostEqual(stops[0].duration_s, 5.0, delta=0.3)  # Pause comprise.
 
+    def test_current_stint_freezes_when_the_car_stops_transmitting(self):
+        fleet = FleetMonitor(timeout_s=5)
+        drive = Drive(fleet)
+        drive.feed(3.0)
+        last = drive.t
+        for stint in fleet.snapshots(now=last + 3600)[0].stints:
+            self.assertLessEqual(stint.duration_s, last + 0.01)
+        # Une heure sans mesure : le relais reste figé à la dernière mesure reçue.
+        self.assertLessEqual(fleet._cars[1].analysis.current_stint(last + 3600, []).duration_s, last + 0.01)
+
+    def test_time_lost_is_unknown_without_a_slow_lap(self):
+        fleet = FleetMonitor(timeout_s=5)
+        drive = Drive(fleet)
+        fuel = 60.0
+        for lap in range(2, 6):
+            drive.feed(1.0, current_lap=lap, last_lap_ms=90_000 + lap * 10 if lap > 2 else 0, fuel_level=fuel)
+        for step in range(40):
+            drive.feed(0.1, current_lap=5, last_lap_ms=90_050, speed_kmh=0.0, fuel_level=fuel + step)
+        drive.feed(0.5, current_lap=5, last_lap_ms=90_050, speed_kmh=40.0, fuel_level=fuel + 40)
+        for lap in range(6, 12):
+            drive.feed(1.0, current_lap=lap, last_lap_ms=90_000 + lap * 10, fuel_level=95.0)
+        stop = drive.snapshot().pit_stops[0]
+        self.assertIsNone(stop.lost_s)            # Jamais « 0.0 s » : inconnu.
+        self.assertTrue(stop.lost_settled)
+
 
 class IncidentTests(unittest.TestCase):
     def test_spin_needs_a_sustained_high_yaw_rate_and_has_a_cooldown(self):

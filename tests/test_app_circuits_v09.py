@@ -284,6 +284,14 @@ class AppCircuitsV09Tests(unittest.TestCase):
         # laisse à la carte la place d'afficher le repère survolé.
         self.app.toggle_engineer_controls()
         self.select(SPA)
+        # La carte s'agrandit une fois les réglages repliés : attendre la taille définitive.
+        size = None
+        for _ in range(40):
+            if size == (self.app.canvas.width(), self.app.canvas.height()):
+                break
+            size = (self.app.canvas.width(), self.app.canvas.height())
+            pump(0.05)
+            self.render()
         footer = self.app.map_info.get()
         x, y = self.app.canvas.coords("turn-label-1")
         self.app.canvas.hover_at(0, 0)

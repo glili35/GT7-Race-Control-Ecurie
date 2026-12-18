@@ -6,6 +6,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from qt_support import close_app, pump, qt_app, shown
@@ -195,6 +196,66 @@ class DashboardTests(unittest.TestCase):
         card._fit()
         self.assertFalse(card.pedals.isHidden())
         self.assertFalse(card.engine.isHidden())
+
+    def test_window_geometry_is_remembered(self):
+        app = self._open(demo=False)
+        app.root.resize(1250, 840)
+        pump(0.05)
+        app.save_settings(quiet=True)
+        saved = json.loads((self.data / "settings.json").read_text(encoding="utf-8"))
+        self.assertIsInstance(saved.get("window"), str)
+        close_app(app)
+        with patch("PySide6.QtWidgets.QMainWindow.restoreGeometry", autospec=True, return_value=True) as restore:
+            app = self.App(demo=False)      # La géométrie enregistrée est reprise au démarrage.
+        self.addCleanup(close_app, app)
+        restore.assert_called_once()
+        self.assertEqual(bytes(restore.call_args.args[-1].toBase64()).decode("ascii"), saved["window"])
+        # (L'écran hors écran des tests est trop petit pour vérifier la taille : Qt la recadre.)
+        self.assertFalse(app._restore_window_geometry("pas du base64 !"))
+        self.assertFalse(app._restore_window_geometry(12))
+
+    def test_small_window_folds_settings_once_a_car_transmits(self):
+        app = self._open(demo=False)
+        app.root.resize(1120, 800)
+        pump(0.05)
+        app.hub = object()          # Réception ouverte (factice).
+        self.addCleanup(setattr, app, "hub", None)
+        cars = [SimpleNamespace(number=1, connected=True, has_data=True)] + [
+            SimpleNamespace(number=n, connected=False, has_data=False) for n in (2, 3, 4)]
+        app.update_layout(cars)
+        self.assertTrue(app.controls_collapsed)
+        app.toggle_engineer_controls()            # Rouvert à la main : on ne le referme plus.
+        app.layout_key = None
+        app.update_layout(cars)
+        self.assertFalse(app.controls_collapsed)
+        saved = json.loads((self.data / "settings.json").read_text(encoding="utf-8"))
+        self.assertFalse(saved.get("controls_collapsed"))
+
+
+class ConnectionStateTests(unittest.TestCase):
+    def test_pilot_state_names_the_first_broken_link(self):
+        from racecontrol.app import BAD, GOOD, WAIT, pilot_state
+        self.assertEqual(pilot_state(False, 0, False, False, "", True)[0], "HORS LIGNE")
+        self.assertEqual(pilot_state(True, 1, False, False, "", True), ("RECHERCHE DE LA PS5…", WAIT))
+        self.assertEqual(pilot_state(True, 30, False, False, "", True), ("PS5 INTROUVABLE", BAD))
+        self.assertEqual(pilot_state(True, 30, True, False, "Télémétrie transmise", True)[0], "RECONNEXION PS5…")
+        self.assertEqual(pilot_state(True, 30, True, True, "Invitation refusée : demande une nouvelle invitation",
+                                     True), ("INVITATION REFUSÉE", BAD))
+        self.assertEqual(pilot_state(True, 30, True, True, "Ingénieur injoignable : reconnexion automatique",
+                                     True), ("INGÉNIEUR INJOIGNABLE", BAD))
+        self.assertEqual(pilot_state(True, 30, True, True, "Télémétrie transmise à l’ingénieur", True),
+                         ("TRANSMIS À L'INGÉNIEUR", GOOD))
+        self.assertEqual(pilot_state(True, 30, True, True, "", False)[0], "PS5 OK · ESSAI LOCAL")
+
+    def test_engineer_state(self):
+        from racecontrol.app import BAD, GOOD, WAIT, engineer_state
+        self.assertEqual(engineer_state(False, False, "", 0, False)[0], "RÉCEPTION FERMÉE")
+        self.assertEqual(engineer_state(True, False, "", 0, False), ("EN ATTENTE DES PILOTES", WAIT))
+        self.assertEqual(engineer_state(True, False, "", 2, False), ("RÉCEPTION OUVERTE", GOOD))
+        self.assertEqual(engineer_state(True, True, "Relais injoignable : reconnexion automatique du poste "
+                                        "ingénieur.", 2, False), ("RELAIS : RECONNEXION…", BAD))
+        self.assertEqual(engineer_state(True, True, "Accès ingénieur refusé. Vérifie…", 0, False)[0],
+                         "ACCÈS RELAIS REFUSÉ")
 
 
 if __name__ == "__main__":
