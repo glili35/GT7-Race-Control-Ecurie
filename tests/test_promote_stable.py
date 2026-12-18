@@ -128,6 +128,20 @@ class PromotionTests(unittest.TestCase):
                 patch("sys.stderr"):
             self.assertEqual(promotion.main(), 1)
 
+    def test_public_check_reads_metadata_with_the_token(self):
+        seen = []
+
+        class Stop(Exception):
+            pass
+
+        def fake_github(token=""):
+            seen.append(token)
+            raise Stop
+
+        with patch.object(promotion, "GitHub", fake_github), self.assertRaises(Stop):
+            promotion.verify_public(VERSION, "a" * 40, {}, "jeton")
+        self.assertEqual(seen, ["jeton"])
+
     def test_public_download_only_from_this_repository(self):
         with self.assertRaises(promotion.PublicationError):
             promotion.public_download("https://example.com/x.exe", self.dir / "x")
