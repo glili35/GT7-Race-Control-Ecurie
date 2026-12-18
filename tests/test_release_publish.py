@@ -11,7 +11,7 @@ from scripts import publish_test as publication
 
 
 TARGET_SHA = "a" * 40
-VERSION = "0.20.1"
+VERSION = "0.20.2"
 
 
 class FakeGitHub:

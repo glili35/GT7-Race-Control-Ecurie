@@ -1,5 +1,13 @@
 # Historique
 
+## 0.20.2 Test
+
+- **Icône du Bureau** : l'installateur demande à Windows de rafraîchir son
+  cache d'icônes en fin d'installation, et les raccourcis désignent
+  explicitement l'icône du logiciel. Le raccourci du Bureau prend ainsi le
+  drapeau à damier sans attendre un redémarrage.
+- Première version proposée sur le canal **Stable**.
+
 ## 0.20.1 Test
 
 - **Icône du logiciel** : le drapeau à damier de l'en-tête remplace l'icône

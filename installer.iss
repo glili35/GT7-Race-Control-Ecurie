@@ -1,5 +1,5 @@
 ﻿#define AppName "Race Control Écurie"
-#define AppVersion "0.20.1"
+#define AppVersion "0.20.2"
 #define AppExe "GT7-Race-Control-Ecurie.exe"
 
 [Setup]
@@ -8,7 +8,7 @@ AppId={{8D4D0B18-56DC-4F66-B286-CE425D978ED2}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-VersionInfoVersion=0.20.1.0
+VersionInfoVersion=0.20.2.0
 DefaultDirName={localappdata}\Programs\Race Control Ecurie
 DefaultGroupName={#AppName}
 OutputDir=Output
@@ -23,6 +23,8 @@ UninstallDisplayIcon={app}\{#AppExe}
 CloseApplications=yes
 LicenseFile=LICENSE.txt
 SetupIconFile=racecontrol\assets\race-control.ico
+; Demande à Windows de rafraîchir ses icônes en fin d'installation (raccourcis du Bureau).
+ChangesAssociations=yes
 AppPublisher=Race Control Écurie
 AppCopyright=Copyright (C) 2026 glili35
 
@@ -33,8 +35,8 @@ Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 Source: "dist\GT7-Race-Control-Ecurie\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\{#AppExe}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Tasks]
 Name: "desktopicon"; Description: "Créer un raccourci sur le Bureau"; Flags: unchecked
