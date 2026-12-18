@@ -1,5 +1,5 @@
 ﻿#define AppName "Race Control Écurie"
-#define AppVersion "0.20.0"
+#define AppVersion "0.20.1"
 #define AppExe "GT7-Race-Control-Ecurie.exe"
 
 [Setup]
@@ -8,7 +8,7 @@ AppId={{8D4D0B18-56DC-4F66-B286-CE425D978ED2}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-VersionInfoVersion=0.20.0.0
+VersionInfoVersion=0.20.1.0
 DefaultDirName={localappdata}\Programs\Race Control Ecurie
 DefaultGroupName={#AppName}
 OutputDir=Output
@@ -22,6 +22,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayIcon={app}\{#AppExe}
 CloseApplications=yes
 LicenseFile=LICENSE.txt
+SetupIconFile=racecontrol\assets\race-control.ico
 AppPublisher=Race Control Écurie
 AppCopyright=Copyright (C) 2026 glili35
 

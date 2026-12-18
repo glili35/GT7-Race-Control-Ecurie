@@ -1,5 +1,12 @@
 # Historique
 
+## 0.20.1 Test
+
+- **Icône du logiciel** : le drapeau à damier de l'en-tête remplace l'icône
+  générique de Python sur le raccourci du Bureau, le menu Démarrer, la barre
+  des tâches, les fenêtres et l'installateur (toutes les tailles Windows,
+  de 16 à 256 pixels).
+
 ## 0.20.0 Test
 
 Préparation de la version finale :

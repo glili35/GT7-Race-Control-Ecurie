@@ -14,7 +14,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass, field
 
-from PySide6.QtCore import QByteArray, QRectF, Qt
+from PySide6.QtCore import QByteArray, QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (QAbstractItemView, QDockWidget, QFrame, QHBoxLayout, QHeaderView,
                                QLabel, QLayout, QMainWindow, QMenu, QPushButton, QSizePolicy, QTableWidget, QTabWidget,
@@ -512,33 +512,37 @@ def panel_button(text, menu=None, command=None) -> QPushButton:
     return widget
 
 
+def paint_logo(painter: QPainter, side: float) -> None:
+    """Emblème : drapeau à damier sur un écusson dégradé (aussi l'icône du logiciel)."""
+    from PySide6.QtGui import QLinearGradient
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    gradient = QLinearGradient(0, 0, side, side)
+    gradient.setColorAt(0, QColor("#0ea5e9"))
+    gradient.setColorAt(1, QColor("#6366f1"))
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(gradient)
+    painter.drawRoundedRect(QRectF(0, 0, side, side), side * 0.26, side * 0.26)
+    cell = side * 0.17
+    left, top = side * 0.27, side * 0.20
+    painter.setPen(QPen(QColor("#f8fafc"), max(1.5, side * 0.05)))
+    painter.drawLine(QPointF(left, top), QPointF(left, side * 0.84))
+    painter.setPen(Qt.PenStyle.NoPen)
+    for row in range(3):
+        for column in range(3):
+            painter.setBrush(QColor("#f8fafc" if (row + column) % 2 == 0 else "#0b1220"))
+            painter.drawRect(QRectF(left + column * cell, top + row * cell, cell, cell))
+
+
 class Logo(QWidget):
-    """Emblème de l'application : drapeau à damier sur un écusson dégradé."""
+    """Emblème de l'application dans l'en-tête."""
 
     def __init__(self, size=38):
         super().__init__()
         self.setFixedSize(size, size)
 
     def paintEvent(self, _event):  # noqa: N802
-        from PySide6.QtGui import QLinearGradient
         painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        side = self.width()
-        gradient = QLinearGradient(0, 0, side, side)
-        gradient.setColorAt(0, QColor("#0ea5e9"))
-        gradient.setColorAt(1, QColor("#6366f1"))
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(gradient)
-        painter.drawRoundedRect(QRectF(0, 0, side, side), side * 0.26, side * 0.26)
-        cell = side * 0.17
-        left, top = side * 0.27, side * 0.20
-        painter.setPen(QPen(QColor("#f8fafc"), max(1.5, side * 0.05)))
-        painter.drawLine(int(left), int(top), int(left), int(side * 0.84))
-        painter.setPen(Qt.PenStyle.NoPen)
-        for row in range(3):
-            for column in range(3):
-                painter.setBrush(QColor("#f8fafc" if (row + column) % 2 == 0 else "#0b1220"))
-                painter.drawRect(QRectF(left + column * cell, top + row * cell, cell, cell))
+        paint_logo(painter, self.width())
         painter.end()
 
 

@@ -1,4 +1,4 @@
-# Race Control Écurie — 0.20.0 Test
+# Race Control Écurie — 0.20.1 Test
 
 Un mur des stands pour suivre **quatre pilotes GT7** en même temps, chacun avec
 sa PlayStation : télémétrie en direct, carburant et autonomie, arrêts et relais,
@@ -12,7 +12,7 @@ Historique détaillé des versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Installer sur Windows
 
-1. Télécharger [l'installateur Windows 0.20.0 Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/download/test-v0.20.0/GT7-Race-Control-Ecurie-Setup-0.20.0-test.exe).
+1. Télécharger [l'installateur Windows 0.20.1 Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/download/test-v0.20.1/GT7-Race-Control-Ecurie-Setup-0.20.1-test.exe).
 2. Le lancer (Windows peut avertir que l'installateur n'est pas signé :
    **Informations complémentaires** puis **Exécuter quand même**).
 3. Ouvrir **Race Control Écurie** depuis le menu Démarrer : au premier
@@ -20,7 +20,7 @@ Historique détaillé des versions : [CHANGELOG.md](CHANGELOG.md).
    démonstration) et explique les étapes. Il reste accessible par le bouton **Guide**.
 
 Python et les bibliothèques sont inclus, sans droits administrateur. L'archive
-`Portable` de la [publication Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/tag/test-v0.20.0)
+`Portable` de la [publication Test](https://github.com/glili35/GT7-Race-Control-Ecurie/releases/tag/test-v0.20.1)
 permet un lancement sans installation (extraire tout le ZIP).
 
 **Deux canaux de mise à jour**, au choix dans l'onglet **Mises à jour** :
