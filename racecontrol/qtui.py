@@ -16,7 +16,7 @@ from typing import Callable
 from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import (QBrush, QColor, QFont, QFontMetricsF, QPainter, QPainterPath,
                            QPen, QPixmap, QPolygonF)
-from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QLabel, QLineEdit,
+from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QHBoxLayout, QLabel, QLineEdit,
                                QMessageBox, QWidget)
 
 BG = "#0b1220"
@@ -38,6 +38,8 @@ QMainWindow, QDialog {{ background: {BG}; }}
 QWidget#page {{ background: {BG}; }}
 QLabel {{ background: transparent; }}
 QLabel[muted="true"] {{ color: {MUTED}; }}
+QLabel#helpBadge {{ color: {MUTED}; border: 1px solid {MUTED}; border-radius: 9px; font-size: 8pt; font-weight: bold; }}
+QLabel#helpBadge:hover {{ color: {FG}; border-color: {FG}; }}
 QLabel[accent="true"] {{ color: {ACCENT}; }}
 QLabel[heading="true"] {{ font-size: 17pt; font-weight: 700; letter-spacing: 0.5px; }}
 QLabel[subheading="true"] {{ font-size: 12pt; font-weight: 700; color: {FG}; }}
@@ -58,6 +60,8 @@ QLabel#updateMessage {{ color: #b9f6d6; font-weight: 700; }}
 QFrame#card {{ background: {PANEL}; border: 1px solid {BORDER}; border-radius: 12px; }}
 QFrame#mapFrame {{ background: {MAP_BG}; border: 1px solid {BORDER}; border-radius: 12px; }}
 QFrame#controls {{ background: {SURFACE}; border: 1px solid {BORDER}; border-radius: 12px; }}
+QFrame#controls QWidget[blockStart="true"] {{ border-top: 1px solid {BORDER}; }}
+QLabel#sectionTag {{ color: {ACCENT}; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }}
 QFrame#separator {{ background: {BORDER}; max-height: 1px; min-height: 1px; }}
 QPushButton {{ background: {RAISED}; border: 1px solid #2c4560; border-radius: 8px;
                padding: 7px 14px; font-weight: 600; }}
@@ -78,7 +82,7 @@ QCheckBox::indicator {{ width: 16px; height: 16px; border-radius: 4px;
 QCheckBox::indicator:checked {{ background: {ACCENT}; border-color: {ACCENT}; }}
 QTabWidget::pane {{ border: none; top: -1px; }}
 QTabBar {{ qproperty-drawBase: 0; }}
-QTabBar::tab {{ background: transparent; color: {MUTED}; padding: 9px 18px; margin-right: 4px;
+QTabBar::tab {{ background: transparent; color: {MUTED}; padding: 8px 13px; margin-right: 2px;
                 border: none; border-bottom: 2px solid transparent; font-weight: 600; }}
 QTabBar::tab:hover {{ color: {FG}; }}
 QTabBar::tab:selected {{ color: {FG}; border-bottom: 2px solid {ACCENT}; }}
@@ -238,6 +242,28 @@ def text_label(text: str, *, muted=False, wrap=False, size=None, bold=False, rol
     if size is not None or bold:
         label.setFont(font(size or 10, bold))
     return label
+
+
+def help_badge(text: str) -> QLabel:
+    """Pastille « ? » : l'explication s'affiche au survol au lieu d'encombrer la page."""
+    label = QLabel("?")
+    label.setObjectName("helpBadge")
+    label.setFixedSize(18, 18)
+    label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    label.setToolTip(f"<div style='max-width: 360px'>{text}</div>")
+    label.setCursor(Qt.CursorShape.WhatsThisCursor)
+    return label
+
+
+def titled(title: str, help_text: str, *, alone=False):
+    """Sous-titre suivi de sa pastille d'aide ; ``alone`` : ligne à part entière (pastille collée au titre)."""
+    row = QHBoxLayout()
+    row.setSpacing(6)
+    row.addWidget(text_label(title, role="subheading"))
+    row.addWidget(help_badge(help_text))
+    if alone:
+        row.addStretch(1)
+    return row
 
 
 def bound_entry(var: Var, *, width: int | None = None, password=False) -> QLineEdit:

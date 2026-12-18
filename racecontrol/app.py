@@ -14,7 +14,7 @@ import threading
 import time
 from types import SimpleNamespace
 
-from PySide6.QtCore import QRectF, Qt, QTimer, QUrl
+from PySide6.QtCore import QByteArray, QRectF, Qt, QTimer, QUrl
 from PySide6.QtGui import QColor, QDesktopServices, QPainter, QPen
 from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
                                QLineEdit, QMainWindow, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy,
@@ -37,7 +37,7 @@ from racecontrol import sectors as sector_data
 from racecontrol import map_style
 from racecontrol.qtui import (BG, COLORS, FG, MUTED, BooleanVar, Combo,
                               MapCanvas, StringVar, bound_check, bound_entry, bound_label,
-                              ensure_app, font, messagebox, text_label)
+                              ensure_app, font, help_badge, messagebox, text_label)
 from racecontrol.transport import EngineerHub, check_invitation
 from racecontrol.local_trial import LocalTrial
 from racecontrol.track_matcher import TrackMatcher
@@ -213,7 +213,7 @@ class CarCard(QFrame):
         layout.setContentsMargins(14, 8, 14, 8)
         layout.setSpacing(4)
         # Placés dans la barre de titre du panneau par le tableau de bord.
-        self.name = QLabel(f"PILOTE {car}")
+        self.name = QLabel(f"Pilote {car}")
         self.name.setObjectName("dockTitleText")
         self.status = QLabel("EN ATTENTE")
         self.status.setFont(font(8, True))
@@ -302,6 +302,7 @@ class CarCard(QFrame):
         # Lignes retirées dans l'ordre quand le panneau est trop bas pour tout montrer.
         self._optional = (self.engine, self.pedals, self.revs)
         self._dropped = set()
+        self._shape = None
 
     def resizeEvent(self, event):  # noqa: N802
         super().resizeEvent(event)
@@ -386,9 +387,10 @@ class CarCard(QFrame):
         self._set(self.values["fuel"], number(s.fuel_percent, 1, " %"))
         self._set(self.values["consumption"], number(s.consumption_percent_per_lap, 2, " %"))
         self._set(self.values["range"], number(s.remaining_laps, 1, " tours"))
-        times = f"DERNIER {lap_time(s.last_lap_ms)}  ·  MEILLEUR {lap_time(s.best_lap_ms)}"
+        # Espaces insécables : un libellé reste collé à son temps au retour à la ligne.
+        times = f"DERNIER\u00a0{lap_time(s.last_lap_ms)}  ·  MEILLEUR\u00a0{lap_time(s.best_lap_ms)}"
         if s.connected and s.average_lap_ms:
-            times += f"  ·  MOY {lap_text(s.average_lap_ms)}"
+            times += f"  ·  MOY\u00a0{lap_text(s.average_lap_ms)}"
         self._set(self.times, times)
         alert = strategy_line(s)
         self._set(self.engine, engine_line(s) if s.connected else "")
@@ -402,6 +404,11 @@ class CarCard(QFrame):
         self.revs.set_values(s.rpm if live else None, s.gt7.get("rpm_alert_min") if live else None,
                              s.gt7.get("rpm_alert_max") if live else None)
         self.fuel_bar.set_values(s.fuel_percent, s.fuel_needed_percent if live else None)
+        # Un texte qui passe sur deux lignes change la hauteur utile : on refait la place.
+        shape = (alert, len(times), bool(self.engine.text()), self.note.isHidden(), self.note.text())
+        if shape != self._shape:
+            self._shape = shape
+            self._fit()
 
 
 UPDATE_COUNTDOWN_S = 20
@@ -426,12 +433,69 @@ class MainWindow(QMainWindow):
         self.app.close()
 
 
-def row_widget(*, margins=(0, 0, 0, 0)):
+def row_widget(*, margins=(0, 0, 0, 0), section=None, block_start=False):
+    """Rangée de réglages ; ``section`` : étiquette de bloc à gauche ("" pour aligner sans titre)."""
     widget = QWidget()
     layout = QHBoxLayout(widget)
     layout.setContentsMargins(*margins)
     layout.setSpacing(8)
+    if block_start:
+        widget.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        widget.setProperty("blockStart", True)
+        layout.setContentsMargins(margins[0], margins[1] + 6, margins[2], margins[3])
+    if section is not None:
+        tag = QLabel(section)
+        tag.setObjectName("sectionTag")
+        tag.setFixedWidth(SECTION_TAG_WIDTH)
+        layout.addWidget(tag)
     return widget, layout
+
+
+SECTION_TAG_WIDTH = 92
+
+GOOD, WAIT, BAD = "#34d399", "#fbbf24", "#f87171"
+PS5_SEARCH_S = 6.0   # Délai sans paquet avant d'annoncer « PS5 introuvable ».
+
+
+def pilot_state(running, seconds_running, has_data, connected, link_text, invitation):
+    """État du poste pilote en quelques mots et une couleur : le problème le plus en amont d'abord."""
+    if not running:
+        return "HORS LIGNE", MUTED
+    if not has_data:
+        return ("RECHERCHE DE LA PS5…", WAIT) if seconds_running < PS5_SEARCH_S else ("PS5 INTROUVABLE", BAD)
+    if not connected:
+        return "RECONNEXION PS5…", WAIT
+    if not invitation:
+        return "PS5 OK · ESSAI LOCAL", GOOD
+    link = link_text or ""
+    if link.startswith(("Invitation refusée", "Invitation relais refusée", "Certificat ingénieur")):
+        return "INVITATION REFUSÉE", BAD
+    if link.startswith(("Ingénieur injoignable", "Relais injoignable")):
+        return "INGÉNIEUR INJOIGNABLE", BAD
+    if link.startswith("Emplacement relais indisponible"):
+        return "RELAIS : NOUVELLE TENTATIVE…", WAIT
+    if link.startswith("Ingénieur en version antérieure"):
+        return "TRANSMIS · INGÉNIEUR À METTRE À JOUR", WAIT
+    if link.startswith(("Télémétrie transmise", "Télémétrie chiffrée transmise", "Transmission via relais")):
+        return "TRANSMIS À L'INGÉNIEUR", GOOD
+    return "CONNEXION À L'INGÉNIEUR…", WAIT
+
+
+def engineer_state(hub_open, relay, relay_text, connected, demo):
+    """État de la réception côté ingénieur."""
+    if demo:
+        return "DÉMONSTRATION", MUTED
+    if not hub_open:
+        return "RÉCEPTION FERMÉE", MUTED
+    text = relay_text or ""
+    if relay and text.startswith(("Accès ingénieur refusé", "Impossible de préparer", "Le profil privé")):
+        return "ACCÈS RELAIS REFUSÉ", BAD
+    if relay and text.startswith(("Relais déconnecté", "Relais injoignable", "Salle relais indisponible")):
+        return "RELAIS : RECONNEXION…", BAD
+    if not connected:
+        return "EN ATTENTE DES PILOTES", WAIT
+    return ("RELAIS CONNECTÉ" if relay else "RÉCEPTION OUVERTE"), GOOD
+AUTO_COLLAPSE_HEIGHT = 900   # Hauteur de fenêtre en dessous de laquelle les réglages se replient.
 
 
 def button(text, command, *, primary=False):
@@ -502,7 +566,8 @@ class RaceControlApp:
         root.setWindowTitle(f"GT7 Race Control Écurie · {__version__} Test")
         root.resize(1440, 960)
         root.setMinimumSize(1120, 800)
-        self.names = [StringVar(str(self.settings.get(f"driver_{i}", f"PILOTE {i}"))) for i in range(1, 5)]
+        self._restore_window_geometry(self.settings.get("window"))
+        self.names = [StringVar(str(self.settings.get(f"driver_{i}", f"Pilote {i}"))) for i in range(1, 5)]
         self.circuit = StringVar(self.settings.get("circuit", ""))
         self.host = StringVar(self.settings.get("host", local_address()))
         self.port = StringVar(str(self.settings.get("port", 8765)))
@@ -583,6 +648,9 @@ class RaceControlApp:
         version.setObjectName("version")
         top.addWidget(version, 0, Qt.AlignmentFlag.AlignVCenter)
         top.addStretch(1)
+        self.link_pill = StatusPill("RÉCEPTION FERMÉE")
+        self.link_pill.setToolTip("État de la réception des pilotes")
+        top.addWidget(self.link_pill, 0, Qt.AlignmentFlag.AlignVCenter)
         self.cars_pill = StatusPill("0 / 4 EN DIRECT")
         top.addWidget(self.cars_pill, 0, Qt.AlignmentFlag.AlignVCenter)
         top.addSpacing(6)
@@ -648,10 +716,10 @@ class RaceControlApp:
         self.journal.setReadOnly(True)
         self.journal.setMaximumBlockCount(350)
         journal_layout.addWidget(self.journal)
-        for page, title in ((engineer, "Poste ingénieur"), (self.laps_panel, "Tours et écarts"),
+        for page, title in ((engineer, "Poste ingénieur"), (self.laps_panel, "Tours"),
                             (self.session_panel, "Séance"), (self.corners_panel, "Virages"),
-                            (self.telemetry_panel, "Télémétrie GT7"),
-                            (self._scrolled(pilot), "Poste pilote"), (self._scrolled(settings), "Équipe et affichage"),
+                            (self.telemetry_panel, "Télémétrie"),
+                            (self._scrolled(pilot), "Poste pilote"), (self._scrolled(settings), "Équipe"),
                             (journal, "Diagnostic")):
             self.tabs.addTab(page, title)
         self.updates = UpdatePanel(data_dir=self.data_dir,
@@ -689,8 +757,7 @@ class RaceControlApp:
         rows.setContentsMargins(14, 8, 14, 8)
         rows.setSpacing(4)
         layout.addWidget(panel)
-        self.mode_controls, row = row_widget()
-        row.addWidget(text_label("Connexion de l'équipe", bold=True))
+        self.mode_controls, row = row_widget(section="CONNEXION")
         self.mode_combo = Combo(self.connection_mode, ("Connexion directe", "Relais hébergé"), width=21,
                                 on_select=self.change_connection_mode)
         row.addWidget(self.mode_combo)
@@ -699,7 +766,7 @@ class RaceControlApp:
         self.collapse_button = button("Réduire les réglages ▲", self.toggle_engineer_controls)
         row.addWidget(self.collapse_button)
         rows.addWidget(self.mode_controls)
-        self.direct_controls, row = row_widget()
+        self.direct_controls, row = row_widget(section="")
         row.addWidget(text_label("Adresse joignable par les pilotes"))
         row.addWidget(bound_entry(self.host, width=22))
         row.addWidget(text_label("Port"))
@@ -708,7 +775,7 @@ class RaceControlApp:
         row.addWidget(self.hub_button)
         row.addWidget(bound_label(self.hub_status), 1)
         rows.addWidget(self.direct_controls)
-        self.relay_controls, row = row_widget()
+        self.relay_controls, row = row_widget(section="")
         row.addWidget(text_label("Adresse du relais"))
         row.addWidget(bound_entry(self.relay_url, width=36))
         row.addWidget(text_label("Code d'accès ingénieur"))
@@ -717,7 +784,7 @@ class RaceControlApp:
         row.addWidget(self.relay_button)
         row.addStretch(1)
         rows.addWidget(self.relay_controls)
-        self.invite_controls, row = row_widget()
+        self.invite_controls, row = row_widget(section="")
         row.addWidget(text_label("Invitation pour la voiture"))
         row.addWidget(Combo(self.slot, ("1", "2", "3", "4"), width=3))
         row.addWidget(button("Copier l'invitation", self.copy_invitation))
@@ -726,8 +793,7 @@ class RaceControlApp:
         row.addWidget(self.network_hint, 1)
         rows.addWidget(self.invite_controls)
         self.change_connection_mode(initial=True)
-        self.circuit_controls, row = row_widget()
-        row.addWidget(text_label("Circuit"))
+        self.circuit_controls, row = row_widget(section="CIRCUIT", block_start=True)
         self.circuit_combo = Combo(self.circuit, self.library.noms, width=38, on_select=self.select_circuit)
         row.addWidget(self.circuit_combo)
         self.download_circuit_button = button("Tracé détaillé", self.download_circuit)
@@ -737,15 +803,14 @@ class RaceControlApp:
         row.addWidget(button(f"Tracés détaillés ({count})", self.download_all_circuits))
         row.addWidget(bound_label(self.circuit_status, muted=True), 1)
         rows.addWidget(self.circuit_controls)
-        self.recognition_controls, row = row_widget()
+        self.recognition_controls, row = row_widget(section="")
         row.addWidget(bound_check("Reconnaître le circuit", self.recognition, self.toggle_matching))
         self.suggestion_combo = Combo(self.suggested, (), width=28)
         row.addWidget(self.suggestion_combo)
         row.addWidget(button("Appliquer", self.apply_suggestion))
         row.addWidget(bound_label(self.recognition_status, muted=True), 1)
         rows.addWidget(self.recognition_controls)
-        self.race_controls, row = row_widget()
-        row.addWidget(text_label("Course"))
+        self.race_controls, row = row_widget(section="COURSE", block_start=True)
         row.addWidget(Combo(self.race_format, RACE_FORMATS, width=18, on_select=self.race_format_changed))
         row.addWidget(text_label("Durée (min)"))
         self.duration_entry = bound_entry(self.race_duration, width=5)
@@ -903,11 +968,11 @@ class RaceControlApp:
         self.canvas.on_resize = lambda: self.draw_track(self.canvas)
         layout.addWidget(self.canvas, 1)
         layout.addWidget(bound_label(self.map_info, muted=True, wrap=True))
-        layout.addWidget(text_label("Les quatre pilotes doivent rouler sur le circuit sélectionné.",
-                                    muted=True, wrap=True))
         panel = dashboard.add_panel("map", "Carte de la séance", frame, color="#38bdf8")
         panel.bar.add_extra(self.clock_label)
         panel.bar.add_extra(self.corner_toggle)
+        panel.bar.add_extra(help_badge("Les quatre pilotes doivent rouler sur le circuit sélectionné. "
+                                       "Rotation et miroir de la carte : onglet « Équipe »."))
         dashboard.add_panel("notes", "Message au pilote", self.note_bar, color="#f59e0b", inline=True)
         self.fuel_panel = FuelPanel()
         dashboard.add_panel("fuel", "Carburant", self.fuel_panel, color="#34d399")
@@ -982,6 +1047,13 @@ class RaceControlApp:
         row.addStretch(1)
         parent.addSpacing(6)
         parent.addLayout(row)
+        self.pilot_pill = StatusPill("HORS LIGNE")
+        self.pilot_pill.setToolTip("PS5 → ce PC → poste ingénieur : le premier maillon en défaut est affiché")
+        pill_row = QHBoxLayout()
+        pill_row.addWidget(self.pilot_pill)
+        pill_row.addStretch(1)
+        parent.addSpacing(4)
+        parent.addLayout(pill_row)
         parent.addWidget(bound_label(self.connection_status, muted=True, wrap=True))
         parent.addWidget(bound_label(self.pilot_status, size=12, wrap=True))
         parent.addWidget(bound_label(self.link_status, accent=True, wrap=True))
@@ -1222,7 +1294,16 @@ class RaceControlApp:
             self.race_status.set("Chrono en cours · recale-le sur l'affichage GT7 si besoin.")
             self.clock_button.setText("Arrêter le chrono")
 
-    def toggle_engineer_controls(self):
+    def _auto_collapse_controls(self):
+        """Petit écran : réglages réduits dès qu'une voiture transmet (une fois par lancement)."""
+        if (getattr(self, "_auto_collapsed", False) or self.controls_collapsed
+                or not (self.hub or self.relay_engineer) or self.root.height() >= AUTO_COLLAPSE_HEIGHT):
+            return
+        self._auto_collapsed = True
+        self.toggle_engineer_controls(save=False)
+        self.log("Réglages réduits pour laisser la place aux voitures (bouton « Afficher les réglages »).")
+
+    def toggle_engineer_controls(self, save=True):
         """Give the pit wall the full height once the session is configured."""
         self.controls_collapsed = not self.controls_collapsed
         rows = (self.invite_controls, self.circuit_controls, self.recognition_controls, self.race_controls)
@@ -1231,7 +1312,7 @@ class RaceControlApp:
         self.change_connection_mode(initial=True)
         self.collapse_button.setText("Afficher les réglages ▼" if self.controls_collapsed
                                      else "Réduire les réglages ▲")
-        if hasattr(self, "dashboard"):
+        if save and hasattr(self, "dashboard"):
             self.save_settings(quiet=True)
 
     def relay_message(self, text):
@@ -1347,6 +1428,7 @@ class RaceControlApp:
 
         def started(pilot):
             self.pilot = pilot
+            self.pilot_started = time.monotonic()
             self.pilot_button.setText("Arrêter la connexion")
             self.pilot_status.set("À l'écoute de la PS5 · démarre le roulage dans GT7")
             if not invitation:
@@ -2020,6 +2102,8 @@ class RaceControlApp:
     def update_layout(self, cars):
         """Panneaux des voitures qui transmettent ; les quatre tant qu'aucune ne transmet."""
         shown = [s.number for s in cars if s.connected or s.has_data]
+        if shown and any(s.connected for s in cars):
+            self._auto_collapse_controls()
         if not shown:
             shown = [1, 2, 3, 4]
         key = tuple(shown)
@@ -2126,6 +2210,7 @@ class RaceControlApp:
         self.cars_pill.set_state(f"● {connected} / 4 {'SIMULÉES' if self.demo else 'EN DIRECT'}",
                                  "#34d399" if connected else MUTED)
         self.summary.set(f"{connected} / 4 voitures {'simulées' if self.demo else 'connectées'}")
+        self.refresh_connection_pills(connected)
         if self.pilot and self.pilot.running:
             d = self.pilot.diagnostics.snapshot()
             errors = d.packet_format_errors + d.decryption_errors + d.decode_errors
@@ -2151,6 +2236,20 @@ class RaceControlApp:
                     self.trial_status.set("PS5 reçue · en attente de la transmission chiffrée")
                 elif local.has_data:
                     self.trial_status.set("Signal PS5 interrompu · aucune ancienne donnée présentée comme récente")
+
+    def refresh_connection_pills(self, connected):
+        relay = self.relay_engineer is not None
+        hub_open = (self.hub is not None or relay) and self.local_trial is None
+        self.link_pill.set_state(*engineer_state(hub_open, relay, self.hub_status.get(), connected, self.demo))
+        pilot = self.pilot
+        running = bool(pilot and pilot.running)
+        has_data = live = False
+        if running:
+            local = getattr(pilot, "fleet", self.fleet).snapshots()[pilot.car_number - 1]
+            has_data, live = local.has_data, local.connected
+        since = time.monotonic() - getattr(self, "pilot_started", time.monotonic())
+        self.pilot_pill.set_state(*pilot_state(running, since, has_data, live, self.link_status.get(),
+                                               bool(self.invitation.get().strip())))
 
     def build_report(self):
         names = [n.get() for n in self.names]
@@ -2195,6 +2294,22 @@ class RaceControlApp:
         elif current is self.corners_panel:
             self.corners_panel.update_data(self.fleet, names, corners_known=bool(self.corners))
 
+    def _window_geometry(self):
+        """Taille, position et écran de la fenêtre, une fois affichée ; sinon la valeur déjà enregistrée."""
+        if not self.root.isVisible():
+            return self.settings.get("window") if isinstance(self.settings.get("window"), str) else None
+        return bytes(self.root.saveGeometry().toBase64()).decode("ascii")
+
+    def _restore_window_geometry(self, value):
+        """Qt replace la fenêtre sur un écran disponible si l'écran enregistré a disparu."""
+        if not isinstance(value, str) or not value or len(value) > 4096:
+            return False
+        try:
+            data = QByteArray.fromBase64(value.encode("ascii"))
+        except (UnicodeEncodeError, ValueError):
+            return False
+        return bool(data) and self.root.restoreGeometry(data)
+
     def save_settings(self, quiet=False):
         config = {"ps5_ip": self.ps5_ip.get().strip(), "host": self.host.get().strip(),
                   "port": self.port.get(), "circuit": self.circuit.get(),
@@ -2210,6 +2325,9 @@ class RaceControlApp:
                   "sector_calibrations": self.sector_calibrations(),
                   "dashboard": self.dashboard.save_layout(),
                   "controls_collapsed": self.controls_collapsed}
+        window = self._window_geometry()
+        if window:
+            config["window"] = window
         config.update({f"driver_{i}": name.get()[:32] for i, name in enumerate(self.names, 1)})
         try:
             path = self.config_file.with_suffix(".tmp")

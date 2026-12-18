@@ -1,5 +1,33 @@
 # Historique
 
+## 0.19.0 Test
+
+Peaufinage, sans nouvelle fonction majeure :
+
+- **Relais en cours figé** à la dernière mesure reçue : une voiture qui
+  n'émet plus ne voit plus la durée de son relais grimper pendant des heures.
+- **Temps perdu inconnu affiché « — »** (au lieu de « 0.0 s ») quand aucun tour
+  lent n'a pu être mesuré autour de l'arrêt ; « … » tant que le calcul attend.
+- **Explications dans des pastilles « ? »** au survol, à côté du titre de
+  chaque tableau (Tours, Séance, Virages, Télémétrie, carte) : les pages
+  gagnent de la place.
+- **Réglages en trois blocs** : Connexion, Circuit, Course.
+- **Petits écrans** : onglets aux noms plus courts (Tours, Télémétrie, Équipe) ;
+  sous 900 pixels de haut, les réglages se replient d'eux-mêmes dès qu'une
+  voiture transmet (une fois ; « Afficher les réglages » les rouvre).
+- **États de connexion lisibles** : une pastille colorée dans l'en-tête de
+  l'ingénieur (réception fermée, en attente des pilotes, réception ouverte,
+  relais en reconnexion, accès refusé) et sur le poste pilote (recherche de la
+  PS5, PS5 introuvable, reconnexion PS5, invitation refusée, ingénieur
+  injoignable, transmis à l'ingénieur).
+- **Fenêtre retenue** : taille, position et écran sont repris au lancement
+  (replacée sur un écran disponible si l'écran a disparu).
+- Finitions : pastille de niveau du carburant écartée du repère « besoin »,
+  damier du logo agrandi, noms par défaut « Pilote 1 »… au lieu de « PILOTE 1 ».
+- CI : les envois Play Store et TestFlight sont ignorés immédiatement sans
+  secrets, sans attendre de machine macOS.
+- README raccourci ; l'historique des versions reste dans ce fichier.
+
 ## 0.18.0 Test
 
 - **Messages sur la fiche de chaque voiture** : le poste ingénieur affiche, en

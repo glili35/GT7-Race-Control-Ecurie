@@ -9,7 +9,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QHBoxLayout, QPushButton, QVBoxLayout, QWidget
 
 from .laps_view import fill_row, lap_text, make_table
-from .qtui import Combo, StringVar, bound_label, text_label
+from .qtui import Combo, StringVar, bound_label, text_label, titled, help_badge
 
 EVENT_FILTERS = {
     "Tous les événements": None,
@@ -102,9 +102,11 @@ class SessionPanel(QWidget):
         layout.setContentsMargins(14, 14, 14, 14)
         layout.setSpacing(8)
         bar = QHBoxLayout()
-        bar.addWidget(text_label("Rapport de fin de course : tours, relais, consommation, secteurs, virages "
+        bar.addWidget(text_label("SÉANCE", role="subheading"))
+        bar.addWidget(help_badge("Rapport de fin de course : tours, relais, consommation, secteurs, virages "
                                  "et événements dans une page à ouvrir ou envoyer. Enregistré aussi "
-                                 "automatiquement à l'arrêt de la réception.", muted=True, wrap=True), 1)
+                                 "automatiquement à l'arrêt de la réception."))
+        bar.addStretch(1)
         self.report_status = StringVar("")
         bar.addWidget(bound_label(self.report_status, muted=True))
         self.report_button = QPushButton("Rapport de fin de course")
@@ -116,22 +118,26 @@ class SessionPanel(QWidget):
         top = QHBoxLayout()
         top.setSpacing(16)
         left, right = QVBoxLayout(), QVBoxLayout()
-        left.addWidget(text_label("ARRÊTS AU STAND", role="subheading"))
+        left.addLayout(titled("ARRÊTS AU STAND",
+                              "Arrêt reconnu quand le carburant remonte (ou que les pneus refroidissent nettement), "
+                              "voiture immobile : GT7 ne signale pas l'entrée aux stands. Temps perdu : excès des "
+                              "tours autour de l'arrêt sur la médiane des tours représentatifs, calculé deux tours "
+                              "après (« … » en attente, « — » inconnu). « pneus changés ? » : déduit de la baisse "
+                              "de température.", alone=True))
         self.stops = make_table(self.STOPS, stretch_from=1)
         left.addWidget(self.stops, 1)
-        right.addWidget(text_label("RELAIS", role="subheading"))
+        right.addLayout(titled("RELAIS", "Relais en vert : en cours. Sa durée s'arrête à la dernière mesure "
+                                         "reçue si la voiture n'émet plus.", alone=True))
         self.stints = make_table(self.STINTS, stretch_from=1)
         right.addWidget(self.stints, 1)
         top.addLayout(left, 1)
         top.addLayout(right, 1)
         layout.addLayout(top, 2)
-        layout.addWidget(text_label(
-            "Arrêt reconnu quand le carburant remonte (ou que les pneus refroidissent nettement) voiture "
-            "immobile : GT7 ne signale pas l'entrée aux stands. Temps perdu : excès des tours autour de "
-            "l'arrêt sur la médiane des tours représentatifs (calculé deux tours après). Relais en vert : "
-            "en cours ; « pneus changés ? » : déduit de la baisse de température.", muted=True, wrap=True))
         head = QHBoxLayout()
-        head.addWidget(text_label("FIL DES ÉVÉNEMENTS", role="subheading"))
+        head.addLayout(titled("FIL DES ÉVÉNEMENTS",
+            "Tête-à-queue : rotation de la voiture au-delà de 2,2 rad/s. Sortie de piste : plus de 20 m de "
+            "la trajectoire de référence du circuit. Blocage et patinage : vitesse des roues comparée à "
+            "celle de la voiture. Ces détections restent indicatives."))
         self.event_filter = StringVar("Tous les événements")
         head.addWidget(Combo(self.event_filter, tuple(EVENT_FILTERS), width=20,
                              on_select=lambda: self._refresh_events(force=True)))
@@ -142,10 +148,6 @@ class SessionPanel(QWidget):
         layout.addLayout(head)
         self.feed = make_table(self.EVENTS, stretch_from=4)
         layout.addWidget(self.feed, 3)
-        layout.addWidget(text_label(
-            "Tête-à-queue : rotation de la voiture au-delà de 2,2 rad/s. Sortie de piste : plus de 20 m de "
-            "la trajectoire de référence du circuit. Blocage et patinage : vitesse des roues comparée à "
-            "celle de la voiture. Ces détections restent indicatives.", muted=True, wrap=True))
 
     def new_session(self) -> None:
         self.events = []
@@ -185,7 +187,7 @@ class SessionPanel(QWidget):
             self.file_status.set("")
 
     def update_data(self, cars, names) -> None:
-        signature = (tuple((len(s.pit_stops), tuple(p.lost_s for p in s.pit_stops),
+        signature = (tuple((len(s.pit_stops), tuple((p.lost_s, p.lost_settled) for p in s.pit_stops),
                             tuple((st.laps, st.end_lap, int(st.duration_s) // 5) for st in s.stints))
                            for s in cars), tuple(names))
         if signature == self._signature:
@@ -201,7 +203,7 @@ class SessionPanel(QWidget):
                 f"{p.duration_s:.1f} s",
                 "—" if p.fuel_added_percent is None else f"+{p.fuel_added_percent:.0f} %",
                 "changés ?" if p.tyres_changed else "—",
-                "…" if p.lost_s is None else f"{p.lost_s:.1f} s"), left=(1,))
+                ("—" if p.lost_settled else "…") if p.lost_s is None else f"{p.lost_s:.1f} s"), left=(1,))
         stints = [(s.number, st) for s in cars for st in s.stints]
         self.stints.setRowCount(len(stints))
         for row, (car, st) in enumerate(stints):
@@ -224,7 +226,11 @@ class CornersPanel(QWidget):
         layout.setContentsMargins(14, 14, 14, 14)
         layout.setSpacing(8)
         head = QHBoxLayout()
-        head.addWidget(text_label("ANALYSE VIRAGE PAR VIRAGE", role="subheading"))
+        head.addLayout(titled("ANALYSE VIRAGE PAR VIRAGE",
+            "Chaque case : dernier passage (meilleur de la séance). En vert, le meilleur pilote du virage. "
+            "Entrée et sortie : vitesse en entrant et en sortant d'un rayon de 70 m autour du repère du virage. "
+            "Freinage : distance au repère quand la pédale de frein dépasse 15 % ; plus petit = plus tard. "
+            "Mesures à environ 10 par seconde, à comparer entre pilotes plutôt qu'en valeur absolue."))
         self.metric = StringVar("Vitesse mini (km/h)")
         head.addWidget(Combo(self.metric, tuple(CORNER_METRICS), width=32, on_select=self._metric_changed))
         head.addStretch(1)
@@ -235,12 +241,6 @@ class CornersPanel(QWidget):
             ("gap", "Écart max", 110),)
         self.table = make_table(columns, stretch_from=1)
         layout.addWidget(self.table, 1)
-        layout.addWidget(text_label(
-            "Chaque case : dernier passage (meilleur de la séance). En vert, le meilleur pilote du virage. "
-            "Entrée et sortie : vitesse en entrant et en sortant d'un rayon de 70 m autour du repère du virage. "
-            "Freinage : distance au repère quand la pédale de frein dépasse 15 % ; plus petit = plus tard. "
-            "Mesures à environ 10 par seconde, à comparer entre pilotes plutôt qu'en valeur absolue.",
-            muted=True, wrap=True))
 
     def _metric_changed(self):
         self._signature = None

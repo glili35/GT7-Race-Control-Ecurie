@@ -6,10 +6,10 @@ lisibles. Certaines voitures ou situations renvoient des valeurs constantes
 """
 from __future__ import annotations
 
-from PySide6.QtWidgets import QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from .laps_view import fill_row, make_table
-from .qtui import text_label
+from .qtui import titled
 
 MUTED = "#8fa3b8"
 WHEELS = ("AvG", "AvD", "ArG", "ArD")
@@ -115,11 +115,13 @@ class TelemetryPanel(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(14, 14, 14, 14)
         layout.setSpacing(8)
-        layout.addWidget(text_label("TÉLÉMÉTRIE GRAN TURISMO 7", role="subheading"))
-        layout.addWidget(text_label("Toutes les informations envoyées par le jeu pour chaque voiture. "
-                                    "Les postes pilotes doivent utiliser 0.11 ou ultérieure pour transmettre "
-                                    "les données moteur et châssis. Certaines valeurs (températures d'eau et "
-                                    "d'huile) peuvent rester constantes selon la voiture.", muted=True, wrap=True))
+        head = QHBoxLayout()
+        head.addLayout(titled("TÉLÉMÉTRIE GRAN TURISMO 7",
+            "Toutes les informations envoyées par le jeu pour chaque voiture. Les postes pilotes doivent "
+            "utiliser 0.11 ou ultérieure pour transmettre les données moteur et châssis. Certaines valeurs "
+            "(températures d'eau et d'huile) peuvent rester constantes selon la voiture."))
+        head.addStretch(1)
+        layout.addLayout(head)
         columns = (("label", "Mesure", 330),) + tuple((str(n), f"Voiture {n}", 200) for n in range(1, 5))
         self.table = make_table(columns, stretch_from=1)
         self.table.setAlternatingRowColors(False)

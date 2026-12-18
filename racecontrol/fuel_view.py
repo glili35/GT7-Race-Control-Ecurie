@@ -69,6 +69,8 @@ class FuelGauge(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         w, h = self.width(), self.height()
         tank = QRectF(1, 3, w - 2, h - 6)
+        marker = (tank.left() + 2 + (tank.width() - 4) * needed / 100
+                  if needed is not None and 0 < needed <= 100 else None)
         painter.setPen(QPen(QColor("#2c4560"), 1))
         painter.setBrush(QColor(TRACK))
         painter.drawRoundedRect(tank, 7, 7)
@@ -92,14 +94,18 @@ class FuelGauge(QWidget):
             label = f"{percent:.1f} %"
             text_width = painter.fontMetrics().horizontalAdvance(label) + 14
             x = min(max(tank.left() + 4, fill.right() - text_width - 2), tank.right() - text_width - 4)
+            if marker is not None and x - 4 < marker < x + text_width + 4:
+                # La pastille s'écarte du repère « besoin » pour que les deux restent lisibles.
+                before = marker - text_width - 6
+                x = before if before >= tank.left() + 4 else min(marker + 6, tank.right() - text_width - 4)
             pill = QRectF(x, tank.top() + 3, text_width, tank.height() - 6)
             painter.setPen(Qt.PenStyle.NoPen)
             painter.setBrush(QColor(11, 18, 32, 200))
             painter.drawRoundedRect(pill, pill.height() / 2, pill.height() / 2)
             painter.setPen(QColor("#f8fafc"))
             painter.drawText(pill, int(Qt.AlignmentFlag.AlignCenter), label)
-        if needed is not None and 0 < needed <= 100:
-            x = tank.left() + 2 + (tank.width() - 4) * needed / 100
+        if marker is not None:
+            x = marker
             painter.setPen(QPen(QColor("#f8fafc"), 2))
             painter.drawLine(int(x), 0, int(x), h)
             painter.setBrush(QColor("#f8fafc"))
@@ -188,7 +194,7 @@ class FuelRow(QFrame):
         middle.setSpacing(2)
         # Le nom du pilote est sur sa fiche ; ici le numéro suffit (nom en info-bulle).
         self.badge = badge
-        self.name = f"PILOTE {car}"
+        self.name = f"Pilote {car}"
         self.plan = QLabel("")
         self.plan.setFont(font(8.5, True))
         self.plan.setMinimumWidth(40)

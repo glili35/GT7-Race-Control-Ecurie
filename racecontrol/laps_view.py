@@ -10,7 +10,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QAbstractItemView, QHBoxLayout, QHeaderView, QPushButton,
                                QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
-from .qtui import StringVar, bound_label, text_label
+from .qtui import StringVar, bound_label, titled
 
 MUTED = "#8fa3b8"
 
@@ -121,7 +121,10 @@ class LapsPanel(QWidget):
         layout.setContentsMargins(14, 14, 14, 14)
         layout.setSpacing(8)
         head = QHBoxLayout()
-        head.addWidget(text_label("RYTHME DES PILOTES", role="subheading"))
+        head.addLayout(titled("RYTHME DES PILOTES",
+            "Moyenne et régularité sur les 5 derniers tours représentatifs : les tours d'arrêt ou d'incident "
+            "(plus de 12 % au-dessus de la médiane) sont exclus. L'écart compare les passages sur la ligne "
+            "reçus par ce poste."))
         head.addStretch(1)
         self.export_status = StringVar("")
         head.addWidget(bound_label(self.export_status, muted=True))
@@ -132,12 +135,11 @@ class LapsPanel(QWidget):
         self.summary = make_table(self.SUMMARY, rows=4, stretch_from=1)
         self.summary.setFixedHeight(4 * 28 + 40)
         layout.addWidget(self.summary)
-        layout.addWidget(text_label("Moyenne et régularité sur les 5 derniers tours représentatifs : les tours "
-                                    "d'arrêt ou d'incident (plus de 12 % au-dessus de la médiane) sont exclus. "
-                                    "L'écart compare les passages sur la ligne reçus par ce poste.",
-                                    muted=True, wrap=True))
         head = QHBoxLayout()
-        head.addWidget(text_label("TEMPS PAR SECTEUR", role="subheading"))
+        head.addLayout(titled("TEMPS PAR SECTEUR",
+            "Temps chronométrés par ce poste au passage des limites de secteur, avec l'horloge du jeu ; le "
+            "dernier secteur est ajusté sur le temps du tour donné par GT7. Tour optimal : somme des "
+            "meilleurs secteurs (« OPT. » dans GT7)."))
         self.sector_info = StringVar("Secteurs : sélectionne un circuit")
         head.addWidget(bound_label(self.sector_info, muted=True))
         head.addStretch(1)
@@ -150,17 +152,15 @@ class LapsPanel(QWidget):
         self.sectors = make_table(self.SECTORS, rows=4, stretch_from=2)
         self.sectors.setFixedHeight(4 * 28 + 40)
         layout.addWidget(self.sectors)
-        layout.addWidget(text_label("Temps chronométrés par ce poste au passage des limites de secteur, avec "
-                                    "l'horloge du jeu ; le dernier secteur est ajusté sur le temps du tour "
-                                    "donné par GT7. Tour optimal : somme des meilleurs secteurs (« OPT. » dans GT7).",
-                                    muted=True, wrap=True))
         layout.addSpacing(6)
-        layout.addWidget(text_label("HISTORIQUE DES TOURS", role="subheading"))
+        history_head = QHBoxLayout()
+        history_head.addLayout(titled("HISTORIQUE DES TOURS",
+                                      "★ meilleur tour du pilote · (S) tour exclu du rythme (arrêt ou incident)"))
+        history_head.addStretch(1)
+        layout.addLayout(history_head)
         columns = (("lap", "Tour", 80),) + tuple((str(n), f"Voiture {n}", 180) for n in range(1, 5))
         self.history = make_table(columns, stretch_from=1)
         layout.addWidget(self.history, 1)
-        layout.addWidget(text_label("★ meilleur tour du pilote · (S) tour exclu du rythme (arrêt ou incident)",
-                                    muted=True))
 
     def update_data(self, cars, names) -> None:
         self._update_sectors(cars)

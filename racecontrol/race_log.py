@@ -58,6 +58,7 @@ class PitStop:
     fuel_added_percent: float | None
     tyres_changed: bool
     lost_s: float | None = None
+    lost_settled: bool = False   # True : calcul terminé (lost_s None = inconnu).
 
 
 @dataclass(frozen=True)
@@ -192,6 +193,7 @@ class CarAnalysis:
         self._pending_loss: list[int] = []
         self._stint_start: tuple[float, int | None, float | None] | None = None
         self._last_fuel: float | None = None
+        self._last_seen: float | None = None
         self._counters: dict[str, int] = {}
         self._last_event: dict[str, float] = {}
         self._corner: tuple[int, float, float] | None = None
@@ -204,8 +206,11 @@ class CarAnalysis:
 
     # --- relais -------------------------------------------------------
     def current_stint(self, now: float, laps) -> Stint | None:
+        """Relais en cours, figé à la dernière mesure reçue si la voiture n'émet plus."""
         if self._stint_start is None:
             return None
+        if self._last_seen is not None:
+            now = min(now, self._last_seen)
         return self._make_stint(len(self.stints) + 1, now, laps, None)
 
     def _make_stint(self, number: int, now: float, laps, end_lap: int | None) -> Stint:
@@ -230,6 +235,7 @@ class CarAnalysis:
         speed = finite_number(getattr(t, "speed_kmh", None))
         if speed is None:
             return events
+        self._last_seen = now
         lap = integer(getattr(t, "current_lap", None), maximum=32767)
         fuel = _fuel_percent(t)
         if self._stint_start is None and state == "driving" and speed > MOVE_SPEED_KMH:
@@ -309,10 +315,14 @@ class CarAnalysis:
             if not reference:
                 if laps[-1].lap < window[-1] + 3:
                     remaining.append(index)
+                else:
+                    self.pit_stops[index] = PitStop(**{**stop.__dict__, "lost_settled": True})
                 continue
             ref = median(reference)
             lost = sum(times[n] - ref for n in window if n in times and times[n] > ref * SLOW_LAP_FACTOR) / 1000.0
-            self.pit_stops[index] = PitStop(**{**stop.__dict__, "lost_s": max(0.0, lost)})
+            # Un arrêt coûte toujours du temps : sans tour lent mesuré, la perte est inconnue.
+            self.pit_stops[index] = PitStop(**{**stop.__dict__, "lost_s": lost if lost > 0 else None,
+                                               "lost_settled": True})
         self._pending_loss = remaining
 
     # --- incidents -----------------------------------------------------

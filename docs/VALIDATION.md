@@ -117,6 +117,16 @@ Restent à valider avec une vraie PS5 : les seuils de détection (rotation
 vrai arrêt au stand GT7 (ravitaillement progressif, pneus seuls), et la lisibilité
 du bandeau de message pendant le pilotage.
 
+## Peaufinage — version 0.19.0 Test
+
+Contrôles automatisés : relais en cours figé une heure après la dernière
+mesure, temps perdu inconnu sans tour lent, états de connexion pilote et
+ingénieur pour chaque message de liaison, géométrie de fenêtre enregistrée puis
+reprise (et valeurs invalides ignorées), repli des réglages sur petite fenêtre
+une seule fois. Restent à valider sur le PC de l'utilisateur : la reprise de la
+fenêtre sur un second écran débranché, et les pastilles d'état pendant une vraie
+perte de signal PS5 ou ingénieur.
+
 ## Messages sur les fiches — version 0.18.0 Test
 
 Contrôles automatisés : message à toutes les voitures puis à une seule, état
