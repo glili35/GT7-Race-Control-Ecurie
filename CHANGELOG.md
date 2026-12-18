@@ -1,5 +1,14 @@
 # Historique
 
+## 0.20.3 Test
+
+- **Pastilles « ? »** : l'explication s'affiche dès le survol, et aussi au
+  clic (un second clic la referme), y compris dans un panneau détaché ou
+  quand la fenêtre du logiciel n'est pas au premier plan. Windows ne montrait
+  auparavant rien dans ces cas.
+- Publication Stable : le contrôle final du workflow de promotion ne bute
+  plus sur la limite anonyme de l'API GitHub.
+
 ## 0.20.2 Test
 
 - **Icône du Bureau** : l'installateur demande à Windows de rafraîchir son

@@ -18,7 +18,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import (QBrush, QColor, QFont, QFontMetricsF, QPainter, QPainterPath,
                            QPen, QPixmap, QPolygonF)
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QHBoxLayout, QLabel, QLineEdit,
-                               QMessageBox, QWidget)
+                               QMessageBox, QToolTip, QWidget)
 
 BG = "#0b1220"
 SURFACE = "#111b2b"
@@ -106,7 +106,7 @@ QScrollBar::handle:horizontal {{ background: #2c4560; border-radius: 4px; min-wi
 QScrollBar::add-line, QScrollBar::sub-line {{ height: 0; width: 0; }}
 QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
 QScrollArea {{ background: transparent; border: none; }}
-QToolTip {{ background: {RAISED}; color: {FG}; border: 1px solid {BORDER}; }}
+QToolTip {{ background: {RAISED}; color: {FG}; border: 1px solid {BORDER}; padding: 6px; }}
 QMainWindow#dashboard {{ background: {BG}; }}
 QMainWindow#dashboard::separator {{ background: transparent; width: 8px; height: 8px; }}
 QMainWindow#dashboard::separator:hover {{ background: #1f4d68; }}
@@ -271,15 +271,47 @@ def text_label(text: str, *, muted=False, wrap=False, size=None, bold=False, rol
     return label
 
 
+class HelpBadge(QLabel):
+    """Pastille « ? » : l'explication s'affiche au survol ou au clic.
+
+    L'infobulle est affichée explicitement : Qt n'affiche pas les infobulles
+    ordinaires dans une fenêtre inactive (panneau détaché, jeu au premier plan…).
+    """
+
+    def __init__(self, text: str):
+        super().__init__("?")
+        self.help_text = f"<p>{text}</p>"
+        self.setObjectName("helpBadge")
+        self.setFixedSize(18, 18)
+        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.setToolTip(self.help_text)
+        self.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips)
+        self.setCursor(Qt.CursorShape.WhatsThisCursor)
+
+    def show_help(self) -> None:
+        if not self.isVisible():
+            return
+        point = self.mapToGlobal(self.rect().bottomLeft())
+        QToolTip.showText(point, self.help_text, self, self.rect(), 20000)
+
+    def enterEvent(self, event):  # noqa: N802
+        super().enterEvent(event)
+        self.show_help()
+
+    def mousePressEvent(self, event):  # noqa: N802
+        if event.button() == Qt.MouseButton.LeftButton:
+            if QToolTip.isVisible():
+                QToolTip.hideText()
+            else:
+                self.show_help()
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+
 def help_badge(text: str) -> QLabel:
     """Pastille « ? » : l'explication s'affiche au survol au lieu d'encombrer la page."""
-    label = QLabel("?")
-    label.setObjectName("helpBadge")
-    label.setFixedSize(18, 18)
-    label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    label.setToolTip(f"<div style='max-width: 360px'>{text}</div>")
-    label.setCursor(Qt.CursorShape.WhatsThisCursor)
-    return label
+    return HelpBadge(text)
 
 
 def titled(title: str, help_text: str, *, alone=False):
