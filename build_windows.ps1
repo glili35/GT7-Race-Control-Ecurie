@@ -77,8 +77,8 @@ function Test-ApplicationStartup {
             throw "Le test n'a pas produit son rapport : $reportPath"
         }
         $report = Get-Content -LiteralPath $reportPath -Raw -Encoding UTF8 | ConvertFrom-Json
-        if ($report.ok -ne $true -or $report.version -ne "0.20.1") {
-            throw "Le rapport ne confirme pas le démarrage de la version 0.20.1."
+        if ($report.ok -ne $true -or $report.version -ne "0.20.2") {
+            throw "Le rapport ne confirme pas le démarrage de la version 0.20.2."
         }
         Write-Host "Démarrage de l'interface vérifié : $ApplicationPath"
         Write-Host "Démarrage autonome vérifié avec PATH Windows système uniquement, sans Python dans PATH."

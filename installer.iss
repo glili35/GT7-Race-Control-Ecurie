@@ -1,5 +1,5 @@
 ﻿#define AppName "Race Control Écurie"
-#define AppVersion "0.20.1"
+#define AppVersion "0.20.2"
 #define AppExe "GT7-Race-Control-Ecurie.exe"
 
 [Setup]
@@ -8,7 +8,7 @@ AppId={{8D4D0B18-56DC-4F66-B286-CE425D978ED2}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-VersionInfoVersion=0.20.1.0
+VersionInfoVersion=0.20.2.0
 DefaultDirName={localappdata}\Programs\Race Control Ecurie
 DefaultGroupName={#AppName}
 OutputDir=Output
