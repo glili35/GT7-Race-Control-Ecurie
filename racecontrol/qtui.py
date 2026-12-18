@@ -9,6 +9,7 @@ sont redessinées à chaque rafraîchissement.
 from __future__ import annotations
 
 import os
+from pathlib import Path
 import sys
 from types import SimpleNamespace
 from typing import Callable
@@ -147,12 +148,36 @@ QMenu::indicator:checked {{ background: {ACCENT}; border-color: {ACCENT}; }}
 """
 
 
+ICON_PATH = Path(__file__).resolve().parent / "assets" / "race-control.ico"
+APP_USER_MODEL_ID = "RaceControlEcurie.Desktop"
+
+
+def set_app_icon(app) -> bool:
+    """Icône des fenêtres et de la barre des tâches (le fichier .exe porte la même)."""
+    if sys.platform == "win32":
+        try:
+            # Sans identifiant propre, Windows groupe la fenêtre sous l'icône de Python.
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_USER_MODEL_ID)
+        except (AttributeError, OSError):
+            pass
+    if not ICON_PATH.is_file():
+        return False
+    from PySide6.QtGui import QIcon
+    icon = QIcon(str(ICON_PATH))
+    if icon.isNull():
+        return False
+    app.setWindowIcon(icon)
+    return True
+
+
 def ensure_app() -> QApplication:
     """Application Qt unique du processus, avec le thème de l'écurie."""
     app = QApplication.instance()
     if app is None:
         app = QApplication(sys.argv[:1])
         app.setApplicationName("Race Control Écurie")
+        set_app_icon(app)
         app.setStyle("Fusion")
         font = app.font()
         if FONT:

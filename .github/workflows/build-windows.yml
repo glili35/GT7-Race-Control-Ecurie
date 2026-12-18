@@ -67,7 +67,7 @@ jobs:
         run: python -m unittest discover -s tests -v
 
   android:
-    name: Application Android pilote 0.20.0
+    name: Application Android pilote 0.20.1
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -118,7 +118,7 @@ jobs:
         run: rm -f "$RUNNER_TEMP/upload.jks"
       - uses: actions/upload-artifact@v4
         with:
-          name: Race-Control-Pilote-Android-0.20.0
+          name: Race-Control-Pilote-Android-0.20.1
           path: |
             mobile/app/build/outputs/apk/debug/*.apk
             mobile/app/build/outputs/apk/release/*.apk
@@ -135,7 +135,7 @@ jobs:
           retention-days: 14
 
   play-store:
-    name: Envoyer l'application pilote 0.20.0 au Play Store (test interne)
+    name: Envoyer l'application pilote 0.20.1 au Play Store (test interne)
     needs: [tests, android, store-access]
     if: >-
       needs.store-access.outputs.play == 'true' &&
@@ -150,7 +150,7 @@ jobs:
       - uses: actions/download-artifact@v4
         if: env.HAS_PLAY_ACCOUNT == 'true'
         with:
-          name: Race-Control-Pilote-Android-0.20.0
+          name: Race-Control-Pilote-Android-0.20.1
           path: android
       - name: Envoyer le paquet signé sur la piste de test interne
         if: env.HAS_PLAY_ACCOUNT == 'true'
@@ -163,7 +163,7 @@ jobs:
           status: completed
 
   ios:
-    name: Application iOS pilote 0.20.0
+    name: Application iOS pilote 0.20.1
     runs-on: macos-15
     timeout-minutes: 45
     steps:
@@ -217,7 +217,7 @@ jobs:
           retention-days: 14
 
   app-store:
-    name: Envoyer l'application iOS 0.20.0 sur TestFlight
+    name: Envoyer l'application iOS 0.20.1 sur TestFlight
     needs: [tests, ios, store-access]
     if: >-
       needs.store-access.outputs.apple == 'true' &&
@@ -265,7 +265,7 @@ jobs:
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}"
 
   windows-installer:
-    name: Application et installateur Windows 0.20.0 (test)
+    name: Application et installateur Windows 0.20.1 (test)
     needs: tests
     runs-on: windows-latest
     timeout-minutes: 35
@@ -326,32 +326,32 @@ jobs:
           endpoint: ${{ secrets.GT7RC_SIGNING_ENDPOINT }}
           signing-account-name: ${{ secrets.GT7RC_SIGNING_ACCOUNT }}
           certificate-profile-name: ${{ secrets.GT7RC_SIGNING_PROFILE }}
-          files: ${{ github.workspace }}\Output\GT7-Race-Control-Ecurie-Setup-0.20.0-test.exe
+          files: ${{ github.workspace }}\Output\GT7-Race-Control-Ecurie-Setup-0.20.1-test.exe
           file-digest: SHA256
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
           timestamp-digest: SHA256
       - name: Installer et lancer la version construite
         shell: pwsh
         run: |
-          $installer = (Resolve-Path "Output\GT7-Race-Control-Ecurie-Setup-0.20.0-test.exe").Path
+          $installer = (Resolve-Path "Output\GT7-Race-Control-Ecurie-Setup-0.20.1-test.exe").Path
           $destination = "${{ runner.temp }}\GT7 Installed Test"
-          python scripts/check_windows_update_install.py --installer "$installer" --destination "$destination" --version 0.20.0
+          python scripts/check_windows_update_install.py --installer "$installer" --destination "$destination" --version 0.20.1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ./build_windows.ps1 -SmokeOnly -Executable "$destination\GT7-Race-Control-Ecurie.exe" -SmokeDirectory "${{ runner.temp }}\gt7-smoke-installed"
       - name: Préparer l'archive portable et les empreintes
         shell: pwsh
         run: |
-          Compress-Archive -Path dist\GT7-Race-Control-Ecurie -DestinationPath Output\GT7-Race-Control-Ecurie-Portable-0.20.0-test.zip
+          Compress-Archive -Path dist\GT7-Race-Control-Ecurie -DestinationPath Output\GT7-Race-Control-Ecurie-Portable-0.20.1-test.zip
           Get-ChildItem Output -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } | ForEach-Object {
             $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $($_.Name)"
           } | Set-Content Output\SHA256SUMS.txt -Encoding ascii
       - uses: actions/upload-artifact@v4
         with:
-          name: GT7-Race-Control-Ecurie-Windows-0.20.0-test
+          name: GT7-Race-Control-Ecurie-Windows-0.20.1-test
           path: |
-            Output/GT7-Race-Control-Ecurie-Setup-0.20.0-test.exe
-            Output/GT7-Race-Control-Ecurie-Portable-0.20.0-test.zip
+            Output/GT7-Race-Control-Ecurie-Setup-0.20.1-test.exe
+            Output/GT7-Race-Control-Ecurie-Portable-0.20.1-test.zip
             Output/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
@@ -367,7 +367,7 @@ jobs:
           retention-days: 14
 
   publish-test:
-    name: Publier la préversion Test 0.20.0 vérifiée
+    name: Publier la préversion Test 0.20.1 vérifiée
     needs: [tests, windows-installer]
     if: >-
       github.repository == 'glili35/GT7-Race-Control-Ecurie' &&
@@ -386,7 +386,7 @@ jobs:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
-          name: GT7-Race-Control-Ecurie-Windows-0.20.0-test
+          name: GT7-Race-Control-Ecurie-Windows-0.20.1-test
           path: release-assets
       - name: Installer les dépendances du client de mises à jour
         run: python -m pip install -r requirements.txt
@@ -394,10 +394,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
-          python scripts/publish_test.py --version 0.20.0
+          python scripts/publish_test.py --version 0.20.1
           --artifact-dir release-assets --target-sha "${{ github.sha }}"
       - name: Vérifier la mise à jour publique sans authentification
         run: >-
-          python scripts/publish_test.py --verify-public --version 0.20.0
-          --previous-version 0.19.0 --artifact-dir release-assets
+          python scripts/publish_test.py --verify-public --version 0.20.1
+          --previous-version 0.20.0 --artifact-dir release-assets
           --target-sha "${{ github.sha }}"
