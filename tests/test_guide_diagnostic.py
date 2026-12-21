@@ -76,6 +76,29 @@ class GuideAndExportInAppTests(unittest.TestCase):
         pump(0.05)
         return app
 
+    def test_remote_pilots_window_sets_the_tailscale_address(self):
+        app = self.open()
+        self.assertTrue(app.remote_button.isVisible())
+        with patch("racecontrol.remote.tailscale_address", return_value="100.90.1.2"), \
+                patch("racecontrol.remote.RemoteDialog.exec", lambda dialog: dialog.use_button.click()):
+            app.show_remote_help()
+        self.assertEqual(app.host.get(), "100.90.1.2")
+
+    def test_unreachable_tailscale_engineer_gets_a_hint(self):
+        from racecontrol.transport import ConnectionCheck
+
+        app = self.open()
+        app.invitation.set("gt7rc://x")
+        failed = ConnectionCheck(False, "unreachable", "Poste ingénieur injoignable.", host="100.90.1.2")
+        with patch("racecontrol.app.check_invitation", return_value=failed), \
+                patch("racecontrol.remote.tailscale_address", return_value=None):
+            app.test_connection()
+            for _ in range(100):
+                pump(0.02)
+                if "Tailscale" in app.connection_status.get():
+                    break
+        self.assertIn("lance Tailscale", app.connection_status.get())
+
     def test_first_launch_only_then_role_opens_its_tab(self):
         app = self.open()
         self.assertTrue(app.first_run)

@@ -46,6 +46,7 @@ from racecontrol.update_ui import CHANNEL_LABELS, UpdatePanel, channel_key
 from racecontrol.guide import GuideDialog
 from racecontrol.relay_client import RelayEngineerSession, check_relay_invitation
 from racecontrol.relay_trial import RelayLocalTrial
+from racecontrol import remote as remote_access
 
 FONT = "Segoe UI" if os.name == "nt" else "Helvetica"
 
@@ -793,6 +794,9 @@ class RaceControlApp:
         row.addWidget(bound_entry(self.host, width=22))
         row.addWidget(text_label("Port"))
         row.addWidget(bound_entry(self.port, width=6))
+        self.remote_button = button("Pilotes à distance…", self.show_remote_help)
+        self.remote_button.setToolTip("Pilotes chez eux, sans ouvrir de port : réseau privé gratuit Tailscale")
+        row.addWidget(self.remote_button)
         self.hub_button = button("Ouvrir la réception", self.toggle_hub, primary=True)
         row.addWidget(self.hub_button)
         row.addWidget(bound_label(self.hub_status), 1)
@@ -1257,7 +1261,7 @@ class RaceControlApp:
         if relay:
             self.network_hint.setText("Relais à configurer · chaque poste s'y connecte depuis l'application.")
         else:
-            self.network_hint.setText("À distance : cette adresse et ce port doivent être accessibles depuis Internet.")
+            self.network_hint.setText("À distance : « Pilotes à distance… » (Tailscale, gratuit) ou un port ouvert sur la box.")
 
     # --- Course à durée fixe --------------------------------------------
     def race_format_changed(self, initial=False):
@@ -1471,18 +1475,37 @@ class RaceControlApp:
             ipaddress.IPv4Address(value)
         return value or None
 
+    def show_remote_help(self):
+        """Fenêtre Tailscale : étapes et adresse de ce PC à mettre dans les invitations."""
+        def use(address):
+            self.host.set(address)
+            self.log(f"Adresse des invitations : {address} (Tailscale). Recopie les invitations déjà envoyées.")
+
+        dialog = remote_access.RemoteDialog(self.root, current_host=self.host.get().strip(), on_use=use)
+        self.remote_dialog = dialog
+        dialog.exec()
+
     def test_connection(self):
         if self.busy:
             return
         invitation = self.invitation.get().strip()
         self.connection_status.set("Vérification de la liaison chiffrée…")
 
-        def checked(result):
-            self.connection_status.set(result.message)
-            self.log("Vérification de l'invitation : " + result.message)
+        def check():
+            result = checker(invitation)
+            hint = ""
+            if not result.ok and result.code == "unreachable" and remote_access.is_tailscale(result.host):
+                hint = remote_access.unreachable_hint(result.host, remote_access.tailscale_address())
+            return result, hint
+
+        def checked(outcome):
+            result, hint = outcome
+            message = result.message + hint
+            self.connection_status.set(message)
+            self.log("Vérification de l'invitation : " + message)
 
         checker = check_relay_invitation if invitation.startswith("gt7relay://") else check_invitation
-        self.work(lambda: checker(invitation), checked)
+        self.work(check, checked)
 
     def toggle_local_trial(self):
         if self.busy:

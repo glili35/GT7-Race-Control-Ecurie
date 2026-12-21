@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version Test à promouvoir, par exemple 0.20.3"
+        description: "Version Test à promouvoir, par exemple 0.21.0"
         required: true
         type: string
 

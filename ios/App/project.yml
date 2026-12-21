@@ -11,7 +11,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.20.3"       # Remplacé par le CI : version du logiciel PC.
+    MARKETING_VERSION: "0.21.0"       # Remplacé par le CI : version du logiciel PC.
     CURRENT_PROJECT_VERSION: "1"      # Remplacé par le CI : numéro d'exécution.
 targets:
   RaceControlPilote:
